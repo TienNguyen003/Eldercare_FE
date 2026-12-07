@@ -94,11 +94,11 @@ export default function SecuritySettingsPage() {
             title="Bật xác thực 2 lớp"
             subtitle="Bảo vệ tài khoản bằng OTP qua email hoặc ứng dụng Authenticator"
           >
-            <Alert severity="info" sx={{ mb: 2, borderRadius: '12px' }}>
+            <Alert severity="info" sx={{ mb: 2, borderRadius: '10px' }}>
               Tài khoản hiện tại: <strong>{user?.username}</strong>{user?.email ? ` — ${user.email}` : ''}
             </Alert>
 
-            {enableSuccess && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }}>{enableSuccess}</Alert>}
+            {enableSuccess && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }}>{enableSuccess}</Alert>}
             <FormError error={enableError} />
 
             {!setup ? (
@@ -122,7 +122,7 @@ export default function SecuritySettingsPage() {
                   </Grid>
                   <Grid item xs={12}>
                     <Button type="submit" variant="contained" disabled={enableLoading || !enablePassword}
-                      sx={{ borderRadius: '12px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', fontWeight: 700 }}>
+                      sx={{ borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', fontWeight: 700 }}>
                       {enableLoading ? <CircularProgress size={20} color="inherit" /> : 'Tiếp tục'}
                     </Button>
                   </Grid>
@@ -134,7 +134,7 @@ export default function SecuritySettingsPage() {
                   <Grid container spacing={2.5} alignItems="center">
                     <Grid item xs={12} sm={5}>
                       {setup.qrCodeUrl ? (
-                        <Box component="img" src={setup.qrCodeUrl} alt="QR 2FA" sx={{ width: '100%', maxWidth: 220, borderRadius: '12px', border: '1px solid #E5E7EB', bgcolor: '#fff', p: 1 }} />
+                        <Box component="img" src={setup.qrCodeUrl} alt="QR 2FA" sx={{ width: '100%', maxWidth: 220, borderRadius: '10px', border: '1px solid #E4EAE5', bgcolor: '#fff', p: 1 }} />
                       ) : (
                         <Alert severity="warning">Không có mã QR. Hãy nhập secret thủ công.</Alert>
                       )}
@@ -144,14 +144,14 @@ export default function SecuritySettingsPage() {
                         Quét mã QR bằng Google Authenticator / Microsoft Authenticator, sau đó nhập mã 6 số.
                       </Typography>
                       {setup.secret && (
-                        <Box sx={{ p: 1.5, borderRadius: '10px', bgcolor: '#F8FAFC', border: '1px solid #E5E7EB', fontFamily: 'monospace', fontSize: 12.5, wordBreak: 'break-all', mb: 1.5 }}>
+                        <Box sx={{ p: 1.5, borderRadius: '10px', bgcolor: '#F7F9F7', border: '1px solid #E4EAE5', fontFamily: 'monospace', fontSize: 12.5, wordBreak: 'break-all', mb: 1.5 }}>
                           {setup.secret}
                         </Box>
                       )}
                     </Grid>
                   </Grid>
                 ) : (
-                  <Alert severity="info" sx={{ mb: 2, borderRadius: '12px' }}>
+                  <Alert severity="info" sx={{ mb: 2, borderRadius: '10px' }}>
                     Mã xác nhận đã được gửi tới email <strong>{setup.otpSentTo || 'của bạn'}</strong>.
                   </Alert>
                 )}
@@ -167,10 +167,10 @@ export default function SecuritySettingsPage() {
                   />
                   <Box sx={{ display: 'flex', gap: 1.2 }}>
                     <Button type="submit" variant="contained" disabled={verifyLoading || verifyOtp.length < 6}
-                      sx={{ borderRadius: '12px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', fontWeight: 700 }}>
+                      sx={{ borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', fontWeight: 700 }}>
                       {verifyLoading ? <CircularProgress size={20} color="inherit" /> : 'Xác nhận & bật 2FA'}
                     </Button>
-                    <Button onClick={() => { setSetup(null); setEnableError(null); }} sx={{ borderRadius: '12px', color: '#64748B' }}>
+                    <Button onClick={() => { setSetup(null); setEnableError(null); }} sx={{ borderRadius: '10px', color: '#68776F' }}>
                       Hủy
                     </Button>
                   </Box>
@@ -182,11 +182,11 @@ export default function SecuritySettingsPage() {
 
         <Grid item xs={12} lg={5}>
           <SectionCard
-            icon={<LockOutlined sx={{ color: '#D97706' }} />}
+            icon={<LockOutlined sx={{ color: '#C4852A' }} />}
             title="Tắt xác thực 2 lớp"
             subtitle="Cần mật khẩu và mã OTP hiện tại"
           >
-            {disableSuccess && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }}>{disableSuccess}</Alert>}
+            {disableSuccess && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }}>{disableSuccess}</Alert>}
             <FormError error={disableError} />
             <form onSubmit={onDisable}>
               <TextField
@@ -206,7 +206,7 @@ export default function SecuritySettingsPage() {
                 sx={{ mb: 2 }}
               />
               <Button type="submit" variant="outlined" color="warning" disabled={disableLoading || !disablePassword || disableOtp.length < 6}
-                sx={{ borderRadius: '12px', fontWeight: 700 }}>
+                sx={{ borderRadius: '10px', fontWeight: 700 }}>
                 {disableLoading ? <CircularProgress size={20} /> : 'Tắt 2FA'}
               </Button>
             </form>

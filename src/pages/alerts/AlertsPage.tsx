@@ -175,7 +175,7 @@ export default function AlertsPage() {
               <Tooltip title="Đánh dấu đã đọc">
                 <span>
                   <IconButton size="small" disabled={busyId === row.id} onClick={() => onMarkRead(row)}
-                    sx={{ bgcolor: '#EFF6FF', color: '#0284C7', '&:hover': { bgcolor: '#DBEAFE' } }}>
+                    sx={{ bgcolor: '#EEF4F8', color: '#5485B8', '&:hover': { bgcolor: '#DBEAFE' } }}>
                     <MarkEmailRead fontSize="small" />
                   </IconButton>
                 </span>
@@ -185,7 +185,7 @@ export default function AlertsPage() {
               <Tooltip title="Đánh dấu đã xử lý">
                 <span>
                   <IconButton size="small" disabled={busyId === row.id} onClick={() => onResolve(row)}
-                    sx={{ bgcolor: '#ECFDF5', color: '#059669', '&:hover': { bgcolor: '#D1FAE5' } }}>
+                    sx={{ bgcolor: '#EEF7F2', color: '#378568', '&:hover': { bgcolor: '#D1FAE5' } }}>
                     <DoneAll fontSize="small" />
                   </IconButton>
                 </span>
@@ -201,13 +201,13 @@ export default function AlertsPage() {
   return (
     <PageHeader title="Trung tâm cảnh báo" subtitle="Theo dõi và xử lý cảnh báo sức khỏe theo thời gian thực" badge="REALTIME">
       <Grid container spacing={2.5} mb={3}>
-        <Grid item xs={6} md={3}><StatCard label="Chưa đọc" value={count} icon={<WarningAmber />} color="#DC2626" bg="#FEF2F2" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Cao & chưa đọc (trang này)" value={highCount} icon={<Favorite />} color="#D97706" bg="#FFFBEB" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Tổng cảnh báo" value={data?.totalElements ?? 0} icon={<Info />} color="#557C68" bg="#EDF4EF" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Trang" value={`${(data?.number ?? 0) + 1}/${Math.max(1, data?.totalPages ?? 1)}`} icon={<Refresh />} color="#0284C7" bg="#EFF6FF" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Chưa đọc" value={count} icon={<WarningAmber />} color="#D65C5C" bg="#FBF1F1" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Cao & chưa đọc (trang này)" value={highCount} icon={<Favorite />} color="#C4852A" bg="#FBF7EE" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Tổng cảnh báo" value={data?.totalElements ?? 0} icon={<Info />} color="#557C68" bg="#EDF3EF" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Trang" value={`${(data?.number ?? 0) + 1}/${Math.max(1, data?.totalPages ?? 1)}`} icon={<Refresh />} color="#5485B8" bg="#EEF4F8" /></Grid>
       </Grid>
 
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2.5 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2.5 }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
           <Grid container spacing={1.5} alignItems="center">
             <Grid item xs={6} sm={3} md={2}>
@@ -246,7 +246,7 @@ export default function AlertsPage() {
             </Grid>
             <Grid item xs={12}>
               <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
-                <Button onClick={resetFilters} sx={{ borderRadius: '11px', color: '#64748B' }}>Xóa bộ lọc</Button>
+                <Button onClick={resetFilters} sx={{ borderRadius: '11px', color: '#68776F' }}>Xóa bộ lọc</Button>
                 <Button variant="outlined" onClick={load} startIcon={<Refresh />} sx={{ borderRadius: '11px' }}>Làm mới</Button>
               </Box>
             </Grid>

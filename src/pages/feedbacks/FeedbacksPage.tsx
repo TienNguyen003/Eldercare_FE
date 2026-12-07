@@ -51,8 +51,8 @@ export default function FeedbacksPage() {
       case 'rating':
         return (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-            <Rating value={row.rating} readOnly size="small" sx={{ color: '#F59E0B' }} />
-            <Typography fontSize={12} fontWeight={700} color="#F59E0B">{row.rating}/5</Typography>
+            <Rating value={row.rating} readOnly size="small" sx={{ color: '#D99736' }} />
+            <Typography fontSize={12} fontWeight={700} color="#D99736">{row.rating}/5</Typography>
           </Box>
         );
       case 'comment':
@@ -63,7 +63,7 @@ export default function FeedbacksPage() {
         return (
           <Tooltip title="Xóa đánh giá">
             <IconButton size="small" onClick={() => setDeleteId(row.id)}
-              sx={{ bgcolor: '#FEF2F2', color: '#DC2626' }}><Delete fontSize="small" /></IconButton>
+              sx={{ bgcolor: '#FBF1F1', color: '#D65C5C' }}><Delete fontSize="small" /></IconButton>
           </Tooltip>
         );
       default:

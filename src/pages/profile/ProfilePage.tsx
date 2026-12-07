@@ -74,13 +74,13 @@ export default function ProfilePage() {
     return (
       <Container maxWidth="md" sx={{ py: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'stretch', gap: 1.8, mb: 1 }}>
-          <Box sx={{ width: 4, borderRadius: '4px', background: 'linear-gradient(180deg, #557C68, #7FA38A)', flexShrink: 0 }} />
+          <Box sx={{ width: 4, borderRadius: '4px', background: 'linear-gradient(180deg, #557C68, #739886)', flexShrink: 0 }} />
           <Box>
-            <Typography variant="h5" fontWeight={800} color="#243B53" sx={{ lineHeight: 1.3 }}>Thông tin cá nhân</Typography>
+            <Typography variant="h5" fontWeight={800} color="#24352E" sx={{ lineHeight: 1.3 }}>Thông tin cá nhân</Typography>
             <Typography color="text.secondary" fontSize={13.5} mt={0.5}>Quản lý tài khoản và bảo mật</Typography>
           </Box>
         </Box>
-        <Skeleton variant="rectangular" height={420} sx={{ borderRadius: '20px', mt: 3 }} />
+        <Skeleton variant="rectangular" height={420} sx={{ borderRadius: '10px', mt: 3 }} />
       </Container>
     );
   }
@@ -88,15 +88,15 @@ export default function ProfilePage() {
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
       <Box sx={{ display: 'flex', alignItems: 'stretch', gap: 1.8, mb: 4 }}>
-        <Box sx={{ width: 4, borderRadius: '4px', background: 'linear-gradient(180deg, #557C68, #7FA38A)', flexShrink: 0 }} />
+        <Box sx={{ width: 4, borderRadius: '4px', background: 'linear-gradient(180deg, #557C68, #739886)', flexShrink: 0 }} />
         <Box>
-          <Typography variant="h5" fontWeight={800} color="#243B53" sx={{ lineHeight: 1.3 }}>Thông tin cá nhân</Typography>
+          <Typography variant="h5" fontWeight={800} color="#24352E" sx={{ lineHeight: 1.3 }}>Thông tin cá nhân</Typography>
           <Typography color="text.secondary" fontSize={13.5} mt={0.5}>Quản lý tài khoản và bảo mật</Typography>
         </Box>
       </Box>
 
-      {successMsg && <Alert severity="success" sx={{ mb: 3, borderRadius: '12px' }} onClose={() => setSuccessMsg('')}>{successMsg}</Alert>}
-      {errorMsg && <Alert severity="error" sx={{ mb: 3, borderRadius: '12px' }} onClose={() => setErrorMsg('')}>{errorMsg}</Alert>}
+      {successMsg && <Alert severity="success" sx={{ mb: 3, borderRadius: '10px' }} onClose={() => setSuccessMsg('')}>{successMsg}</Alert>}
+      {errorMsg && <Alert severity="error" sx={{ mb: 3, borderRadius: '10px' }} onClose={() => setErrorMsg('')}>{errorMsg}</Alert>}
 
       <Grid container spacing={3}>
         <Grid item xs={12} md={4}>
@@ -130,37 +130,37 @@ function ProfileCard({ user }: { user: User | null }) {
     { icon: <Phone sx={{ fontSize: 17 }} />, label: 'Điện thoại', value: user?.phone || '—' },
   ];
   return (
-    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', textAlign: 'center', overflow: 'hidden' }}>
-      <Box sx={{ height: 6, background: 'linear-gradient(135deg, #557C68, #7FA38A)' }} />
+    <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', textAlign: 'center', overflow: 'hidden' }}>
+      <Box sx={{ height: 6, background: 'linear-gradient(135deg, #557C68, #739886)' }} />
       <CardContent sx={{ p: 3.5 }}>
-        <Box sx={{ width: 88, height: 88, borderRadius: '50%', mx: 'auto', mb: 2, p: '3px', background: 'linear-gradient(135deg,#557C68,#7FA38A)' }}>
+        <Box sx={{ width: 88, height: 88, borderRadius: '50%', mx: 'auto', mb: 2, p: '3px', background: 'linear-gradient(135deg,#557C68,#739886)' }}>
           <Avatar
             sx={{
               width: '100%', height: '100%',
-              background: 'linear-gradient(135deg,#243B53,#123E3C)',
-              fontSize: 30, fontWeight: 800, color: '#A8C5B5',
+              background: 'linear-gradient(135deg,#24352E,#123E3C)',
+              fontSize: 30, fontWeight: 800, color: '#A9C7B8',
             }}
           >
             {user?.username?.[0]?.toUpperCase()}
           </Avatar>
         </Box>
-        <Typography variant="h6" fontWeight={800} color="#243B53">{user?.username}</Typography>
+        <Typography variant="h6" fontWeight={800} color="#24352E">{user?.username}</Typography>
         <Typography color="text.secondary" fontSize={13} mb={2}>Thành viên hệ thống ElderCare</Typography>
         <Stack direction="row" spacing={1} justifyContent="center" flexWrap="wrap" gap={1}>
           {roles.map((r) => (
-            <Chip key={r.id} label={r.name} size="small" sx={{ bgcolor: 'rgba(13,148,136,0.1)', color: '#557C68', fontWeight: 700, border: '1px solid rgba(13,148,136,0.18)' }} />
+            <Chip key={r.id} label={r.name} size="small" sx={{ bgcolor: 'rgba(79,122,103,0.1)', color: '#557C68', fontWeight: 700, border: '1px solid rgba(79,122,103,0.18)' }} />
           ))}
         </Stack>
         <Divider sx={{ my: 3 }} />
         <Stack spacing={1.2} sx={{ textAlign: 'left' }}>
           {rows.map((row) => (
-            <Box key={row.label} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.2, borderRadius: '12px', bgcolor: '#F8FAFC', border: '1px solid #E5E7EB' }}>
-              <Box sx={{ width: 32, height: 32, borderRadius: '10px', bgcolor: 'rgba(13,148,136,0.1)', color: '#557C68', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <Box key={row.label} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.2, borderRadius: '10px', bgcolor: '#F7F9F7', border: '1px solid #E4EAE5' }}>
+              <Box sx={{ width: 32, height: 32, borderRadius: '10px', bgcolor: 'rgba(79,122,103,0.1)', color: '#557C68', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 {row.icon}
               </Box>
               <Box sx={{ minWidth: 0 }}>
                 <Typography fontSize={10.5} color="text.secondary" textTransform="uppercase" fontWeight={700} letterSpacing="0.05em">{row.label}</Typography>
-                <Typography fontSize={13.5} fontWeight={600} color="#243B53" noWrap>{row.value}</Typography>
+                <Typography fontSize={13.5} fontWeight={600} color="#24352E" noWrap>{row.value}</Typography>
               </Box>
             </Box>
           ))}
@@ -172,18 +172,18 @@ function ProfileCard({ user }: { user: User | null }) {
 
 function ProfileForm({ editMode, setEditMode, form, setForm, onSubmit, loading }: any) {
   return (
-    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 3 }}>
+    <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 3 }}>
       <CardContent sx={{ p: 3 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: 'rgba(13,148,136,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Box sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: 'rgba(79,122,103,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Person sx={{ color: '#557C68', fontSize: 19 }} />
             </Box>
             <Typography variant="h6" fontWeight={700}>Thông tin</Typography>
           </Box>
           {!editMode && (
             <Button variant="outlined" startIcon={<Edit />} onClick={() => setEditMode(true)}
-              sx={{ borderRadius: '12px', borderColor: '#E5E7EB', color: '#475569', fontWeight: 600, '&:hover': { borderColor: '#557C68', color: '#557C68', bgcolor: 'rgba(13,148,136,0.06)' } }}>
+              sx={{ borderRadius: '10px', borderColor: '#E4EAE5', color: '#68776F', fontWeight: 600, '&:hover': { borderColor: '#557C68', color: '#557C68', bgcolor: 'rgba(79,122,103,0.06)' } }}>
               Sửa
             </Button>
           )}
@@ -195,7 +195,7 @@ function ProfileForm({ editMode, setEditMode, form, setForm, onSubmit, loading }
                 fullWidth label="Tên đăng nháp" value={form.username}
                 onChange={(e) => setForm({ ...form, username: e.target.value })}
                 disabled={!editMode}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
             </Grid>
             <Grid item xs={12} sm={6}>
@@ -203,7 +203,7 @@ function ProfileForm({ editMode, setEditMode, form, setForm, onSubmit, loading }
                 fullWidth label="Email" type="email" value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 disabled={!editMode}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
             </Grid>
             <Grid item xs={12} sm={6}>
@@ -211,7 +211,7 @@ function ProfileForm({ editMode, setEditMode, form, setForm, onSubmit, loading }
                 fullWidth label="Số điện thoại" value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 disabled={!editMode}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
             </Grid>
             {editMode && (
@@ -219,11 +219,11 @@ function ProfileForm({ editMode, setEditMode, form, setForm, onSubmit, loading }
                 <Stack direction="row" spacing={2}>
                   <Button
                     type="submit" variant="contained" startIcon={<Save />} disabled={loading}
-                    sx={{ borderRadius: '12px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', fontWeight: 700, px: 3, boxShadow: '0 6px 18px rgba(13,148,136,0.3)', '&:hover': { background: 'linear-gradient(135deg,#446354,#059669)' } }}
+                    sx={{ borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', fontWeight: 700, px: 3, boxShadow: '0 6px 18px rgba(79,122,103,0.3)', '&:hover': { background: 'linear-gradient(135deg,#3F6250,#378568)' } }}
                   >
                     {loading ? 'Đang lưu...' : 'Lưu'}
                   </Button>
-                  <Button variant="outlined" onClick={() => setEditMode(false)} sx={{ borderRadius: '12px' }}>
+                  <Button variant="outlined" onClick={() => setEditMode(false)} sx={{ borderRadius: '10px' }}>
                     Húy
                   </Button>
                 </Stack>
@@ -238,10 +238,10 @@ function ProfileForm({ editMode, setEditMode, form, setForm, onSubmit, loading }
 
 function PasswordForm({ form, setForm, onSubmit, loading }: any) {
   return (
-    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB' }}>
+    <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5' }}>
       <CardContent sx={{ p: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
-          <Box sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: 'rgba(13,148,136,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <Box sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: 'rgba(79,122,103,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Lock sx={{ color: '#557C68', fontSize: 18 }} />
           </Box>
           <Typography variant="h6" fontWeight={700}>Đổi mật khẩu</Typography>
@@ -254,7 +254,7 @@ function PasswordForm({ form, setForm, onSubmit, loading }: any) {
                 value={form.oldPassword}
                 onChange={(e) => setForm({ ...form, oldPassword: e.target.value })}
                 required
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
             </Grid>
             <Grid item xs={12} sm={6}>
@@ -263,7 +263,7 @@ function PasswordForm({ form, setForm, onSubmit, loading }: any) {
                 value={form.newPassword}
                 onChange={(e) => setForm({ ...form, newPassword: e.target.value })}
                 required inputProps={{ minLength: 6 }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
             </Grid>
             <Grid item xs={12} sm={6}>
@@ -272,13 +272,13 @@ function PasswordForm({ form, setForm, onSubmit, loading }: any) {
                 value={form.confirmPassword}
                 onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
                 required
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
               />
             </Grid>
             <Grid item xs={12}>
               <Button
                 type="submit" variant="contained" startIcon={<Lock />} disabled={loading}
-                sx={{ borderRadius: '12px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', fontWeight: 700, px: 3, boxShadow: '0 6px 18px rgba(13,148,136,0.3)', '&:hover': { background: 'linear-gradient(135deg,#446354,#059669)' } }}
+                sx={{ borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', fontWeight: 700, px: 3, boxShadow: '0 6px 18px rgba(79,122,103,0.3)', '&:hover': { background: 'linear-gradient(135deg,#3F6250,#378568)' } }}
               >
                 {loading ? 'Đang đổi...' : 'Đổi mật khẩu'}
               </Button>

@@ -70,7 +70,7 @@ export default function ElderlyListPage() {
       case 'fullName':
         return (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Avatar sx={{ width: 34, height: 34, background: 'linear-gradient(135deg, #557C68, #7FA38A)', fontSize: 13, fontWeight: 700 }}>
+            <Avatar sx={{ width: 34, height: 34, background: 'linear-gradient(135deg, #557C68, #739886)', fontSize: 13, fontWeight: 700 }}>
               {row.fullName?.[0]}
             </Avatar>
             <Typography fontWeight={600} fontSize={13.5}>{row.fullName}</Typography>
@@ -89,19 +89,19 @@ export default function ElderlyListPage() {
           <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
             <Tooltip title="Chi tiết">
               <IconButton size="small" onClick={() => navigate(`/elderly/${row.id}`)}
-                sx={{ bgcolor: '#EFF6FF', color: '#557C68', '&:hover': { bgcolor: '#DBEAFE' } }}>
+                sx={{ bgcolor: '#EEF4F8', color: '#557C68', '&:hover': { bgcolor: '#DBEAFE' } }}>
                 <Visibility fontSize="small" />
               </IconButton>
             </Tooltip>
             <Tooltip title="Sửa">
               <IconButton size="small" onClick={() => openEdit(row)}
-                sx={{ bgcolor: '#FFFBEB', color: '#D97706', '&:hover': { bgcolor: '#FEF3C7' } }}>
+                sx={{ bgcolor: '#FBF7EE', color: '#C4852A', '&:hover': { bgcolor: '#FEF3C7' } }}>
                 <Edit fontSize="small" />
               </IconButton>
             </Tooltip>
             <Tooltip title="Xóa">
               <IconButton size="small" onClick={() => setDeleteId(row.id)}
-                sx={{ bgcolor: '#FEF2F2', color: '#DC2626', '&:hover': { bgcolor: '#FEE2E2' } }}>
+                sx={{ bgcolor: '#FBF1F1', color: '#D65C5C', '&:hover': { bgcolor: '#FEE2E2' } }}>
                 <Delete fontSize="small" />
               </IconButton>
             </Tooltip>

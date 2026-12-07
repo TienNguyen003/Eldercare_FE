@@ -22,7 +22,7 @@ const COLUMNS = [
   { key: 'actions', label: 'Thao tác', align: 'center' as const, width: 100 },
 ];
 
-const COLORS = ['#557C68', '#7FA38A', '#059669', '#DC2626', '#D97706', '#0EA5E9'];
+const COLORS = ['#557C68', '#739886', '#378568', '#D65C5C', '#C4852A', '#5485B8'];
 
 export default function CaregiversPage() {
   const [page, setPage] = useState(0);
@@ -78,13 +78,13 @@ export default function CaregiversPage() {
           <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
             <Tooltip title="Sửa">
               <IconButton size="small" onClick={() => openEdit(row)}
-                sx={{ bgcolor: '#FFFBEB', color: '#D97706', '&:hover': { bgcolor: '#FEF3C7' } }}>
+                sx={{ bgcolor: '#FBF7EE', color: '#C4852A', '&:hover': { bgcolor: '#FEF3C7' } }}>
                 <Edit fontSize="small" />
               </IconButton>
             </Tooltip>
             <Tooltip title="Xóa">
               <IconButton size="small" onClick={() => setDeleteId(row.id)}
-                sx={{ bgcolor: '#FEF2F2', color: '#DC2626', '&:hover': { bgcolor: '#FEE2E2' } }}>
+                sx={{ bgcolor: '#FBF1F1', color: '#D65C5C', '&:hover': { bgcolor: '#FEE2E2' } }}>
                 <Delete fontSize="small" />
               </IconButton>
             </Tooltip>

@@ -3,45 +3,48 @@ import { Chip, alpha, Box } from '@mui/material';
 interface Config { label: string; color: string; bg: string }
 
 const map: Record<string, Config> = {
-  ACTIVE:     { label: 'Hoạt động',   color: '#059669', bg: '#ECFDF5' },
-  active:     { label: 'Hoạt động',   color: '#059669', bg: '#ECFDF5' },
-  INACTIVE:   { label: 'Ngừng',       color: '#64748B', bg: '#F1F5F9' },
-  inactive:   { label: 'Ngừng',       color: '#64748B', bg: '#F1F5F9' },
-  PENDING:    { label: 'Chờ duyệt',   color: '#D97706', bg: '#FFFBEB' },
-  pending:    { label: 'Chờ duyệt',   color: '#D97706', bg: '#FFFBEB' },
-  SCHEDULED:  { label: 'Đã lên lịch', color: '#0284C7', bg: '#EFF6FF' },
-  IN_PROGRESS:{ label: 'Đang thực hiện', color: '#7C3AED', bg: '#F5F3FF' },
-  DONE:       { label: 'Hoàn thành',  color: '#059669', bg: '#ECFDF5' },
-  TAKEN:      { label: 'Đã uống',     color: '#059669', bg: '#ECFDF5' },
-  MISSED:     { label: 'Bỏ lỡ',       color: '#DC2626', bg: '#FEF2F2' },
-  SKIPPED:    { label: 'Bỏ qua',      color: '#D97706', bg: '#FFFBEB' },
-  NEW:        { label: 'Mới',         color: '#0284C7', bg: '#EFF6FF' },
-  CONFIRMED:  { label: 'Đã xác nhận', color: '#059669', bg: '#ECFDF5' },
-  PROCESSED:  { label: 'Đã xử lý',    color: '#059669', bg: '#ECFDF5' },
-  COMPLETED:  { label: 'Hoàn thành',  color: '#557C68', bg: '#EDF4EF' },
-  completed:  { label: 'Hoàn thành',  color: '#557C68', bg: '#EFF6FF' },
-  CANCELLED:  { label: 'Đã hủy',      color: '#DC2626', bg: '#FEF2F2' },
-  cancelled:  { label: 'Đã hủy',      color: '#DC2626', bg: '#FEF2F2' },
-  PAID:       { label: 'Đã thanh toán', color: '#059669', bg: '#ECFDF5' },
-  paid:       { label: 'Đã thanh toán', color: '#059669', bg: '#ECFDF5' },
-  UNPAID:     { label: 'Chưa thanh toán', color: '#DC2626', bg: '#FEF2F2' },
-  unpaid:     { label: 'Chưa thanh toán', color: '#DC2626', bg: '#FEF2F2' },
-  HIGH:       { label: 'Cao',         color: '#DC2626', bg: '#FEF2F2' },
-  MEDIUM:     { label: 'Trung bình',  color: '#D97706', bg: '#FFFBEB' },
-  LOW:        { label: 'Thấp',        color: '#557C68', bg: '#EDF4EF' },
-  AVAILABLE:  { label: 'Rảnh',        color: '#059669', bg: '#ECFDF5' },
-  available:  { label: 'Rảnh',        color: '#059669', bg: '#ECFDF5' },
-  BUSY:       { label: 'Đang bận',    color: '#D97706', bg: '#FFFBEB' },
-  busy:       { label: 'Đang bận',    color: '#D97706', bg: '#FFFBEB' },
-  READ:       { label: 'Đã đọc',      color: '#059669', bg: '#ECFDF5' },
-  UNREAD:     { label: 'Chưa đọc',    color: '#D97706', bg: '#FFFBEB' },
-  OPEN:       { label: 'Mở',          color: '#0284C7', bg: '#EFF6FF' },
-  INVESTIGATING: { label: 'Đang xử lý', color: '#7C3AED', bg: '#F5F3FF' },
-  RESOLVED:   { label: 'Đã giải quyết', color: '#059669', bg: '#ECFDF5' },
-  CLOSED:     { label: 'Đã đóng',     color: '#64748B', bg: '#F1F5F9' },
-  FAILED:     { label: 'Thất bại',    color: '#DC2626', bg: '#FEF2F2' },
-  failed:     { label: 'Thất bại',    color: '#DC2626', bg: '#FEF2F2' },
-  REFUNDED:   { label: 'Đã hoàn tiền', color: '#0284C7', bg: '#EFF6FF' },
+  ACTIVE:      { label: 'Hoạt động', color: '#378568', bg: '#EDF7F2' },
+  active:      { label: 'Hoạt động', color: '#378568', bg: '#EDF7F2' },
+  INACTIVE:    { label: 'Ngừng', color: '#68776F', bg: '#F3F6F4' },
+  inactive:    { label: 'Ngừng', color: '#68776F', bg: '#F3F6F4' },
+  PENDING:     { label: 'Chờ xử lý', color: '#C4852A', bg: '#FBF7EE' },
+  pending:     { label: 'Chờ xử lý', color: '#C4852A', bg: '#FBF7EE' },
+  SCHEDULED:   { label: 'Đã lên lịch', color: '#5485B8', bg: '#EEF4F8' },
+  IN_PROGRESS: { label: 'Đang thực hiện', color: '#557C68', bg: '#EDF3EF' },
+  DONE:        { label: 'Hoàn thành', color: '#378568', bg: '#EDF7F2' },
+  TAKEN:       { label: 'Đã uống', color: '#378568', bg: '#EDF7F2' },
+  MISSED:      { label: 'Bỏ lỡ', color: '#D65C5C', bg: '#FBF1F1' },
+  SKIPPED:     { label: 'Bỏ qua', color: '#C4852A', bg: '#FBF7EE' },
+  NEW:         { label: 'Mới', color: '#5485B8', bg: '#EEF4F8' },
+  CONFIRMED:   { label: 'Đã xác nhận', color: '#378568', bg: '#EDF7F2' },
+  PROCESSED:   { label: 'Đã xử lý', color: '#378568', bg: '#EDF7F2' },
+  COMPLETED:   { label: 'Hoàn thành', color: '#378568', bg: '#EDF7F2' },
+  completed:   { label: 'Hoàn thành', color: '#378568', bg: '#EDF7F2' },
+  CANCELLED:   { label: 'Đã hủy', color: '#D65C5C', bg: '#FBF1F1' },
+  cancelled:   { label: 'Đã hủy', color: '#D65C5C', bg: '#FBF1F1' },
+  PAID:        { label: 'Đã thanh toán', color: '#378568', bg: '#EDF7F2' },
+  paid:        { label: 'Đã thanh toán', color: '#378568', bg: '#EDF7F2' },
+  UNPAID:      { label: 'Chưa thanh toán', color: '#D65C5C', bg: '#FBF1F1' },
+  unpaid:      { label: 'Chưa thanh toán', color: '#D65C5C', bg: '#FBF1F1' },
+  HIGH:        { label: 'Cao', color: '#D65C5C', bg: '#FBF1F1' },
+  MEDIUM:      { label: 'Trung bình', color: '#C4852A', bg: '#FBF7EE' },
+  LOW:         { label: 'Thấp', color: '#557C68', bg: '#EDF3EF' },
+  AVAILABLE:   { label: 'Sẵn sàng', color: '#378568', bg: '#EDF7F2' },
+  available:   { label: 'Sẵn sàng', color: '#378568', bg: '#EDF7F2' },
+  BUSY:        { label: 'Đang bận', color: '#C4852A', bg: '#FBF7EE' },
+  busy:        { label: 'Đang bận', color: '#C4852A', bg: '#FBF7EE' },
+  READ:        { label: 'Đã đọc', color: '#68776F', bg: '#F3F6F4' },
+  UNREAD:      { label: 'Chưa đọc', color: '#C4852A', bg: '#FBF7EE' },
+  OPEN:        { label: 'Mở', color: '#5485B8', bg: '#EEF4F8' },
+  INVESTIGATING:{ label: 'Đang xử lý', color: '#6E7F96', bg: '#F3F5F7' },
+  RESOLVED:    { label: 'Đã giải quyết', color: '#378568', bg: '#EDF7F2' },
+  CLOSED:      { label: 'Đã đóng', color: '#68776F', bg: '#F3F6F4' },
+  FAILED:      { label: 'Thất bại', color: '#D65C5C', bg: '#FBF1F1' },
+  failed:      { label: 'Thất bại', color: '#D65C5C', bg: '#FBF1F1' },
+  REFUNDED:    { label: 'Đã hoàn tiền', color: '#5485B8', bg: '#EEF4F8' },
+  DRAFT:       { label: 'Nháp', color: '#68776F', bg: '#F3F6F4' },
+  APPROVED:    { label: 'Đã duyệt', color: '#378568', bg: '#EDF7F2' },
+  REJECTED:    { label: 'Từ chối', color: '#D65C5C', bg: '#FBF1F1' },
 };
 
 /** Lấy nhãn tiếng Việt của một trạng thái (dùng cho dropdown, tooltip...) */
@@ -49,18 +52,21 @@ export const statusLabel = (status?: string | null): string =>
   (status && map[status]?.label) || status || '—';
 
 export default function StatusChip({ status }: { status: string }) {
-  const cfg = map[status] ?? { label: status, color: '#64748B', bg: '#F1F5F9' };
+  const cfg = map[status] ?? { label: status || '—', color: '#68776F', bg: '#F3F6F4' };
   return (
     <Chip
       label={cfg.label}
       size="small"
-      icon={(
-        <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: cfg.color, flexShrink: 0 }} />
-      )}
+      icon={<Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: cfg.color, flexShrink: 0 }} />}
       sx={{
-        bgcolor: cfg.bg, color: cfg.color, fontWeight: 600, fontSize: 11,
-        border: `1px solid ${alpha(cfg.color, 0.22)}`,
-        borderRadius: '9px', height: 26, py: 0,
+        bgcolor: cfg.bg,
+        color: cfg.color,
+        fontWeight: 600,
+        fontSize: 11.5,
+        border: `1px solid ${alpha(cfg.color, 0.18)}`,
+        borderRadius: '8px',
+        height: 26,
+        '& .MuiChip-icon': { ml: '8px', mr: '-2px' },
       }}
     />
   );

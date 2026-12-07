@@ -141,7 +141,7 @@ export default function ThresholdsPage() {
 
   return (
     <PageHeader title="Ngưỡng sinh hiệu" subtitle="Tùy chỉnh ngưỡng cảnh báo riêng cho từng người cao tuổi" badge="F10">
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2.5 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2.5 }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
           <Grid container spacing={1.5} alignItems="center">
             <Grid item xs={12} sm={5} md={4}>
@@ -156,7 +156,7 @@ export default function ThresholdsPage() {
             </Grid>
             <Grid item xs={12} sm={4} md={6}>
               {threshold?.isDefault && (
-                <Alert severity="info" sx={{ borderRadius: '12px' }}>Đang dùng ngưỡng mặc định của hệ thống.</Alert>
+                <Alert severity="info" sx={{ borderRadius: '10px' }}>Đang dùng ngưỡng mặc định của hệ thống.</Alert>
               )}
             </Grid>
           </Grid>
@@ -164,9 +164,9 @@ export default function ThresholdsPage() {
       </Card>
 
       {error !== null && <FormError error={error} />}
-      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }} onClose={() => setNotice('')}>{notice}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }} onClose={() => setNotice('')}>{notice}</Alert>}
 
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB' }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5' }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
             <Tune sx={{ color: '#557C68' }} />
@@ -182,7 +182,7 @@ export default function ThresholdsPage() {
           <Grid container spacing={2.5}>
             {FIELDS.map((group) => (
               <Grid item xs={12} md={6} key={group.group}>
-                <Box sx={{ border: '1px solid #E5E7EB', borderRadius: '16px', p: 2 }}>
+                <Box sx={{ border: '1px solid #E4EAE5', borderRadius: '10px', p: 2 }}>
                   <Typography fontWeight={700} fontSize={13.5} mb={1.5}>{group.group}</Typography>
                   <Grid container spacing={1.5}>
                     {group.items.map((item) => (
@@ -205,7 +205,7 @@ export default function ThresholdsPage() {
           </Grid>
 
           <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 2.5 }}>
-            <Button onClick={() => setForm(toForm(threshold))} disabled={loading || saving} sx={{ borderRadius: '11px', color: '#64748B' }}>
+            <Button onClick={() => setForm(toForm(threshold))} disabled={loading || saving} sx={{ borderRadius: '11px', color: '#68776F' }}>
               Khôi phục
             </Button>
             <Button
@@ -213,7 +213,7 @@ export default function ThresholdsPage() {
               onClick={save}
               disabled={saving || loading}
               startIcon={<Save />}
-              sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', px: 3 }}
+              sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#739886)', px: 3 }}
             >
               {saving ? 'Đang lưu…' : 'Lưu ngưỡng'}
             </Button>

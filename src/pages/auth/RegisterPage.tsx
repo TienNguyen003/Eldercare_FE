@@ -46,10 +46,10 @@ export default function RegisterPage() {
   return (
     <Box sx={{
       minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'linear-gradient(140deg,#0B1220 0%,#103334 55%,#0B1220 100%)',
+      background: 'linear-gradient(140deg,#1F332C 0%,#243D35 55%,#1F332C 100%)',
       p:  3, position: 'relative', overflow: 'hidden',
     }}>
-      <Box sx={{ position: 'absolute', top: '-6%', right: '10%', width: 340, height: 340, borderRadius: '50%', background: 'radial-gradient(circle, rgba(13,148,136,0.2) 0%, transparent 70%)', pointerEvents: 'none', animation: 'pulseGlow 9s ease-in-out infinite' }} />
+      <Box sx={{ position: 'absolute', top: '-6%', right: '10%', width: 340, height: 340, borderRadius: '50%', background: 'radial-gradient(circle, rgba(79,122,103,0.2) 0%, transparent 70%)', pointerEvents: 'none', animation: 'pulseGlow 9s ease-in-out infinite' }} />
       <Box sx={{ position: 'absolute', bottom: '-8%', left: '8%', width: 300, height:  300, borderRadius: '50%', background: 'radial-gradient(circle, rgba(245,158,11,0.1) 0%, transparent 70%)', pointerEvents: 'none' }} />
 
       <Card sx={{
@@ -60,7 +60,7 @@ export default function RegisterPage() {
       }}>
         <Box sx={{
           display: { xs: 'none', md: 'flex' }, flexDirection: 'column', justifyContent: 'center',
-          flex: 1, p:  4.5, background: 'linear-gradient(150deg,#557C68 0%,#446354 55%,#0F766C 100%)',
+          flex: 1, p:  4.5, background: 'linear-gradient(150deg,#557C68 0%,#3F6250 55%,#0F766C 100%)',
           color: '#fff', position: 'relative', overflow: 'hidden',
         }}>
           <Stack direction="row" spacing={1.5} alignItems="center" mb={4}>
@@ -87,7 +87,7 @@ export default function RegisterPage() {
             ))}
           </Stack>
 
-          <Box sx={{ borderRadius: '18px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.2)', boxShadow: '0 20px 44px rgba(0,0,0,0.35)' }}>
+          <Box sx={{ borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.2)', boxShadow: '0 20px 44px rgba(0,0,0,0.35)' }}>
             <SmartImage
               src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=700&q=75"
               alt="Nhân viên ElderCare chăm sóc người cao tuổi"
@@ -98,37 +98,37 @@ export default function RegisterPage() {
 
         <Box sx={{ flex: 1.2, bgcolor: '#fff', p: { xs:  3, sm:  4 } }}>
           <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap:  1, mb:  2 }}>
-            <Box sx={{ width: 36, height: 36, borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Box sx={{ width: 36, height: 36, borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Favorite sx={{ color: '#fff', fontSize: 18 }} />
             </Box>
-            <Typography sx={{ fontWeight: 800, fontSize: 16, background: 'linear-gradient(135deg,#557C68,#7FA38A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ElderCare</Typography>
+            <Typography sx={{ fontWeight: 800, fontSize: 16, background: 'linear-gradient(135deg,#557C68,#739886)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ElderCare</Typography>
           </Box>
           <Typography variant="h5" fontWeight={800} mb={0.5}>Tạo tài khoản mới</Typography>
           <Typography color="text.secondary" fontSize={13.5} mb={3}>Điền thông tin để bắt đầu sử dụng dịch vụ</Typography>
 
-          {success && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }}>Đăng ký thành công! Đang chuyển hướng...</Alert>}
-          {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>{error}</Alert>}
+          {success && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }}>Đăng ký thành công! Đang chuyển hướng...</Alert>}
+          {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>{error}</Alert>}
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <Grid container spacing={1.5}>
               <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Tên đăng nhập *" size="small" {...register('username')} error={!!errors.username} helperText={errors.username?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }} />
+                <TextField fullWidth label="Tên đăng nhập *" size="small" {...register('username')} error={!!errors.username} helperText={errors.username?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Số điện thoại" size="small" {...register('phone')} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }} />
+                <TextField fullWidth label="Số điện thoại" size="small" {...register('phone')} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
               </Grid>
               <Grid item xs={12}>
-                <TextField fullWidth label="Email *" size="small" {...register('email')} error={!!errors.email} helperText={errors.email?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }} />
+                <TextField fullWidth label="Email *" size="small" {...register('email')} error={!!errors.email} helperText={errors.email?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Mật khẩu *" type="password" size="small" {...register('password')} error={!!errors.password} helperText={errors.password?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }} />
+                <TextField fullWidth label="Mật khẩu *" type="password" size="small" {...register('password')} error={!!errors.password} helperText={errors.password?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Xác nhận mật khẩu *" type="password" size="small" {...register('confirmPassword')} error={!!errors.confirmPassword} helperText={errors.confirmPassword?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }} />
+                <TextField fullWidth label="Xác nhận mật khẩu *" type="password" size="small" {...register('confirmPassword')} error={!!errors.confirmPassword} helperText={errors.confirmPassword?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
               </Grid>
               <Grid item xs={12}>
                 <Button fullWidth variant="contained" type="submit" size="large" disabled={isLoading}
-                  sx={{ py:  1.6, fontWeight: 700, fontSize: 15, borderRadius: '13px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', boxShadow: '0 8px 24px rgba(13,148,136,0.35)', '&:hover': { transform: 'translateY(-1px)', background: 'linear-gradient(135deg,#446354,#059669)' } }}>
+                  sx={{ py:  1.6, fontWeight: 700, fontSize: 15, borderRadius: '13px', background: 'linear-gradient(135deg,#557C68,#739886)', boxShadow: '0 8px 24px rgba(79,122,103,0.35)', '&:hover': { transform: 'translateY(-1px)', background: 'linear-gradient(135deg,#3F6250,#378568)' } }}>
                   {isLoading ? <CircularProgress size={22} color="inherit" /> : 'Tạo tài khoản'}
                 </Button>
               </Grid>
@@ -147,7 +147,7 @@ export default function RegisterPage() {
           </Box>
           <Box sx={{ textAlign: 'center', mt:  1.5 }}>
             <Button startIcon={<ArrowBack fontSize="small" />} onClick={() => navigate('/home')}
-              sx={{ color: '#94A3B8', fontSize: 13, '&:hover': { color: '#475569' } }}>
+              sx={{ color: '#7B8A84', fontSize: 13, '&:hover': { color: '#68776F' } }}>
               Về trang chủ
             </Button>
           </Box>

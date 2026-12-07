@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import {
   Card, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  IconButton, CircularProgress, TextField, MenuItem, Grid, Tooltip, Alert
+  CircularProgress, TextField, MenuItem, Grid, Alert
 } from '@mui/material';
-import { Edit, Delete } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { format } from 'date-fns';
 import {
@@ -18,6 +17,7 @@ import FormDialog from '../../components/common/FormDialog';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import EmptyHint from '../../components/common/EmptyHint';
 import ErrorState from '../../components/common/ErrorState';
+import ActionCell from '../../components/common/ActionCell';
 
 export default function MedicationSchedulesPage() {
   const [selectedElderly, setSelectedElderly] = useState<number>(0);
@@ -54,14 +54,14 @@ export default function MedicationSchedulesPage() {
 
   return (
     <PageHeader title="Lịch uống thuốc" action={{ label: 'Thêm lịch', onClick: openCreate }}>
-      <Card sx={{ mb: 2.5, p: 2, borderRadius: '20px', bgcolor: '#FBFDFE', borderLeft: '4px solid #557C68' }}>
+      <Card sx={{ mb: 2.5, p: 2, borderRadius: '10px', bgcolor: '#FBFDFE', borderLeft: '4px solid #557C68' }}>
         <TextField select label="Chọn người cao tuổi" value={selectedElderly} onChange={(e) => setSelectedElderly(Number(e.target.value))} size="small" sx={{ minWidth: 250 }}>
           <MenuItem value={0}>— Chọn người cao tuổi —</MenuItem>
           {elderlies.map((e) => <MenuItem key={e.id} value={e.id}>{e.fullName}</MenuItem>)}
         </TextField>
       </Card>
 
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
         <TableContainer>
           <Table>
             <TableHead>
@@ -84,7 +84,7 @@ export default function MedicationSchedulesPage() {
               ) : isError ? (
                 <TableRow><TableCell colSpan={8} align="center" sx={{ py: 7 }}><ErrorState title="Không tải được lịch" description="Vui lòng thử lại." onRetry={refetch} minHeight={160} /></TableCell></TableRow>
               ) : schedules.map((s) => (
-                <TableRow key={s.id} sx={{ '& td': { borderBottom: '1px solid #E5E7EB', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(13,148,136,0.045)' } }}>
+                <TableRow key={s.id} sx={{ '& td': { borderBottom: '1px solid #E4EAE5', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(79,122,103,0.045)' } }}>
                   <TableCell sx={{ fontWeight: 500 }}>{s.medicationName || `#${s.medicationId}`}</TableCell>
                   <TableCell>{s.dosage}</TableCell>
                   <TableCell>{s.frequency}</TableCell>
@@ -93,8 +93,7 @@ export default function MedicationSchedulesPage() {
                   <TableCell>{s.endDate ? format(new Date(s.endDate), 'dd/MM/yyyy') : '-'}</TableCell>
                   <TableCell><StatusChip status={s.status} /></TableCell>
                   <TableCell align="center">
-                    <Tooltip title="Sửa"><IconButton size="small" sx={{ bgcolor: 'rgba(245,158,11,0.12)', color: '#D97706', '&:hover': { bgcolor: 'rgba(245,158,11,0.22)' } }} onClick={() => openEdit(s)}><Edit /></IconButton></Tooltip>
-                    <Tooltip title="Xóa"><IconButton size="small" sx={{ bgcolor: 'rgba(239,68,68,0.12)', color: '#DC2626', '&:hover': { bgcolor: 'rgba(239,68,68,0.22)' } }} onClick={() => setDeleteId(s.id)}><Delete /></IconButton></Tooltip>
+                    <ActionCell onEdit={() => openEdit(s)} onDelete={() => setDeleteId(s.id)} />
                   </TableCell>
                 </TableRow>
               ))}

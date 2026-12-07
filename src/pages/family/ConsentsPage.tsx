@@ -24,14 +24,14 @@ const CONSENT_TYPES: Record<string, string> = {
 };
 
 const STATUS_META: Record<string, { label: string; color: string; bg: string }> = {
-  PENDING: { label: 'Chờ ký', color: '#D97706', bg: '#FFFBEB' },
-  SIGNED: { label: 'Đã ký', color: '#059669', bg: '#ECFDF5' },
-  EXPIRED: { label: 'Hết hạn', color: '#DC2626', bg: '#FEF2F2' },
-  REVOKED: { label: 'Đã thu hồi', color: '#64748B', bg: '#F1F5F9' },
+  PENDING: { label: 'Chờ ký', color: '#C4852A', bg: '#FBF7EE' },
+  SIGNED: { label: 'Đã ký', color: '#378568', bg: '#EEF7F2' },
+  EXPIRED: { label: 'Hết hạn', color: '#D65C5C', bg: '#FBF1F1' },
+  REVOKED: { label: 'Đã thu hồi', color: '#68776F', bg: '#F4F7F5' },
 };
 
 function ConsentStatusChip({ status }: { status: string }) {
-  const meta = STATUS_META[status] ?? { label: status, color: '#64748B', bg: '#F1F5F9' };
+  const meta = STATUS_META[status] ?? { label: status, color: '#68776F', bg: '#F4F7F5' };
   return <Chip size="small" label={meta.label} sx={{ bgcolor: meta.bg, color: meta.color, fontWeight: 700, fontSize: 11, borderRadius: '9px' }} />;
 }
 
@@ -166,7 +166,7 @@ export default function ConsentsPage() {
       badge="F07"
       action={{ label: 'Tạo văn bản', onClick: openCreate, icon: <Add /> }}
     >
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2.5 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2.5 }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
           <Grid container spacing={1.5} alignItems="center">
             <Grid item xs={12} sm={5} md={4}>
@@ -182,22 +182,22 @@ export default function ConsentsPage() {
       </Card>
 
       {error && <FormError error={error} />}
-      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }} onClose={() => setNotice('')}>{notice}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }} onClose={() => setNotice('')}>{notice}</Alert>}
 
       <Grid container spacing={2.5}>
         {loading ? (
           <Grid item xs={12}><Typography color="text.secondary" py={4} textAlign="center">Đang tải…</Typography></Grid>
         ) : consents.length === 0 ? (
           <Grid item xs={12}>
-            <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', p: 5, textAlign: 'center' }}>
-              <Gavel sx={{ fontSize: 42, color: '#94A3B8', mb: 1 }} />
+            <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', p: 5, textAlign: 'center' }}>
+              <Gavel sx={{ fontSize: 42, color: '#7B8A84', mb: 1 }} />
               <Typography fontWeight={700}>Chưa có văn bản đồng ý</Typography>
               <Typography fontSize={13} color="text.secondary">Tạo văn bản mới để gửi tới gia đình xác nhận.</Typography>
             </Card>
           </Grid>
         ) : consents.map((c) => (
           <Grid item xs={12} md={6} key={c.id}>
-            <Card sx={{ borderRadius: '18px', border: '1px solid #E5E7EB', height: '100%' }}>
+            <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', height: '100%' }}>
               <CardContent sx={{ p: 2.2, '&:last-child': { pb: 2.2 } }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.6 }}>
                   <Description sx={{ fontSize: 18, color: '#557C68' }} />
@@ -215,7 +215,7 @@ export default function ConsentsPage() {
                   {c.contentSnapshot}
                 </Typography>
                 {c.expiresAt && <Typography fontSize={11.5} color="text.disabled">Hết hạn: {formatVnDateTime(c.expiresAt)}</Typography>}
-                {c.signedName && <Typography fontSize={12} color="#059669">Đã ký bởi {c.signedName} · {formatVnDateTime(c.signedAt)}</Typography>}
+                {c.signedName && <Typography fontSize={12} color="#378568">Đã ký bởi {c.signedName} · {formatVnDateTime(c.signedAt)}</Typography>}
                 {c.signatureHash && (
                   <Typography fontSize={10.5} color="text.disabled" sx={{ wordBreak: 'break-all', mt: 0.4 }}>
                     Hash: {c.signatureHash}
@@ -223,11 +223,11 @@ export default function ConsentsPage() {
                 )}
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1, mt: 1.5 }}>
                   {c.status === 'PENDING' && (
-                    <Button size="small" variant="contained" startIcon={<Lock sx={{ fontSize: 15 }} />} onClick={() => openSign(c)} sx={{ textTransform: 'none', borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#7FA38A)' }}>
+                    <Button size="small" variant="contained" startIcon={<Lock sx={{ fontSize: 15 }} />} onClick={() => openSign(c)} sx={{ textTransform: 'none', borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)' }}>
                       Ký OTP
                     </Button>
                   )}
-                  {c.status === 'SIGNED' && <Chip size="small" icon={<CheckCircle sx={{ fontSize: 14 }} />} label="Hoàn tất" sx={{ bgcolor: '#ECFDF5', color: '#059669', fontWeight: 700 }} />}
+                  {c.status === 'SIGNED' && <Chip size="small" icon={<CheckCircle sx={{ fontSize: 14 }} />} label="Hoàn tất" sx={{ bgcolor: '#EEF7F2', color: '#378568', fontWeight: 700 }} />}
                 </Box>
               </CardContent>
             </Card>
@@ -271,8 +271,8 @@ export default function ConsentsPage() {
           </Grid>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setCreateOpen(false)} sx={{ color: '#64748B' }}>Hủy</Button>
-          <Button variant="contained" startIcon={<Send />} onClick={submitCreate} disabled={creating} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#7FA38A)' }}>
+          <Button onClick={() => setCreateOpen(false)} sx={{ color: '#68776F' }}>Hủy</Button>
+          <Button variant="contained" startIcon={<Send />} onClick={submitCreate} disabled={creating} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#739886)' }}>
             {creating ? 'Đang tạo…' : 'Tạo & gửi OTP'}
           </Button>
         </DialogActions>
@@ -303,8 +303,8 @@ export default function ConsentsPage() {
           />
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setSignTarget(null)} sx={{ color: '#64748B' }}>Hủy</Button>
-          <Button variant="contained" startIcon={<Lock />} onClick={submitSign} disabled={signing} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#7FA38A)' }}>
+          <Button onClick={() => setSignTarget(null)} sx={{ color: '#68776F' }}>Hủy</Button>
+          <Button variant="contained" startIcon={<Lock />} onClick={submitSign} disabled={signing} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#739886)' }}>
             {signing ? 'Đang ký…' : 'Xác nhận ký'}
           </Button>
         </DialogActions>

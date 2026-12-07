@@ -11,11 +11,11 @@ import PageHero from '../../components/public/PageHero';
 
 const serviceDetails = [
   { icon: <MonitorHeart />, title: 'Theo dõi chỉ số sức khỏe', color: '#557C68', items: ['Đo huyết áp, nhịp tim, nhiệt độ', 'Cảnh báo bất thường tức thì', 'Lưu trữ lịch sử sức khỏe', 'Biểu đồ xu hướng sức khỏe'] },
-  { icon: <LocalPharmacy />, title: 'Quản lý thuốc', color: '#7FA38A', items: ['Quản lý đơn thuốc chi tiết', 'Nhắc nhở uống thuốc đúng giờ', 'Cảnh báo tương tác thuốc', 'Theo dõi tồn kho thuốc'] },
-  { icon: <Assignment />, title: 'Kế hoạch chăm sóc', color: '#059669', items: ['Lập kế hoạch cá nhân hóa', 'Phân công nhân viên phù hợp', 'Theo dõi tiến độ thực hiện', 'Báo cáo định kỳ cho gia đình'] },
-  { icon: <CalendarMonth />, title: 'Lịch chăm sóc', color: '#DC2626', items: ['Lên lịch chăm sóc linh hoạt', 'Nhắc lịch tự động', 'Điều phối nhân viên thông minh', 'Quản lý ca làm việc'] },
-  { icon: <Groups />, title: 'Đội ngũ chuyên nghiệp', color: '#D97706', items: ['Nhân viên được chứng nhận', 'Đào tạo định kỳ', 'Đánh giá năng lực thường xuyên', 'Hỗ trợ tâm lý cho người cao tuổi'] },
-  { icon: <WarningAmber />, title: 'Quản lý sự cố', color: '#0EA5E9', items: ['Ghi nhận sự cố tức thì', 'Phân loại mức độ ưu tiên', 'Thông báo cho gia đình', 'Báo cáo và phân tích'] },
+  { icon: <LocalPharmacy />, title: 'Quản lý thuốc', color: '#739886', items: ['Quản lý đơn thuốc chi tiết', 'Nhắc nhở uống thuốc đúng giờ', 'Cảnh báo tương tác thuốc', 'Theo dõi tồn kho thuốc'] },
+  { icon: <Assignment />, title: 'Kế hoạch chăm sóc', color: '#378568', items: ['Lập kế hoạch cá nhân hóa', 'Phân công nhân viên phù hợp', 'Theo dõi tiến độ thực hiện', 'Báo cáo định kỳ cho gia đình'] },
+  { icon: <CalendarMonth />, title: 'Lịch chăm sóc', color: '#D65C5C', items: ['Lên lịch chăm sóc linh hoạt', 'Nhắc lịch tự động', 'Điều phối nhân viên thông minh', 'Quản lý ca làm việc'] },
+  { icon: <Groups />, title: 'Đội ngũ chuyên nghiệp', color: '#C4852A', items: ['Nhân viên được chứng nhận', 'Đào tạo định kỳ', 'Đánh giá năng lực thường xuyên', 'Hỗ trợ tâm lý cho người cao tuổi'] },
+  { icon: <WarningAmber />, title: 'Quản lý sự cố', color: '#5485B8', items: ['Ghi nhận sự cố tức thì', 'Phân loại mức độ ưu tiên', 'Thông báo cho gia đình', 'Báo cáo và phân tích'] },
 ];
 
 export default function ServicesPage() {
@@ -38,7 +38,7 @@ export default function ServicesPage() {
   };
 
   const getPackageColor = (index: number) => {
-    const colors = ['#557C68', '#7FA38A', '#059669', '#0891B2', '#D97706'];
+    const colors = ['#557C68', '#739886', '#378568', '#0891B2', '#C4852A'];
     return colors[index % colors.length];
   };
 
@@ -53,12 +53,12 @@ export default function ServicesPage() {
       />
 
       {/* Services grid */}
-      <Box sx={{ py: 10, bgcolor: '#F8FAFC' }}>
+      <Box sx={{ py: 10, bgcolor: '#F7F9F7' }}>
         <Container maxWidth="lg">
           <Grid container spacing={3}>
             {serviceDetails.map((s) => (
               <Grid item xs={12} md={4} key={s.title}>
-                <Card sx={{ height: '100%', borderRadius: '20px', border: '1px solid #E5E7EB', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 16px 40px rgba(0,0,0,0.1)' }, transition: 'all 0.3s' }}>
+                <Card sx={{ height: '100%', borderRadius: '10px', border: '1px solid #E4EAE5', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 16px 40px rgba(0,0,0,0.1)' }, transition: 'all 0.3s' }}>
                   <CardContent sx={{ p: 3 }}>
                     <Avatar sx={{ bgcolor: `${s.color}15`, width: 52, height: 52, mb: 2 }}>
                       <Box sx={{ color: s.color }}>{s.icon}</Box>
@@ -68,7 +68,7 @@ export default function ServicesPage() {
                       {s.items.map((item) => (
                         <ListItem key={item} disableGutters sx={{ py: 0.3 }}>
                           <ListItemIcon sx={{ minWidth: 24 }}><CheckCircle sx={{ color: s.color, fontSize: 16 }} /></ListItemIcon>
-                          <ListItemText primary={item} primaryTypographyProps={{ fontSize: 13, color: '#475569' }} />
+                          <ListItemText primary={item} primaryTypographyProps={{ fontSize: 13, color: '#68776F' }} />
                         </ListItem>
                       ))}
                     </List>
@@ -89,7 +89,7 @@ export default function ServicesPage() {
           </Box>
 
           {error && (
-            <Alert severity="warning" sx={{ mb: 3, borderRadius: '12px' }}>
+            <Alert severity="warning" sx={{ mb: 3, borderRadius: '10px' }}>
               Không thể tải dữ liệu gói dịch vụ. Vui lòng thử lại sau.
             </Alert>
           )}
@@ -98,14 +98,14 @@ export default function ServicesPage() {
             <Grid container spacing={3} justifyContent="center">
               {[1, 2, 3].map((i) => (
                 <Grid item xs={12} md={4} key={i}>
-                  <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB' }}>
+                  <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5' }}>
                     <CardContent sx={{ p: 3.5 }}>
                       <Skeleton variant="text" width="40%" height={32} />
                       <Skeleton variant="text" width="60%" height={48} sx={{ my: 2 }} />
                       <Skeleton variant="text" width="80%" />
                       <Skeleton variant="text" width="80%" />
                       <Skeleton variant="text" width="80%" />
-                      <Skeleton variant="rectangular" height={48} sx={{ mt: 2, borderRadius: '12px' }} />
+                      <Skeleton variant="rectangular" height={48} sx={{ mt: 2, borderRadius: '10px' }} />
                     </CardContent>
                   </Card>
                 </Grid>
@@ -119,8 +119,8 @@ export default function ServicesPage() {
                 return (
                   <Grid item xs={12} md={4} key={pkg.id}>
                     <Card sx={{
-                      height: '100%', borderRadius: '20px', position: 'relative', overflow: 'visible',
-                      border: index === 1 ? `2px solid ${color}` : '1px solid #E5E7EB',
+                      height: '100%', borderRadius: '10px', position: 'relative', overflow: 'visible',
+                      border: index === 1 ? `2px solid ${color}` : '1px solid #E4EAE5',
                       boxShadow: index === 1 ? `0 20px 60px ${color}25` : 'none',
                     }}>
                       {index === 1 && (
@@ -153,8 +153,8 @@ export default function ServicesPage() {
                         <Button fullWidth variant={index === 1 ? 'contained' : 'outlined'} endIcon={<ArrowForward />}
                           onClick={() => openBooking(pkg.id)}
                           sx={{
-                            py: 1.5, fontWeight: 700, borderRadius: '12px',
-                            ...(index === 1 ? { background: `linear-gradient(135deg, ${color}, #7FA38A)` } : { borderColor: color, color }),
+                            py: 1.5, fontWeight: 700, borderRadius: '10px',
+                            ...(index === 1 ? { background: `linear-gradient(135deg, ${color}, #739886)` } : { borderColor: color, color }),
                           }}>
                           Đăng ký ngay
                         </Button>
@@ -173,7 +173,7 @@ export default function ServicesPage() {
       </Box>
 
       {/* Đánh giá khách hàng */}
-      <Box sx={{ py: 10, bgcolor: '#F8FAFC' }}>
+      <Box sx={{ py: 10, bgcolor: '#F7F9F7' }}>
         <Container maxWidth="lg">
           <Box textAlign="center" mb={6}>
             <Typography variant="h3" fontWeight={800} mb={1.5}>Khách hàng nói về chúng tôi</Typography>
@@ -188,14 +188,14 @@ export default function ServicesPage() {
             <Grid container spacing={3} mb={4}>
               {feedbacks.map((f) => (
                 <Grid item xs={12} md={4} key={f.id}>
-                  <Card sx={{ height: '100%', borderRadius: '20px', border: '1px solid #E5E7EB' }}>
+                  <Card sx={{ height: '100%', borderRadius: '10px', border: '1px solid #E4EAE5' }}>
                     <CardContent sx={{ p: 3 }}>
-                      <Rating value={f.rating} readOnly size="small" sx={{ color: '#F59E0B', mb: 1 }} />
-                      <Typography fontSize={14} color="#334155" sx={{ fontStyle: 'italic', mb: 2, minHeight: 42 }}>
+                      <Rating value={f.rating} readOnly size="small" sx={{ color: '#D99736', mb: 1 }} />
+                      <Typography fontSize={14} color="#4D5E57" sx={{ fontStyle: 'italic', mb: 2, minHeight: 42 }}>
                         “{f.comment || 'Dịch vụ chăm sóc tận tâm và chuyên nghiệp.'}”
                       </Typography>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <Avatar sx={{ width: 36, height: 36, bgcolor: 'rgba(13,148,136,0.12)', color: '#557C68', fontSize: 14, fontWeight: 700 }}>
+                        <Avatar sx={{ width: 36, height: 36, bgcolor: 'rgba(79,122,103,0.12)', color: '#557C68', fontSize: 14, fontWeight: 700 }}>
                           {f.authorName?.[0]?.toUpperCase()}
                         </Avatar>
                         <Box>
@@ -214,7 +214,7 @@ export default function ServicesPage() {
 
           <Box textAlign="center">
             <Button variant="outlined" startIcon={<Star />} onClick={() => setFeedbackOpen(true)}
-              sx={{ borderColor: '#557C68', color: '#557C68', borderRadius: '12px', fontWeight: 700, px: 3, py: 1.4 }}>
+              sx={{ borderColor: '#557C68', color: '#557C68', borderRadius: '10px', fontWeight: 700, px: 3, py: 1.4 }}>
               Gửi đánh giá của bạn
             </Button>
           </Box>

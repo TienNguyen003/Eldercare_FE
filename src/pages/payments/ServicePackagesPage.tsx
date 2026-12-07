@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import {
   Card, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  TablePagination, IconButton, CircularProgress, TextField, MenuItem, Grid, Tooltip, Alert
+  TablePagination, CircularProgress, TextField, MenuItem, Grid, Alert
 } from '@mui/material';
-import { Edit, Delete } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { useGetServicePackagesQuery, useCreateServicePackageMutation, useUpdateServicePackageMutation, useDeleteServicePackageMutation } from '../../store/api/apiSlice';
 import type { ServicePackage } from '../../types';
@@ -12,6 +11,7 @@ import StatusChip from '../../components/common/StatusChip';
 import FormDialog from '../../components/common/FormDialog';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import ErrorState from '../../components/common/ErrorState';
+import ActionCell from '../../components/common/ActionCell';
 
 export default function ServicePackagesPage() {
   const [page, setPage] = useState(0);
@@ -45,7 +45,7 @@ export default function ServicePackagesPage() {
 
   return (
     <PageHeader title="Gói dịch vụ" action={{ label: 'Tạo gói', onClick: openCreate }}>
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
         <TableContainer>
           <Table>
             <TableHead>
@@ -62,15 +62,14 @@ export default function ServicePackagesPage() {
               {isLoading ? <TableRow><TableCell colSpan={6} align="center" sx={{ py: 7 }}><CircularProgress size={30} sx={{ color: '#557C68' }} /></TableCell></TableRow>
                 : isError ? <TableRow><TableCell colSpan={6} align="center" sx={{ py: 7 }}><ErrorState title="Không tải được danh sách" description="Vui lòng thử lại." onRetry={refetch} minHeight={160} /></TableCell></TableRow>
                 : packages.map((p) => (
-                  <TableRow key={p.id} sx={{ '& td': { borderBottom: '1px solid #E5E7EB', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(13,148,136,0.045)' } }}>
+                  <TableRow key={p.id} sx={{ '& td': { borderBottom: '1px solid #E4EAE5', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(79,122,103,0.045)' } }}>
                     <TableCell sx={{ fontWeight: 500 }}>{p.name}</TableCell>
                     <TableCell>{p.description?.substring(0, 60) || '-'}</TableCell>
                     <TableCell>{new Intl.NumberFormat('vi').format(p.price)}</TableCell>
                     <TableCell>{p.duration || '-'}</TableCell>
                     <TableCell><StatusChip status={p.isActive ? 'ACTIVE' : 'INACTIVE'} /></TableCell>
                     <TableCell align="center">
-                      <Tooltip title="Sửa"><IconButton size="small" sx={{ bgcolor: 'rgba(245,158,11,0.12)', color: '#D97706', '&:hover': { bgcolor: 'rgba(245,158,11,0.22)' } }} onClick={() => openEdit(p)}><Edit /></IconButton></Tooltip>
-                      <Tooltip title="Xóa"><IconButton size="small" sx={{ bgcolor: 'rgba(239,68,68,0.12)', color: '#DC2626', '&:hover': { bgcolor: 'rgba(239,68,68,0.22)' } }} onClick={() => setDeleteId(p.id)}><Delete /></IconButton></Tooltip>
+                      <ActionCell onEdit={() => openEdit(p)} onDelete={() => setDeleteId(p.id)} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -78,7 +77,7 @@ export default function ServicePackagesPage() {
           </Table>
         </TableContainer>
         <TablePagination component="div" count={total} page={page} rowsPerPage={10} rowsPerPageOptions={[10]}
-          onPageChange={(_, p) => setPage(p)} labelDisplayedRows={({ from, to, count }) => `${from}-${to} / ${count}`} sx={{ borderTop: '1px solid #E5E7EB', bgcolor: '#FAFBFD', '& .MuiTablePagination-toolbar': { px: 2, minHeight: 52 }, '& .MuiTablePagination-displayedRows': { fontSize: 13, fontWeight: 600 } }} />
+          onPageChange={(_, p) => setPage(p)} labelDisplayedRows={({ from, to, count }) => `${from}-${to} / ${count}`} sx={{ borderTop: '1px solid #E4EAE5', bgcolor: '#FAFAF8', '& .MuiTablePagination-toolbar': { px: 2, minHeight: 52 }, '& .MuiTablePagination-displayedRows': { fontSize: 13, fontWeight: 600 } }} />
       </Card>
 
       <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)}

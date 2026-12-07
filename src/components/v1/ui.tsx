@@ -3,21 +3,21 @@ import type { ReactNode } from 'react';
 import { errorMessage, fieldErrors } from '../../api/client';
 
 const severityMap: Record<string, { label: string; color: string; bg: string }> = {
-  HIGH: { label: 'Cao', color: '#DC2626', bg: '#FEF2F2' },
-  MEDIUM: { label: 'Trung bình', color: '#D97706', bg: '#FFFBEB' },
-  LOW: { label: 'Thấp', color: '#557C68', bg: '#EDF4EF' },
-  MAJOR: { label: 'Nghiêm trọng', color: '#DC2626', bg: '#FEF2F2' },
-  MODERATE: { label: 'Trung bình', color: '#D97706', bg: '#FFFBEB' },
-  MINOR: { label: 'Nhẹ', color: '#0284C7', bg: '#EFF6FF' },
-  NONE: { label: 'An toàn', color: '#059669', bg: '#ECFDF5' },
+  HIGH: { label: 'Cao', color: '#D65C5C', bg: '#FBF1F1' },
+  MEDIUM: { label: 'Trung bình', color: '#C4852A', bg: '#FBF7EE' },
+  LOW: { label: 'Thấp', color: '#557C68', bg: '#EDF3EF' },
+  MAJOR: { label: 'Nghiêm trọng', color: '#D65C5C', bg: '#FBF1F1' },
+  MODERATE: { label: 'Trung bình', color: '#C4852A', bg: '#FBF7EE' },
+  MINOR: { label: 'Nhẹ', color: '#5485B8', bg: '#EEF4F8' },
+  NONE: { label: 'An toàn', color: '#378568', bg: '#EEF7F2' },
 };
 
 export function severityConfig(severity?: string | null) {
   return (
     (severity && severityMap[severity]) || {
       label: severity || '—',
-      color: '#64748B',
-      bg: '#F1F5F9',
+      color: '#68776F',
+      bg: '#F4F7F5',
     }
   );
 }
@@ -56,7 +56,7 @@ export function SectionCard({
   loading?: boolean;
 }) {
   return (
-    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', height: '100%' }}>
+    <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', height: '100%' }}>
       <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
           {icon}
@@ -83,7 +83,7 @@ export function StatCard({
   value,
   icon,
   color = '#557C68',
-  bg = '#EDF4EF',
+  bg = '#EDF3EF',
   hint,
 }: {
   label: string;
@@ -94,7 +94,7 @@ export function StatCard({
   hint?: string;
 }) {
   return (
-    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
+    <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
       <CardContent sx={{ p: 2.3, '&:last-child': { pb: 2.3 } }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
           <Box sx={{ minWidth: 0 }}>
@@ -117,7 +117,7 @@ export function FormError({ error }: { error: unknown }) {
   if (!error) return null;
   const fields = fieldErrors(error);
   return (
-    <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>
+    <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>
       <Typography fontWeight={700} fontSize={13}>{errorMessage(error)}</Typography>
       {Object.keys(fields).length > 0 && (
         <Box component="ul" sx={{ m: 0, mt: 0.7, pl: 2.2 }}>

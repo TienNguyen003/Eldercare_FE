@@ -112,7 +112,7 @@ export default function DrugInteractionsPage() {
       {tab === 0 && (
         <Grid container spacing={2.5}>
           <Grid item xs={12} lg={5}>
-            <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB' }}>
+            <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5' }}>
               <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                   <LocalPharmacy sx={{ color: '#557C68' }} />
@@ -142,7 +142,7 @@ export default function DrugInteractionsPage() {
                       startIcon={<Science />}
                       onClick={runCheck}
                       disabled={checking}
-                      sx={{ borderRadius: '11px', py: 1.2, background: 'linear-gradient(135deg,#557C68,#7FA38A)', fontWeight: 700 }}
+                      sx={{ borderRadius: '11px', py: 1.2, background: 'linear-gradient(135deg,#557C68,#739886)', fontWeight: 700 }}
                     >
                       {checking ? 'Đang kiểm tra…' : 'Kiểm tra tương tác'}
                     </Button>
@@ -156,8 +156,8 @@ export default function DrugInteractionsPage() {
             {checking ? (
               <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}><CircularProgress sx={{ color: '#557C68' }} /></Box>
             ) : !result ? (
-              <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', p: 5, textAlign: 'center' }}>
-                <Science sx={{ fontSize: 42, color: '#94A3B8', mb: 1 }} />
+              <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', p: 5, textAlign: 'center' }}>
+                <Science sx={{ fontSize: 42, color: '#7B8A84', mb: 1 }} />
                 <Typography fontWeight={700}>Chưa có kết quả</Typography>
                 <Typography fontSize={13} color="text.secondary">Chọn người cao tuổi và nhập mã thuốc để bắt đầu kiểm tra.</Typography>
               </Card>
@@ -169,28 +169,28 @@ export default function DrugInteractionsPage() {
                       label="Kết luận"
                       value={result.safe ? 'An toàn' : 'Có rủi ro'}
                       icon={result.safe ? <CheckCircle /> : <WarningAmber />}
-                      color={result.safe ? '#059669' : '#DC2626'}
-                      bg={result.safe ? '#ECFDF5' : '#FEF2F2'}
+                      color={result.safe ? '#378568' : '#D65C5C'}
+                      bg={result.safe ? '#EEF7F2' : '#FBF1F1'}
                     />
                   </Grid>
                   <Grid item xs={6} md={3}><StatCard label="Mức độ" value={<SeverityChip severity={result.overallSeverity} />} /></Grid>
-                  <Grid item xs={6} md={3}><StatCard label="Tương tác" value={result.interactions.length} icon={<Science />} color="#D97706" bg="#FFFBEB" /></Grid>
-                  <Grid item xs={6} md={3}><StatCard label="Cảnh báo tạo mới" value={result.alertsCreated} icon={<WarningAmber />} color="#0284C7" bg="#EFF6FF" /></Grid>
+                  <Grid item xs={6} md={3}><StatCard label="Tương tác" value={result.interactions.length} icon={<Science />} color="#C4852A" bg="#FBF7EE" /></Grid>
+                  <Grid item xs={6} md={3}><StatCard label="Cảnh báo tạo mới" value={result.alertsCreated} icon={<WarningAmber />} color="#5485B8" bg="#EEF4F8" /></Grid>
                 </Grid>
 
                 {result.requiresReview && (
-                  <Alert severity="warning" sx={{ mb: 2, borderRadius: '12px' }}>
+                  <Alert severity="warning" sx={{ mb: 2, borderRadius: '10px' }}>
                     Cần dược sĩ/bác sĩ xem xét trước khi kê đơn.
                   </Alert>
                 )}
 
-                <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2 }}>
+                <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2 }}>
                   <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                     <Typography fontWeight={800} mb={1.5}>Chi tiết tương tác</Typography>
                     {result.interactions.length === 0 ? (
                       <Typography fontSize={13} color="text.secondary">Không phát hiện tương tác giữa các thuốc đã chọn.</Typography>
                     ) : result.interactions.map((item, idx) => (
-                      <Box key={`${item.medicationAId}-${item.medicationBId}-${idx}`} sx={{ p: 1.5, border: '1px solid #E5E7EB', borderRadius: '12px', mb: 1 }}>
+                      <Box key={`${item.medicationAId}-${item.medicationBId}-${idx}`} sx={{ p: 1.5, border: '1px solid #E4EAE5', borderRadius: '10px', mb: 1 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.4, flexWrap: 'wrap' }}>
                           <Typography fontWeight={700} fontSize={13.5}>{item.medicationAName} + {item.medicationBName}</Typography>
                           <SeverityChip severity={item.severity} />
@@ -203,7 +203,7 @@ export default function DrugInteractionsPage() {
                       <Box sx={{ mt: 1 }}>
                         <Typography fontWeight={700} fontSize={13} mb={0.5}>Trùng lặp hoạt chất</Typography>
                         {result.duplicates.map((d, idx) => (
-                          <Typography key={idx} fontSize={12.5} color="#D97706">• Thuốc #{d.medicationIds.join(', #')}: {d.reason}</Typography>
+                          <Typography key={idx} fontSize={12.5} color="#C4852A">• Thuốc #{d.medicationIds.join(', #')}: {d.reason}</Typography>
                         ))}
                       </Box>
                     )}
@@ -211,7 +211,7 @@ export default function DrugInteractionsPage() {
                       <Box sx={{ mt: 1 }}>
                         <Typography fontWeight={700} fontSize={13} mb={0.5}>Cảnh báo liều dùng</Typography>
                         {result.dosageWarnings.map((d, idx) => (
-                          <Typography key={idx} fontSize={12.5} color="#DC2626">• Thuốc #{d.medicationId}: {d.message}</Typography>
+                          <Typography key={idx} fontSize={12.5} color="#D65C5C">• Thuốc #{d.medicationId}: {d.message}</Typography>
                         ))}
                       </Box>
                     )}
@@ -225,7 +225,7 @@ export default function DrugInteractionsPage() {
 
       {tab === 1 && (
         <Box>
-          <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2.5 }}>
+          <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2.5 }}>
             <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
               <Grid container spacing={1.5} alignItems="center">
                 <Grid item xs={12} sm={4} md={3}>
@@ -250,13 +250,13 @@ export default function DrugInteractionsPage() {
 
           {alertsError && <FormError error={alertsError} />}
 
-          <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', overflow: 'hidden' }}>
+          <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', overflow: 'hidden' }}>
             <TableContainer>
               <Table>
                 <TableHead>
-                  <TableRow sx={{ bgcolor: '#F8FAFC' }}>
+                  <TableRow sx={{ bgcolor: '#F7F9F7' }}>
                     {['Thuốc', 'Liên quan', 'Loại', 'Mức độ', 'Nội dung', 'Trạng thái', 'Thời gian'].map((h) => (
-                      <TableCell key={h} sx={{ fontWeight: 700, fontSize: 11.5, color: '#475569', textTransform: 'uppercase' }}>{h}</TableCell>
+                      <TableCell key={h} sx={{ fontWeight: 700, fontSize: 11.5, color: '#68776F', textTransform: 'uppercase' }}>{h}</TableCell>
                     ))}
                   </TableRow>
                 </TableHead>
@@ -269,10 +269,10 @@ export default function DrugInteractionsPage() {
                     <TableRow key={a.id} hover>
                       <TableCell><Typography fontSize={13} fontWeight={600}>{a.medicationName || (a.medicationId ? `#${a.medicationId}` : '—')}</Typography></TableCell>
                       <TableCell><Typography fontSize={12.5}>{a.relatedMedicationName || '—'}</Typography></TableCell>
-                      <TableCell><Chip size="small" label={a.type} sx={{ bgcolor: '#F1F5F9', color: '#475569', fontSize: 10.5, fontWeight: 700 }} /></TableCell>
+                      <TableCell><Chip size="small" label={a.type} sx={{ bgcolor: '#F4F7F5', color: '#68776F', fontSize: 10.5, fontWeight: 700 }} /></TableCell>
                       <TableCell><SeverityChip severity={a.severity} /></TableCell>
                       <TableCell><Typography fontSize={12.5} sx={{ maxWidth: 280 }}>{a.message}</Typography></TableCell>
-                      <TableCell><Chip size="small" label={a.status} sx={{ bgcolor: a.status === 'RESOLVED' ? '#ECFDF5' : '#FFFBEB', color: a.status === 'RESOLVED' ? '#059669' : '#D97706', fontSize: 10.5, fontWeight: 700 }} /></TableCell>
+                      <TableCell><Chip size="small" label={a.status} sx={{ bgcolor: a.status === 'RESOLVED' ? '#EEF7F2' : '#FBF7EE', color: a.status === 'RESOLVED' ? '#378568' : '#C4852A', fontSize: 10.5, fontWeight: 700 }} /></TableCell>
                       <TableCell><Typography fontSize={12}>{formatVnDateTime(a.createdAt)}</Typography></TableCell>
                     </TableRow>
                   ))}
@@ -285,7 +285,7 @@ export default function DrugInteractionsPage() {
 
       {tab === 2 && (
         <Box>
-          <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2.5 }}>
+          <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2.5 }}>
             <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
               <Grid container spacing={1.5} alignItems="center">
                 <Grid item xs={12} sm={8} md={6}>
@@ -295,7 +295,7 @@ export default function DrugInteractionsPage() {
                     value={query}
                     onChange={(e) => { setQuery(e.target.value); setLibraryPage(0); }}
                     onKeyDown={(e) => { if (e.key === 'Enter') loadLibrary(); }}
-                    InputProps={{ startAdornment: <Search sx={{ color: '#94A3B8', mr: 1, fontSize: 18 }} /> }}
+                    InputProps={{ startAdornment: <Search sx={{ color: '#7B8A84', mr: 1, fontSize: 18 }} /> }}
                   />
                 </Grid>
                 <Grid item xs={6} sm={4} md={2}>
@@ -307,13 +307,13 @@ export default function DrugInteractionsPage() {
 
           {libraryError && <FormError error={libraryError} />}
 
-          <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', overflow: 'hidden' }}>
+          <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', overflow: 'hidden' }}>
             <TableContainer>
               <Table>
                 <TableHead>
-                  <TableRow sx={{ bgcolor: '#F8FAFC' }}>
+                  <TableRow sx={{ bgcolor: '#F7F9F7' }}>
                     {['Thuốc A', 'Thuốc B', 'Mức độ', 'Mô tả', 'Khuyến nghị', 'Nguồn'].map((h) => (
-                      <TableCell key={h} sx={{ fontWeight: 700, fontSize: 11.5, color: '#475569', textTransform: 'uppercase' }}>{h}</TableCell>
+                      <TableCell key={h} sx={{ fontWeight: 700, fontSize: 11.5, color: '#68776F', textTransform: 'uppercase' }}>{h}</TableCell>
                     ))}
                   </TableRow>
                 </TableHead>

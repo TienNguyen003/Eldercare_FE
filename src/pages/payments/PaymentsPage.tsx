@@ -66,7 +66,7 @@ export default function PaymentsPage() {
       case 'elderlyName':
         return <Typography fontWeight={600} fontSize={13.5}>{row.elderlyName || `#${row.elderlyId}`}</Typography>;
       case 'amount':
-        return <Typography fontWeight={700} fontSize={14} sx={{ color: '#059669' }}>{fmt(row.amount)} ₫</Typography>;
+        return <Typography fontWeight={700} fontSize={14} sx={{ color: '#378568' }}>{fmt(row.amount)} ₫</Typography>;
       case 'paymentDate':
         return row.paymentDate ? format(new Date(row.paymentDate), 'dd/MM/yyyy') : '—';
       case 'method':
@@ -76,7 +76,7 @@ export default function PaymentsPage() {
       case 'actions':
         return (
           <Tooltip title="Sửa">
-            <IconButton size="small" onClick={() => openEdit(row)} sx={{ bgcolor: '#FFFBEB', color: '#D97706', '&:hover': { bgcolor: '#FEF3C7' } }}>
+            <IconButton size="small" onClick={() => openEdit(row)} sx={{ bgcolor: '#FBF7EE', color: '#C4852A', '&:hover': { bgcolor: '#FEF3C7' } }}>
               <Edit fontSize="small" />
             </IconButton>
           </Tooltip>
@@ -86,10 +86,10 @@ export default function PaymentsPage() {
   };
 
   const summaryCards = [
-    { label: 'Tổng doanh thu', value: `${fmt(totalRevenue)} ₫`, icon: <TrendingUp />, color: '#059669', bg: '#ECFDF5' },
-    { label: 'Đã thanh toán', value: paidCount, icon: <CheckCircle />, color: '#557C68', bg: '#EFF6FF' },
-    { label: 'Chờ thanh toán', value: pendingCount, icon: <PendingActions />, color: '#D97706', bg: '#FFFBEB' },
-    { label: 'Tổng giao dịch', value: total, icon: <PayIcon />, color: '#7FA38A', bg: '#F5F3FF' },
+    { label: 'Tổng doanh thu', value: `${fmt(totalRevenue)} ₫`, icon: <TrendingUp />, color: '#378568', bg: '#EEF7F2' },
+    { label: 'Đã thanh toán', value: paidCount, icon: <CheckCircle />, color: '#557C68', bg: '#EEF4F8' },
+    { label: 'Chờ thanh toán', value: pendingCount, icon: <PendingActions />, color: '#C4852A', bg: '#FBF7EE' },
+    { label: 'Tổng giao dịch', value: total, icon: <PayIcon />, color: '#739886', bg: '#F3F5F7' },
   ];
 
   return (
@@ -97,7 +97,7 @@ export default function PaymentsPage() {
       <Grid container spacing={2.5} mb={3}>
         {summaryCards.map((s) => (
           <Grid item xs={6} md={3} key={s.label}>
-            <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
+            <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
               <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <Box>

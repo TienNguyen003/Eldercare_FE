@@ -1,18 +1,28 @@
-* {
+﻿* {
   box-sizing: border-box;
-  margin:  0;
-  padding:  0;
+  margin: 0;
+  padding: 0;
 }
 
 :root {
   --brand: #557C68;
-  --brand-2: #7FA38A;
-  --brand-dark: #446354;
-  --ink: #243B53;
-  --ink-soft: #64748B;
-  --bg: #F8F7F2;
-  --border: #E5E7EB;
-  --radius: 16px;
+  --brand-dark: #3F6250;
+  --brand-mid: #739886;
+  --brand-soft: #E8F0E9;
+  --ink: #24352E;
+  --ink-soft: #68776F;
+  --bg: #F7F8F5;
+  --surface: #FFFFFF;
+  --surface-alt: #F1F4F0;
+  --border: #E4EAE5;
+  --success: #378568;
+  --warning: #D99736;
+  --error: #D65C5C;
+  --info: #5485B8;
+  --radius: 10px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(36,53,46,0.04), 0 4px 12px rgba(36,53,46,0.03);
+  --shadow-md: 0 8px 24px rgba(36,53,46,0.08);
 }
 
 html {
@@ -20,32 +30,43 @@ html {
 }
 
 body {
-  font-family: 'Be Vietnam Pro', 'Inter', 'Roboto', 'Helvetica', 'Arial', sans-serif;
-  background-color: #F8F7F2;
-  background-image:
-    radial-gradient(1100px 700px at 92% -8%, rgba(85, 124, 104, 0.07), transparent 60%),
-    radial-gradient(900px 600px at -8% 108%, rgba(127, 163, 138, 0.06), transparent 55%);
-  background-attachment: fixed;
-  color: #243B53;
+  font-family: 'Be Vietnam Pro', 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  line-height: 1.6;
+  font-size: 15px;
 }
 
-/* Accessible keyboard focus ring for custom Box elements */
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
 :focus-visible {
   outline: 2px solid rgba(85, 124, 104, 0.55);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: rgba(85, 124, 104, 0.2);
-  color: #446354;
+  background: rgba(85, 124, 104, 0.16);
+  color: #3F6250;
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
@@ -53,43 +74,31 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C5D3CD;
-  border-radius: 8px;
+  background: #CBD7D1;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #557C68;
+  background: #9BAEA5;
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 
-/* ---------- Animations ---------- */
 @keyframes fadeUp {
-  from { opacity:  0; transform: translateY(18px); }
-  to { opacity:  1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fadeIn {
-  from { opacity:  0; }
-  to { opacity:  1; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-@keyframes floaty {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-14px); }
-}
-
-@keyframes floaty2 {
-  0%, 100% { transform: translateY(0) rotate(-1deg); }
-  50% { transform: translateY(-10px) rotate(1deg); }
-}
-
-@keyframes pulseGlow {
-  0%, 100% { opacity:  0.45; transform: scale(1); }
-  50% { opacity:  0.9; transform: scale(1.06); }
-}
-
-@keyframes shimmer {
-  0% { background-position: left center; }
-  100% { background-position: right center; }
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes skeletonShimmer {
@@ -97,40 +106,17 @@ body {
   100% { background-position: 480px 0; }
 }
 
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
-}
+.fade-up { animation: fadeUp 0.45s ease both; }
+.fade-in { animation: fadeIn 0.35s ease both; }
+.scale-in { animation: scaleIn 0.3s ease both; }
 
-.fade-up {
-  animation: fadeUp 0.65s ease both;
-}
-
-.fade-in {
-  animation: fadeIn 0.5s ease both;
-}
-
-.scale-in {
-  animation: scaleIn 0.4s ease both;
-}
-
-.floaty {
-  animation: floaty 6s ease-in-out infinite;
-}
-
-.floaty2 {
-  animation: floaty2 7s ease-in-out infinite;
-}
-
-/* Skeleton shimmer for table / card placeholders */
 .skeleton {
-  border-radius: 6px;
-  background: linear-gradient(90deg, #E8EEF5 0%, #DDE6EF 40%, #E8EEF5 80%);
+  border-radius: 8px;
+  background: linear-gradient(90deg, #EDF1EE 0%, #E3EAE6 40%, #EDF1EE 80%);
   background-size: 480px 480px;
   animation: skeletonShimmer 1.3s linear infinite;
 }
 
-/* Respect users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *,
@@ -142,49 +128,31 @@ body {
   }
 }
 
-/* ---------- Utilities ---------- */
-.glass {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-}
-
-.glass-dark {
-  background: rgba(11, 18, 32, 0.55);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
 .card-hover {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .card-hover:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 22px 48px rgba(85, 124, 104, 0.14);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(36, 53, 46, 0.10);
 }
 
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
+.no-scrollbar::-webkit-scrollbar { display: none; }
 
 .text-gradient {
-  background: linear-gradient(135deg, #557C68 0%, #7FA38A 50%, #9BC4A6 100%);
+  background: linear-gradient(135deg, #557C68 0%, #739886 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
 }
 
-.text-gradient-light {
-  background: linear-gradient(135deg, #A8C5B5 0%, #6EE7B7 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+.page-surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
 }

@@ -12,15 +12,15 @@ import { formatBytes, formatVnDateTime } from '../../utils/datetime';
 import type { PagedData, ReportJob } from '../../types/eldercare';
 
 const STATUS_META: Record<string, { label: string; color: string; bg: string }> = {
-  PENDING: { label: 'Đang chờ', color: '#D97706', bg: '#FFFBEB' },
-  PROCESSING: { label: 'Đang xử lý', color: '#0284C7', bg: '#EFF6FF' },
-  COMPLETED: { label: 'Hoàn thành', color: '#059669', bg: '#ECFDF5' },
-  SUCCESS: { label: 'Hoàn thành', color: '#059669', bg: '#ECFDF5' },
-  FAILED: { label: 'Thất bại', color: '#DC2626', bg: '#FEF2F2' },
+  PENDING: { label: 'Đang chờ', color: '#C4852A', bg: '#FBF7EE' },
+  PROCESSING: { label: 'Đang xử lý', color: '#5485B8', bg: '#EEF4F8' },
+  COMPLETED: { label: 'Hoàn thành', color: '#378568', bg: '#EEF7F2' },
+  SUCCESS: { label: 'Hoàn thành', color: '#378568', bg: '#EEF7F2' },
+  FAILED: { label: 'Thất bại', color: '#D65C5C', bg: '#FBF1F1' },
 };
 
 function JobStatusChip({ status }: { status: string }) {
-  const meta = STATUS_META[status] ?? { label: status, color: '#64748B', bg: '#F1F5F9' };
+  const meta = STATUS_META[status] ?? { label: status, color: '#68776F', bg: '#F4F7F5' };
   return <Chip size="small" label={meta.label} sx={{ bgcolor: meta.bg, color: meta.color, fontWeight: 700, fontSize: 11, borderRadius: '9px' }} />;
 }
 
@@ -76,12 +76,12 @@ export default function ReportHistoryPage() {
     <PageHeader title="Lịch sử báo cáo" subtitle="Theo dõi các lần xuất báo cáo và tải lại tệp PDF đã tạo" badge="F08">
       <Grid container spacing={2.5} mb={3}>
         <Grid item xs={6} md={3}><StatCard label="Tổng lần xuất" value={data?.totalElements ?? 0} icon={<Description />} /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Hoàn thành (trang này)" value={completed} icon={<Download />} color="#059669" bg="#ECFDF5" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Thất bại (trang này)" value={failed} icon={<Schedule />} color="#DC2626" bg="#FEF2F2" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Trang" value={`${(data?.number ?? 0) + 1}/${Math.max(1, data?.totalPages ?? 1)}`} icon={<Refresh />} color="#0284C7" bg="#EFF6FF" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Hoàn thành (trang này)" value={completed} icon={<Download />} color="#378568" bg="#EEF7F2" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Thất bại (trang này)" value={failed} icon={<Schedule />} color="#D65C5C" bg="#FBF1F1" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Trang" value={`${(data?.number ?? 0) + 1}/${Math.max(1, data?.totalPages ?? 1)}`} icon={<Refresh />} color="#5485B8" bg="#EEF4F8" /></Grid>
       </Grid>
 
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2.5 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2.5 }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
           <Grid container spacing={1.5} alignItems="center">
             <Grid item xs={12} sm={3} md={2.5}>
@@ -108,13 +108,13 @@ export default function ReportHistoryPage() {
 
       {error && <FormError error={error} />}
 
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', overflow: 'hidden' }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', overflow: 'hidden' }}>
         <TableContainer>
           <Table>
             <TableHead>
-              <TableRow sx={{ bgcolor: '#F8FAFC' }}>
+              <TableRow sx={{ bgcolor: '#F7F9F7' }}>
                 {['Mã', 'Loại', 'Trạng thái', 'Tệp', 'Kích thước', 'Yêu cầu lúc', 'Hoàn thành', 'Tải'].map((h) => (
-                  <TableCell key={h} sx={{ fontWeight: 700, fontSize: 11.5, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</TableCell>
+                  <TableCell key={h} sx={{ fontWeight: 700, fontSize: 11.5, color: '#68776F', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</TableCell>
                 ))}
               </TableRow>
             </TableHead>

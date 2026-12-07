@@ -93,13 +93,13 @@ export default function FamilyRequestsAdminPage() {
   return (
     <PageHeader title="Yêu cầu gia đình" subtitle="Tiếp nhận, phản hồi yêu cầu thay đổi dịch vụ từ người thân" badge="F07">
       <Grid container spacing={2.5} mb={3}>
-        <Grid item xs={6} md={3}><StatCard label="Chờ xử lý" value={summary?.pending ?? 0} icon={<PendingActions />} color="#D97706" bg="#FFFBEB" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Đang xem xét" value={summary?.inReview ?? 0} icon={<Refresh />} color="#0284C7" bg="#EFF6FF" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Đã duyệt" value={summary?.approved ?? 0} icon={<ThumbUp />} color="#059669" bg="#ECFDF5" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Chờ xử lý" value={summary?.pending ?? 0} icon={<PendingActions />} color="#C4852A" bg="#FBF7EE" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Đang xem xét" value={summary?.inReview ?? 0} icon={<Refresh />} color="#5485B8" bg="#EEF4F8" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Đã duyệt" value={summary?.approved ?? 0} icon={<ThumbUp />} color="#378568" bg="#EEF7F2" /></Grid>
         <Grid item xs={6} md={3}><StatCard label="Tổng yêu cầu" value={summary?.total ?? 0} icon={<TaskAlt />} /></Grid>
       </Grid>
 
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2.5 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2.5 }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
           <Grid container spacing={1.5} alignItems="center">
             <Grid item xs={12} sm={4} md={3}>
@@ -126,24 +126,24 @@ export default function FamilyRequestsAdminPage() {
       </Card>
 
       {error && <FormError error={error} />}
-      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }} onClose={() => setNotice('')}>{notice}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }} onClose={() => setNotice('')}>{notice}</Alert>}
 
       {loading ? (
         <Typography color="text.secondary" py={4} textAlign="center">Đang tải…</Typography>
       ) : rows.length === 0 ? (
-        <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', p: 5, textAlign: 'center' }}>
+        <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', p: 5, textAlign: 'center' }}>
           <Typography fontWeight={700}>Không có yêu cầu</Typography>
           <Typography fontSize={13} color="text.secondary">Thử đổi bộ lọc trạng thái hoặc người cao tuổi.</Typography>
         </Card>
       ) : rows.map((r) => (
-        <Card key={r.id} sx={{ borderRadius: '18px', border: '1px solid #E5E7EB', mb: 1.5 }}>
+        <Card key={r.id} sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 1.5 }}>
           <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, flexWrap: 'wrap' }}>
               <Box sx={{ flex: 1, minWidth: 240 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.4 }}>
                   <Typography fontWeight={800} fontSize={14}>{r.title}</Typography>
                   <FamilyRequestStatusChip status={r.status} />
-                  <Chip size="small" label={TYPE_LABELS[r.type] ?? r.type} sx={{ bgcolor: '#F1F5F9', color: '#475569', fontSize: 10.5, fontWeight: 700 }} />
+                  <Chip size="small" label={TYPE_LABELS[r.type] ?? r.type} sx={{ bgcolor: '#F4F7F5', color: '#68776F', fontSize: 10.5, fontWeight: 700 }} />
                 </Box>
                 <Typography fontSize={13} color="text.secondary" mb={0.5}>{r.content}</Typography>
                 <Typography fontSize={11.5} color="text.disabled">
@@ -151,7 +151,7 @@ export default function FamilyRequestsAdminPage() {
                   {r.desiredDate ? ` · mong muốn ${formatVnDateTime(r.desiredDate)}` : ''}
                 </Typography>
                 {r.responseNote && (
-                  <Typography fontSize={12} color={r.status === 'APPROVED' ? '#059669' : '#DC2626'} mt={0.5}>
+                  <Typography fontSize={12} color={r.status === 'APPROVED' ? '#378568' : '#D65C5C'} mt={0.5}>
                     Phản hồi: {r.responseNote}
                     {r.respondedBy ? ` (${r.respondedBy})` : ''}
                   </Typography>
@@ -198,7 +198,7 @@ export default function FamilyRequestsAdminPage() {
           />
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setTarget(null)} sx={{ color: '#64748B' }}>Hủy</Button>
+          <Button onClick={() => setTarget(null)} sx={{ color: '#68776F' }}>Hủy</Button>
           <Button
             variant="contained"
             color={decision === 'APPROVED' ? 'success' : 'error'}

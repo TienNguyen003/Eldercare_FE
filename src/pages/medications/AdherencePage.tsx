@@ -16,15 +16,15 @@ import { formatVnDate, formatVnTime, todayApiDate, addDaysToDate } from '../../u
 import type { AdherenceStatus, MedicationAdherence } from '../../types/eldercare';
 
 const STATUS_META: Record<string, { label: string; color: string; bg: string }> = {
-  PENDING: { label: 'Chờ uống', color: '#D97706', bg: '#FFFBEB' },
-  TAKEN: { label: 'Đã uống', color: '#059669', bg: '#ECFDF5' },
-  LATE: { label: 'Uống muộn', color: '#0284C7', bg: '#EFF6FF' },
-  MISSED: { label: 'Bỏ lỡ', color: '#DC2626', bg: '#FEF2F2' },
-  SKIPPED: { label: 'Bỏ qua', color: '#64748B', bg: '#F1F5F9' },
+  PENDING: { label: 'Chờ uống', color: '#C4852A', bg: '#FBF7EE' },
+  TAKEN: { label: 'Đã uống', color: '#378568', bg: '#EEF7F2' },
+  LATE: { label: 'Uống muộn', color: '#5485B8', bg: '#EEF4F8' },
+  MISSED: { label: 'Bỏ lỡ', color: '#D65C5C', bg: '#FBF1F1' },
+  SKIPPED: { label: 'Bỏ qua', color: '#68776F', bg: '#F4F7F5' },
 };
 
 function StatusChip({ status }: { status: string }) {
-  const meta = STATUS_META[status] ?? { label: status, color: '#64748B', bg: '#F1F5F9' };
+  const meta = STATUS_META[status] ?? { label: status, color: '#68776F', bg: '#F4F7F5' };
   return (
     <Chip
       size="small"
@@ -113,13 +113,13 @@ export default function AdherencePage() {
     <PageHeader title="Tuân thủ thuốc" subtitle="Theo dõi lịch uống thuốc và xác nhận từng liều theo thời gian thực" badge="F03">
       <Grid container spacing={2.5} mb={3}>
         <Grid item xs={6} md={2.4}><StatCard label="Tổng liều" value={stats.total} icon={<LocalPharmacy />} /></Grid>
-        <Grid item xs={6} md={2.4}><StatCard label="Đã uống" value={stats.taken} icon={<CheckCircle />} color="#059669" bg="#ECFDF5" /></Grid>
-        <Grid item xs={6} md={2.4}><StatCard label="Uống muộn" value={stats.late} icon={<Schedule />} color="#0284C7" bg="#EFF6FF" /></Grid>
-        <Grid item xs={6} md={2.4}><StatCard label="Bỏ lỡ" value={stats.missed} icon={<ErrorOutline />} color="#DC2626" bg="#FEF2F2" /></Grid>
-        <Grid item xs={6} md={2.4}><StatCard label="Chờ uống" value={stats.pending} icon={<Schedule />} color="#D97706" bg="#FFFBEB" /></Grid>
+        <Grid item xs={6} md={2.4}><StatCard label="Đã uống" value={stats.taken} icon={<CheckCircle />} color="#378568" bg="#EEF7F2" /></Grid>
+        <Grid item xs={6} md={2.4}><StatCard label="Uống muộn" value={stats.late} icon={<Schedule />} color="#5485B8" bg="#EEF4F8" /></Grid>
+        <Grid item xs={6} md={2.4}><StatCard label="Bỏ lỡ" value={stats.missed} icon={<ErrorOutline />} color="#D65C5C" bg="#FBF1F1" /></Grid>
+        <Grid item xs={6} md={2.4}><StatCard label="Chờ uống" value={stats.pending} icon={<Schedule />} color="#C4852A" bg="#FBF7EE" /></Grid>
       </Grid>
 
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2.5 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2.5 }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
           <Grid container spacing={1.5} alignItems="center">
             <Grid item xs={12} sm={4} md={3}>
@@ -143,15 +143,15 @@ export default function AdherencePage() {
       </Card>
 
       {error && <FormError error={error} />}
-      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }} onClose={() => setNotice('')}>{notice}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }} onClose={() => setNotice('')}>{notice}</Alert>}
 
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', overflow: 'hidden' }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', overflow: 'hidden' }}>
         <TableContainer>
           <Table>
             <TableHead>
-              <TableRow sx={{ bgcolor: '#F8FAFC' }}>
+              <TableRow sx={{ bgcolor: '#F7F9F7' }}>
                 {['Thuốc', 'Ngày', 'Giờ uống', 'Liều', 'Trạng thái', 'Xác nhận', 'Nhắc nhở'].map((h) => (
-                  <TableCell key={h} sx={{ fontWeight: 700, fontSize: 11.5, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</TableCell>
+                  <TableCell key={h} sx={{ fontWeight: 700, fontSize: 11.5, color: '#68776F', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</TableCell>
                 ))}
               </TableRow>
             </TableHead>
@@ -176,14 +176,14 @@ export default function AdherencePage() {
                         <Button size="small" disabled={busy === row.scheduleId} onClick={() => confirm(row, 'TAKEN')} sx={{ textTransform: 'none', fontSize: 12 }}>Đã uống</Button>
                       )}
                       {row.status === 'PENDING' && (
-                        <Button size="small" disabled={busy === row.scheduleId} onClick={() => confirm(row, 'SKIPPED')} sx={{ textTransform: 'none', fontSize: 12, color: '#64748B' }}>Bỏ qua</Button>
+                        <Button size="small" disabled={busy === row.scheduleId} onClick={() => confirm(row, 'SKIPPED')} sx={{ textTransform: 'none', fontSize: 12, color: '#68776F' }}>Bỏ qua</Button>
                       )}
                     </Box>
                   </TableCell>
                   <TableCell>
                     <Tooltip title="Gửi nhắc uống thuốc">
                       <span>
-                        <IconButton size="small" disabled={busy === row.scheduleId} onClick={() => remind(row)} sx={{ bgcolor: '#FFFBEB', color: '#D97706', '&:hover': { bgcolor: '#FEF3C7' } }}>
+                        <IconButton size="small" disabled={busy === row.scheduleId} onClick={() => remind(row)} sx={{ bgcolor: '#FBF7EE', color: '#C4852A', '&:hover': { bgcolor: '#FEF3C7' } }}>
                           <NotificationsActive fontSize="small" />
                         </IconButton>
                       </span>

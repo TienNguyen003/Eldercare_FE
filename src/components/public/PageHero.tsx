@@ -17,14 +17,14 @@ interface PageHeroProps {
  * Hero dùng chung cho các trang public — ảnh nền thật + lớp phủ tối
  * giúp chữ nổi bật và tạo chiều sâu, thay cho khối gradient phẳng.
  */
-export default function PageHero({ chip, title, subtitle, image, fallback, fade = '#F8FAFC' }: PageHeroProps) {
+export default function PageHero({ chip, title, subtitle, image, fallback, fade = '#F7F9F7' }: PageHeroProps) {
   return (
     <Box sx={{ position: 'relative', overflow: 'hidden', minHeight: { xs: 380, md: 470 }, display: 'flex', alignItems: 'center' }}>
       <Box sx={{ position: 'absolute', inset: 0 }}>
         <SmartImage src={image} alt="" loading="eager" fallback={fallback} />
         {/* Lớp phủ tối giúp chữ nổi bật */}
         <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(155deg, rgba(11,18,32,0.94) 0%, rgba(16,51,52,0.84) 52%, rgba(11,18,32,0.92) 100%)' }} />
-        <Box sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(720px 360px at 82% 0%, rgba(13,148,136,0.26), transparent 65%)' }} />
+        <Box sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(720px 360px at 82% 0%, rgba(79,122,103,0.26), transparent 65%)' }} />
         {/* Chuyển tiếp mượt vào nội dung bên dưới */}
         <Box sx={{ position: 'absolute', bottom: -1, left: 0, right: 0, height: 96, background: `linear-gradient(180deg, transparent, ${fade})` }} />
       </Box>
@@ -33,7 +33,7 @@ export default function PageHero({ chip, title, subtitle, image, fallback, fade 
         <Chip
           label={chip}
           sx={{
-            bgcolor: 'rgba(13,148,136,0.25)', color: '#DCEADE', fontWeight: 700,
+            bgcolor: 'rgba(79,122,103,0.25)', color: '#DCEADE', fontWeight: 700,
             border: '1px solid rgba(94,234,212,0.3)', mb: 3,
           }}
         />

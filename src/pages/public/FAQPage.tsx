@@ -51,22 +51,22 @@ export default function FAQPage() {
         image="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1600&q=75"
       />
 
-      <Box sx={{ py: 8, bgcolor: '#F8FAFC' }}>
+      <Box sx={{ py: 8, bgcolor: '#F7F9F7' }}>
         <Container maxWidth="md">
           {faqs.map((section) => (
             <Box key={section.category} mb={4}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
-                <Box sx={{ width: 4, height: 24, borderRadius: '2px', background: 'linear-gradient(135deg,#557C68,#7FA38A)' }} />
-                <Typography fontWeight={800} fontSize={18} color="#243B53">{section.category}</Typography>
+                <Box sx={{ width: 4, height: 24, borderRadius: '2px', background: 'linear-gradient(135deg,#557C68,#739886)' }} />
+                <Typography fontWeight={800} fontSize={18} color="#24352E">{section.category}</Typography>
               </Box>
               {section.questions.map((item, i) => (
                 <Accordion key={i} expanded={expanded === `${section.category}-${i}`}
                   onChange={(_, v) => setExpanded(v ? `${section.category}-${i}` : false)}
-                  sx={{ mb: 1.5, border: '1px solid #E5E7EB', boxShadow: '0 1px 2px rgba(15,23,42,0.04)', '&.Mui-expanded': { boxShadow: '0 6px 24px rgba(13,148,136,0.12)', borderColor: '#DCEADE' } }}>
-                  <AccordionSummary expandIcon={<ExpandMore sx={{ color: '#64748B' }} />} sx={{ px: 3, py: 0.5, '& .MuiAccordionSummary-content': { my: 1.5 } }}>
+                  sx={{ mb: 1.5, border: '1px solid #E4EAE5', boxShadow: '0 1px 2px rgba(15,23,42,0.04)', '&.Mui-expanded': { boxShadow: '0 6px 24px rgba(79,122,103,0.12)', borderColor: '#DCEADE' } }}>
+                  <AccordionSummary expandIcon={<ExpandMore sx={{ color: '#68776F' }} />} sx={{ px: 3, py: 0.5, '& .MuiAccordionSummary-content': { my: 1.5 } }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                       <HelpOutline sx={{ fontSize: 18, color: '#557C68', flexShrink: 0 }} />
-                      <Typography fontWeight={600} fontSize={14.5} color="#243B53">{item.q}</Typography>
+                      <Typography fontWeight={600} fontSize={14.5} color="#24352E">{item.q}</Typography>
                     </Box>
                   </AccordionSummary>
                   <AccordionDetails sx={{ px: 3, pt: 0, pb: 2.5 }}>
@@ -80,20 +80,20 @@ export default function FAQPage() {
           ))}
 
           {/* Still have questions */}
-          <Card sx={{ borderRadius: '20px', background: 'linear-gradient(135deg, #243B53, #123E3C)', mt: 4, border: 'none', boxShadow: '0 20px 45px rgba(15,23,42,0.25)' }}>
+          <Card sx={{ borderRadius: '10px', background: 'linear-gradient(135deg, #24352E, #123E3C)', mt: 4, border: 'none', boxShadow: '0 20px 45px rgba(15,23,42,0.25)' }}>
             <CardContent sx={{ p: 4, textAlign: 'center' }}>
               <Typography variant="h5" fontWeight={800} color="#fff" mb={1}>Vẫn còn thắc mắc?</Typography>
-              <Typography color="#94A3B8" fontSize={15} mb={3}>Đội ngũ hỗ trợ của chúng tôi luôn sẵn sàng giải đáp</Typography>
+              <Typography color="#7B8A84" fontSize={15} mb={3}>Đội ngũ hỗ trợ của chúng tôi luôn sẵn sàng giải đáp</Typography>
               <Grid container spacing={2} justifyContent="center">
                 <Grid item xs={12} sm="auto">
                   <Button variant="contained" startIcon={<Phone />} onClick={() => navigate('/contact')}
-                    sx={{ background: 'linear-gradient(135deg,#557C68,#7FA38A)', fontWeight: 700, px: 3, py: 1.5, borderRadius: '12px' }}>
+                    sx={{ background: 'linear-gradient(135deg,#557C68,#739886)', fontWeight: 700, px: 3, py: 1.5, borderRadius: '10px' }}>
                     Gọi 1800 1234
                   </Button>
                 </Grid>
                 <Grid item xs={12} sm="auto">
                   <Button variant="outlined" startIcon={<Email />} onClick={() => navigate('/contact')}
-                    sx={{ borderColor: 'rgba(255,255,255,0.3)', color: '#fff', fontWeight: 700, px: 3, py: 1.5, borderRadius: '12px', '&:hover': { borderColor: '#fff' } }}>
+                    sx={{ borderColor: 'rgba(255,255,255,0.3)', color: '#fff', fontWeight: 700, px: 3, py: 1.5, borderRadius: '10px', '&:hover': { borderColor: '#fff' } }}>
                     Gửi email
                   </Button>
                 </Grid>

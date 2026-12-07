@@ -27,9 +27,9 @@ export default function FamilyPortalPage() {
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'stretch', gap: 1.8, mb: 3 }}>
-        <Box sx={{ width: 4, borderRadius: '4px', background: 'linear-gradient(180deg, #557C68, #7FA38A)', flexShrink: 0 }} />
+        <Box sx={{ width: 4, borderRadius: '4px', background: 'linear-gradient(180deg, #557C68, #739886)', flexShrink: 0 }} />
         <Box>
-          <Typography variant="h5" fontWeight={800} color="#243B53" sx={{ lineHeight: 1.3 }}>Người thân của tôi</Typography>
+          <Typography variant="h5" fontWeight={800} color="#24352E" sx={{ lineHeight: 1.3 }}>Người thân của tôi</Typography>
           <Typography variant="body2" color="text.secondary" mt={0.5}>
             Theo dõi tình hình sức khỏe và lịch chăm sóc của người thân
           </Typography>
@@ -53,14 +53,14 @@ export default function FamilyPortalPage() {
             {relatives.map((r) => (
               <Chip
                 key={r.id}
-                avatar={<Avatar sx={{ bgcolor: r.id === selected?.id ? '#557C68' : '#E5E7EB', fontSize: 13, fontWeight: 700 }}>{r.fullName[0]}</Avatar>}
+                avatar={<Avatar sx={{ bgcolor: r.id === selected?.id ? '#557C68' : '#E4EAE5', fontSize: 13, fontWeight: 700 }}>{r.fullName[0]}</Avatar>}
                 label={r.fullName}
                 onClick={() => setSelectedId(r.id)}
                 sx={{
-                  py: 2.2, px: 0.5, fontWeight: 700, borderRadius: '12px',
-                  bgcolor: r.id === selected?.id ? 'rgba(13,148,136,0.12)' : '#fff',
-                  color: r.id === selected?.id ? '#557C68' : '#475569',
-                  border: '1px solid #E5E7EB',
+                  py: 2.2, px: 0.5, fontWeight: 700, borderRadius: '10px',
+                  bgcolor: r.id === selected?.id ? 'rgba(79,122,103,0.12)' : '#fff',
+                  color: r.id === selected?.id ? '#557C68' : '#68776F',
+                  border: '1px solid #E4EAE5',
                 }}
               />
             ))}
@@ -118,8 +118,8 @@ function RelativeDetail({ elderly }: { elderly: Elderly }) {
 
   return (
     <Box>
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 3, overflow: 'hidden' }}>
-        <Box sx={{ background: 'linear-gradient(135deg,#557C68,#7FA38A)', p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 3, overflow: 'hidden' }}>
+        <Box sx={{ background: 'linear-gradient(135deg,#557C68,#739886)', p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
           <Avatar sx={{ width: 64, height: 64, bgcolor: 'rgba(255,255,255,0.25)', fontSize: 24, fontWeight: 800 }}>
             {elderly.fullName[0]}
           </Avatar>
@@ -157,7 +157,7 @@ function RelativeDetail({ elderly }: { elderly: Elderly }) {
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <SectionCard icon={<CalendarMonth sx={{ color: '#0284C7' }} />} title="Lịch chăm sóc sắp tới" loading={lSched}>
+          <SectionCard icon={<CalendarMonth sx={{ color: '#5485B8' }} />} title="Lịch chăm sóc sắp tới" loading={lSched}>
             {schedules.length === 0 ? <Empty text="Không có lịch chăm sóc nào sắp tới" /> : schedules.map((s) => (
               <ListItemRow key={s.id}
                 left={`${s.caregiverName ?? 'Nhân viên'} — ${s.type ?? 'Chăm sóc'}`}
@@ -168,7 +168,7 @@ function RelativeDetail({ elderly }: { elderly: Elderly }) {
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <SectionCard icon={<LocalPharmacy sx={{ color: '#D97706' }} />} title="Thuốc hôm nay" loading={lMeds}>
+          <SectionCard icon={<LocalPharmacy sx={{ color: '#C4852A' }} />} title="Thuốc hôm nay" loading={lMeds}>
             {medsToday.length === 0 ? <Empty text="Không có lịch uống thuốc hôm nay" /> : medsToday.map((m) => (
               <ListItemRow key={m.id}
                 left={m.medicationName ?? `Thuốc #${m.medicationId}`}
@@ -179,7 +179,7 @@ function RelativeDetail({ elderly }: { elderly: Elderly }) {
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <SectionCard icon={<WarningAmber sx={{ color: '#DC2626' }} />} title="Sự cố gần đây">
+          <SectionCard icon={<WarningAmber sx={{ color: '#D65C5C' }} />} title="Sự cố gần đây">
             {incidents.length === 0 ? <Empty text="Không có sự cố nào được ghi nhận" /> : incidents.map((i) => (
               <ListItemRow key={i.id}
                 left={i.description || i.type}
@@ -190,14 +190,14 @@ function RelativeDetail({ elderly }: { elderly: Elderly }) {
         </Grid>
 
         <Grid item xs={12}>
-          <SectionCard icon={<PayIcon sx={{ color: '#059669' }} />} title="Thanh toán gần đây">
+          <SectionCard icon={<PayIcon sx={{ color: '#378568' }} />} title="Thanh toán gần đây">
             {payments.length === 0 ? <Empty text="Chưa có hóa đơn nào" /> : payments.map((p) => (
               <ListItemRow key={p.id}
                 left={p.description || 'Phí dịch vụ chăm sóc'}
                 sub={p.paymentDate ? format(parseISO(p.paymentDate), 'dd/MM/yyyy') : ''}
                 right={
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                    <Typography fontWeight={700} fontSize={13} color="#059669">{fmtVnd(p.amount)}</Typography>
+                    <Typography fontWeight={700} fontSize={13} color="#378568">{fmtVnd(p.amount)}</Typography>
                     <StatusChip status={p.status} />
                   </Box>
                 } />
@@ -211,7 +211,7 @@ function RelativeDetail({ elderly }: { elderly: Elderly }) {
 
 function SectionCard({ icon, title, children, loading }: { icon: ReactNode; title: string; children: ReactNode; loading?: boolean }) {
   return (
-    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', height: '100%' }}>
+    <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', height: '100%' }}>
       <CardContent sx={{ p: 2.5 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
           {icon}
@@ -228,7 +228,7 @@ function SectionCard({ icon, title, children, loading }: { icon: ReactNode; titl
 function VitalItem({ label, value }: { label: string; value: string }) {
   return (
     <Grid item xs={6} sm={4}>
-      <Box sx={{ p: 1.5, borderRadius: '12px', bgcolor: alpha('#557C68', 0.05), border: '1px solid #E5E7EB' }}>
+      <Box sx={{ p: 1.5, borderRadius: '10px', bgcolor: alpha('#557C68', 0.05), border: '1px solid #E4EAE5' }}>
         <Typography fontSize={11} color="text.secondary" fontWeight={600}>{label}</Typography>
         <Typography fontSize={15} fontWeight={800} mt={0.3}>{value}</Typography>
       </Box>
@@ -246,7 +246,7 @@ function ListItemRow({ left, sub, right }: { left: string; sub: string; right: R
         </Box>
         {right}
       </Box>
-      <Divider sx={{ borderColor: '#F1F5F9' }} />
+      <Divider sx={{ borderColor: '#F4F7F5' }} />
     </>
   );
 }

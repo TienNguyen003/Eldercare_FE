@@ -27,15 +27,15 @@ const REQUEST_TYPES: Record<string, string> = {
 };
 
 const STATUS_META: Record<string, { label: string; color: string; bg: string }> = {
-  PENDING: { label: 'Chờ xử lý', color: '#D97706', bg: '#FFFBEB' },
-  IN_REVIEW: { label: 'Đang xem xét', color: '#0284C7', bg: '#EFF6FF' },
-  APPROVED: { label: 'Đã duyệt', color: '#059669', bg: '#ECFDF5' },
-  REJECTED: { label: 'Từ chối', color: '#DC2626', bg: '#FEF2F2' },
-  CANCELLED: { label: 'Đã hủy', color: '#64748B', bg: '#F1F5F9' },
+  PENDING: { label: 'Chờ xử lý', color: '#C4852A', bg: '#FBF7EE' },
+  IN_REVIEW: { label: 'Đang xem xét', color: '#5485B8', bg: '#EEF4F8' },
+  APPROVED: { label: 'Đã duyệt', color: '#378568', bg: '#EEF7F2' },
+  REJECTED: { label: 'Từ chối', color: '#D65C5C', bg: '#FBF1F1' },
+  CANCELLED: { label: 'Đã hủy', color: '#68776F', bg: '#F4F7F5' },
 };
 
 export function FamilyRequestStatusChip({ status }: { status: string }) {
-  const meta = STATUS_META[status] ?? { label: status, color: '#64748B', bg: '#F1F5F9' };
+  const meta = STATUS_META[status] ?? { label: status, color: '#68776F', bg: '#F4F7F5' };
   return <Chip size="small" label={meta.label} sx={{ bgcolor: meta.bg, color: meta.color, fontWeight: 700, fontSize: 11, borderRadius: '9px' }} />;
 }
 
@@ -132,18 +132,18 @@ export default function FamilyHubPage() {
       action={{ label: 'Gửi yêu cầu', onClick: () => openCreate(), icon: <Add /> }}
     >
       {error && <FormError error={error} />}
-      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }} onClose={() => setNotice('')}>{notice}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }} onClose={() => setNotice('')}>{notice}</Alert>}
 
       <Grid container spacing={2.5} mb={3}>
-        <Grid item xs={6} md={3}><StatCard label="Chờ xử lý" value={summary?.pending ?? 0} icon={<PendingActions />} color="#D97706" bg="#FFFBEB" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Đang xem xét" value={summary?.inReview ?? 0} icon={<Refresh />} color="#0284C7" bg="#EFF6FF" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Đã duyệt" value={summary?.approved ?? 0} icon={<ThumbUp />} color="#059669" bg="#ECFDF5" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Từ chối" value={summary?.rejected ?? 0} icon={<Cancel />} color="#DC2626" bg="#FEF2F2" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Chờ xử lý" value={summary?.pending ?? 0} icon={<PendingActions />} color="#C4852A" bg="#FBF7EE" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Đang xem xét" value={summary?.inReview ?? 0} icon={<Refresh />} color="#5485B8" bg="#EEF4F8" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Đã duyệt" value={summary?.approved ?? 0} icon={<ThumbUp />} color="#378568" bg="#EEF7F2" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Từ chối" value={summary?.rejected ?? 0} icon={<Cancel />} color="#D65C5C" bg="#FBF1F1" /></Grid>
       </Grid>
 
       <Grid container spacing={2.5}>
         <Grid item xs={12} lg={5}>
-          <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB' }}>
+          <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5' }}>
             <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                 <FamilyRestroom sx={{ color: '#557C68' }} />
@@ -155,7 +155,7 @@ export default function FamilyHubPage() {
               ) : elderlies.length === 0 ? (
                 <Typography fontSize={13} color="text.secondary" py={2}>Chưa có người thân được liên kết.</Typography>
               ) : elderlies.map((e) => (
-                <Box key={e.id} sx={{ p: 1.5, border: '1px solid #E5E7EB', borderRadius: '14px', mb: 1.2 }}>
+                <Box key={e.id} sx={{ p: 1.5, border: '1px solid #E4EAE5', borderRadius: '10px', mb: 1.2 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Typography fontWeight={700} fontSize={13.5} noWrap>{e.fullName}</Typography>
@@ -174,7 +174,7 @@ export default function FamilyHubPage() {
         </Grid>
 
         <Grid item xs={12} lg={7}>
-          <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB' }}>
+          <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5' }}>
             <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                 <TaskAlt sx={{ color: '#557C68' }} />
@@ -184,7 +184,7 @@ export default function FamilyHubPage() {
               {rows.length === 0 ? (
                 <Typography fontSize={13} color="text.secondary" py={3} textAlign="center">Chưa có yêu cầu nào</Typography>
               ) : rows.map((r) => (
-                <Box key={r.id} sx={{ py: 1.3, borderBottom: '1px solid #F1F5F9' }}>
+                <Box key={r.id} sx={{ py: 1.3, borderBottom: '1px solid #F4F7F5' }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.3, flexWrap: 'wrap' }}>
                     <Typography fontWeight={700} fontSize={13.5}>{r.title}</Typography>
                     <FamilyRequestStatusChip status={r.status} />
@@ -194,7 +194,7 @@ export default function FamilyHubPage() {
                     {r.elderlyName} · {REQUEST_TYPES[r.type] ?? r.type} · {formatVnDateTime(r.createdAt)}
                   </Typography>
                   {r.responseNote && (
-                    <Typography fontSize={12} color={r.status === 'APPROVED' ? '#059669' : '#DC2626'} mt={0.4}>
+                    <Typography fontSize={12} color={r.status === 'APPROVED' ? '#378568' : '#D65C5C'} mt={0.4}>
                       Phản hồi: {r.responseNote}
                     </Typography>
                   )}
@@ -232,8 +232,8 @@ export default function FamilyHubPage() {
           </Grid>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setDialogOpen(false)} sx={{ color: '#64748B' }}>Hủy</Button>
-          <Button variant="contained" onClick={save} disabled={saving} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#7FA38A)' }}>
+          <Button onClick={() => setDialogOpen(false)} sx={{ color: '#68776F' }}>Hủy</Button>
+          <Button variant="contained" onClick={save} disabled={saving} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#739886)' }}>
             {saving ? 'Đang gửi…' : 'Gửi yêu cầu'}
           </Button>
         </DialogActions>

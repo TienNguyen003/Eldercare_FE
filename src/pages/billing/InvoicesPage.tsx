@@ -14,15 +14,15 @@ import { formatVnDate, formatVnd } from '../../utils/datetime';
 import type { Invoice, InvoiceStatus, PagedData } from '../../types/eldercare';
 
 const STATUS_META: Record<string, { label: string; color: string; bg: string }> = {
-  DRAFT: { label: 'Nháp', color: '#64748B', bg: '#F1F5F9' },
-  ISSUED: { label: 'Đã phát hành', color: '#0284C7', bg: '#EFF6FF' },
-  PAID: { label: 'Đã thanh toán', color: '#059669', bg: '#ECFDF5' },
-  CANCELLED: { label: 'Đã hủy', color: '#DC2626', bg: '#FEF2F2' },
-  REFUNDED: { label: 'Đã hoàn tiền', color: '#7C3AED', bg: '#F5F3FF' },
+  DRAFT: { label: 'Nháp', color: '#68776F', bg: '#F4F7F5' },
+  ISSUED: { label: 'Đã phát hành', color: '#5485B8', bg: '#EEF4F8' },
+  PAID: { label: 'Đã thanh toán', color: '#378568', bg: '#EEF7F2' },
+  CANCELLED: { label: 'Đã hủy', color: '#D65C5C', bg: '#FBF1F1' },
+  REFUNDED: { label: 'Đã hoàn tiền', color: '#6E7F96', bg: '#F3F5F7' },
 };
 
 function InvoiceStatusChip({ status }: { status: string }) {
-  const meta = STATUS_META[status] ?? { label: status, color: '#64748B', bg: '#F1F5F9' };
+  const meta = STATUS_META[status] ?? { label: status, color: '#68776F', bg: '#F4F7F5' };
   return <Chip size="small" label={meta.label} sx={{ bgcolor: meta.bg, color: meta.color, fontWeight: 700, fontSize: 11, borderRadius: '9px' }} />;
 }
 
@@ -84,12 +84,12 @@ export default function InvoicesPage() {
     <PageHeader title="Hóa đơn điện tử" subtitle="Tra cứu hóa đơn, xem chi tiết và tải PDF có xác thực" badge="F04">
       <Grid container spacing={2.5} mb={3}>
         <Grid item xs={6} md={3}><StatCard label="Hóa đơn (trang này)" value={rows.length} icon={<ReceiptLong />} /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Tổng giá trị" value={formatVnd(totalAmount)} icon={<Download />} color="#0284C7" bg="#EFF6FF" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Chưa thanh toán" value={unpaid} icon={<ReceiptLong />} color="#D97706" bg="#FFFBEB" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Tổng hóa đơn" value={data?.totalElements ?? 0} icon={<ReceiptLong />} color="#059669" bg="#ECFDF5" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Tổng giá trị" value={formatVnd(totalAmount)} icon={<Download />} color="#5485B8" bg="#EEF4F8" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Chưa thanh toán" value={unpaid} icon={<ReceiptLong />} color="#C4852A" bg="#FBF7EE" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Tổng hóa đơn" value={data?.totalElements ?? 0} icon={<ReceiptLong />} color="#378568" bg="#EEF7F2" /></Grid>
       </Grid>
 
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2.5 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2.5 }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
           <Grid container spacing={1.5} alignItems="center">
             <Grid item xs={12} sm={4} md={3}>
@@ -118,15 +118,15 @@ export default function InvoicesPage() {
       </Card>
 
       {error && <FormError error={error} />}
-      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }} onClose={() => setNotice('')}>{notice}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }} onClose={() => setNotice('')}>{notice}</Alert>}
 
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', overflow: 'hidden' }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', overflow: 'hidden' }}>
         <TableContainer>
           <Table>
             <TableHead>
-              <TableRow sx={{ bgcolor: '#F8FAFC' }}>
+              <TableRow sx={{ bgcolor: '#F7F9F7' }}>
                 {['Số hóa đơn', 'Người cao tuổi', 'Phát hành', 'Đến hạn', 'Tổng tiền', 'Trạng thái', 'Thao tác'].map((h) => (
-                  <TableCell key={h} sx={{ fontWeight: 700, fontSize: 11.5, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</TableCell>
+                  <TableCell key={h} sx={{ fontWeight: 700, fontSize: 11.5, color: '#68776F', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</TableCell>
                 ))}
               </TableRow>
             </TableHead>
@@ -187,10 +187,10 @@ export default function InvoicesPage() {
                   <Typography fontWeight={600}>{formatVnDate(selected.dueDate)}</Typography>
                 </Grid>
               </Grid>
-              <TableContainer sx={{ border: '1px solid #E5E7EB', borderRadius: '12px', mb: 2 }}>
+              <TableContainer sx={{ border: '1px solid #E4EAE5', borderRadius: '10px', mb: 2 }}>
                 <Table size="small">
                   <TableHead>
-                    <TableRow sx={{ bgcolor: '#F8FAFC' }}>
+                    <TableRow sx={{ bgcolor: '#F7F9F7' }}>
                       <TableCell sx={{ fontWeight: 700 }}>Mô tả</TableCell>
                       <TableCell align="right" sx={{ fontWeight: 700 }}>SL</TableCell>
                       <TableCell align="right" sx={{ fontWeight: 700 }}>Đơn giá</TableCell>
@@ -227,7 +227,7 @@ export default function InvoicesPage() {
                 </Box>
               </Box>
               {selected.digitalSignature && (
-                <Alert severity="success" sx={{ mt: 2, borderRadius: '12px' }}>
+                <Alert severity="success" sx={{ mt: 2, borderRadius: '10px' }}>
                   Đã ký số: <Typography component="span" fontSize={12} sx={{ wordBreak: 'break-all' }}>{selected.digitalSignature}</Typography>
                 </Alert>
               )}
@@ -235,13 +235,13 @@ export default function InvoicesPage() {
           )}
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setSelected(null)} sx={{ color: '#64748B' }}>Đóng</Button>
+          <Button onClick={() => setSelected(null)} sx={{ color: '#68776F' }}>Đóng</Button>
           <Button
             variant="contained"
             startIcon={<PictureAsPdf />}
             disabled={!selected || downloading}
             onClick={() => selected && download(selected)}
-            sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#7FA38A)' }}
+            sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#739886)' }}
           >
             Tải PDF
           </Button>

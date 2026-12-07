@@ -24,7 +24,7 @@ const COLUMNS = [
 ];
 
 const Metric = ({ icon, label, value, unit, color, bg }: any) => (
-  <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
+  <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
     <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
         <Box sx={{ width: 32, height: 32, borderRadius: '8px', bgcolor: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -79,7 +79,7 @@ export default function VitalSignsPage() {
   const renderCell = (row: VitalSign, key: string) => {
     switch (key) {
       case 'recordedAt': return <Typography fontSize={13}>{format(new Date(row.recordedAt), 'dd/MM/yyyy HH:mm')}</Typography>;
-      case 'bp': return <Typography fontWeight={600} fontSize={13} sx={{ color: '#DC2626' }}>{row.bloodPressureSystolic}/{row.bloodPressureDiastolic}</Typography>;
+      case 'bp': return <Typography fontWeight={600} fontSize={13} sx={{ color: '#D65C5C' }}>{row.bloodPressureSystolic}/{row.bloodPressureDiastolic}</Typography>;
       case 'heartRate': return <Typography fontSize={13}>{row.heartRate ? `${row.heartRate} bpm` : '—'}</Typography>;
       case 'temperature': return <Typography fontSize={13}>{row.temperature ? `${row.temperature}°C` : '—'}</Typography>;
       case 'oxygenSaturation': return <Typography fontSize={13}>{row.oxygenSaturation ? `${row.oxygenSaturation}%` : '—'}</Typography>;
@@ -88,8 +88,8 @@ export default function VitalSignsPage() {
       case 'actions':
         return (
           <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-            <Tooltip title="Sửa"><IconButton size="small" onClick={() => openEdit(row)} sx={{ bgcolor: '#FFFBEB', color: '#D97706', '&:hover': { bgcolor: '#FEF3C7' } }}><Edit fontSize="small" /></IconButton></Tooltip>
-            <Tooltip title="Xóa"><IconButton size="small" onClick={() => setDeleteId(row.id)} sx={{ bgcolor: '#FEF2F2', color: '#DC2626', '&:hover': { bgcolor: '#FEE2E2' } }}><Delete fontSize="small" /></IconButton></Tooltip>
+            <Tooltip title="Sửa"><IconButton size="small" onClick={() => openEdit(row)} sx={{ bgcolor: '#FBF7EE', color: '#C4852A', '&:hover': { bgcolor: '#FEF3C7' } }}><Edit fontSize="small" /></IconButton></Tooltip>
+            <Tooltip title="Xóa"><IconButton size="small" onClick={() => setDeleteId(row.id)} sx={{ bgcolor: '#FBF1F1', color: '#D65C5C', '&:hover': { bgcolor: '#FEE2E2' } }}><Delete fontSize="small" /></IconButton></Tooltip>
           </Box>
         );
       default: return '—';
@@ -99,7 +99,7 @@ export default function VitalSignsPage() {
   return (
     <PageHeader title="Chỉ số sức khỏe" subtitle="Theo dõi và ghi nhận chỉ số sinh tồn" action={{ label: 'Thêm chỉ số', onClick: openCreate }}>
       {/* Filter */}
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', mb: 3 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', mb: 3 }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 }, display: 'flex', alignItems: 'center', gap: 2 }}>
           <MonitorHeart sx={{ color: '#557C68', fontSize: 20 }} />
           <TextField select label="Chọn người cao tuổi" value={selectedElderly} onChange={(e) => setSelectedElderly(Number(e.target.value))} size="small" sx={{ minWidth: 260 }}>
@@ -112,35 +112,35 @@ export default function VitalSignsPage() {
       {/* Latest metrics */}
       {latest && (
         <Grid container spacing={2} mb={3}>
-          <Grid item xs={6} sm={3}><Metric icon={<Favorite />} label="Huyết áp" value={`${latest.bloodPressureSystolic}/${latest.bloodPressureDiastolic}`} unit="mmHg" color="#DC2626" bg="#FEF2F2" /></Grid>
-          <Grid item xs={6} sm={3}><Metric icon={<MonitorHeart />} label="Nhịp tim" value={latest.heartRate} unit="bpm" color="#557C68" bg="#EFF6FF" /></Grid>
-          <Grid item xs={6} sm={3}><Metric icon={<Air />} label="SpO2" value={latest.oxygenSaturation} unit="%" color="#059669" bg="#ECFDF5" /></Grid>
-          <Grid item xs={6} sm={3}><Metric icon={<DeviceThermostat />} label="Nhiệt độ" value={latest.temperature} unit="°C" color="#D97706" bg="#FFFBEB" /></Grid>
+          <Grid item xs={6} sm={3}><Metric icon={<Favorite />} label="Huyết áp" value={`${latest.bloodPressureSystolic}/${latest.bloodPressureDiastolic}`} unit="mmHg" color="#D65C5C" bg="#FBF1F1" /></Grid>
+          <Grid item xs={6} sm={3}><Metric icon={<MonitorHeart />} label="Nhịp tim" value={latest.heartRate} unit="bpm" color="#557C68" bg="#EEF4F8" /></Grid>
+          <Grid item xs={6} sm={3}><Metric icon={<Air />} label="SpO2" value={latest.oxygenSaturation} unit="%" color="#378568" bg="#EEF7F2" /></Grid>
+          <Grid item xs={6} sm={3}><Metric icon={<DeviceThermostat />} label="Nhiệt độ" value={latest.temperature} unit="°C" color="#C4852A" bg="#FBF7EE" /></Grid>
         </Grid>
       )}
 
       {/* Chart */}
       {chartData.length > 0 && (
-        <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', mb: 3 }}>
+        <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', mb: 3 }}>
           <CardContent sx={{ p: 3 }}>
             <Typography fontWeight={700} fontSize={15} mb={2}>Biểu đồ theo dõi</Typography>
             <ResponsiveContainer width="100%" height={220}>
               <AreaChart data={chartData}>
                 <defs>
-                  {[['bp','#DC2626'],['hr','#557C68'],['spo2','#059669']].map(([k,c]) => (
+                  {[['bp','#D65C5C'],['hr','#557C68'],['spo2','#378568']].map(([k,c]) => (
                     <linearGradient key={k} id={`g-${k}`} x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor={c} stopOpacity={0.12} /><stop offset="95%" stopColor={c} stopOpacity={0} />
                     </linearGradient>
                   ))}
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#F4F7F5" />
                 <XAxis dataKey="date" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                <RTooltip contentStyle={{ borderRadius: 12, border: '1px solid #E5E7EB', fontSize: 12 }} />
+                <RTooltip contentStyle={{ borderRadius: 12, border: '1px solid #E4EAE5', fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Area type="monotone" dataKey="Huyết áp" stroke="#DC2626" fill="url(#g-bp)" strokeWidth={2} dot={false} />
+                <Area type="monotone" dataKey="Huyết áp" stroke="#D65C5C" fill="url(#g-bp)" strokeWidth={2} dot={false} />
                 <Area type="monotone" dataKey="Nhịp tim" stroke="#557C68" fill="url(#g-hr)" strokeWidth={2} dot={false} />
-                <Area type="monotone" dataKey="SpO2" stroke="#059669" fill="url(#g-spo2)" strokeWidth={2} dot={false} />
+                <Area type="monotone" dataKey="SpO2" stroke="#378568" fill="url(#g-spo2)" strokeWidth={2} dot={false} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>

@@ -7,7 +7,7 @@ import PublicLayout from '../components/layout/PublicLayout';
 import ProtectedRoute from '../components/layout/ProtectedRoute';
 const Loading = () => (
   <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', flexDirection: 'column', gap: 2 }}>
-    <Box sx={{ width: 44, height: 44, borderRadius: '14px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 30px rgba(13,148,136,0.4)', mb: 1 }}>
+    <Box sx={{ width: 44, height: 44, borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 30px rgba(79,122,103,0.4)', mb: 1 }}>
       <Favorite sx={{ color: '#fff', fontSize: 20 }} />
     </Box>
     <CircularProgress size={26} sx={{ color: '#557C68' }} />
@@ -127,8 +127,10 @@ const router = createBrowserRouter([
           { path: '/medications',               element: <MedicationsPage /> },
           { path: '/medication-schedules',      element: <MedicationSchedulesPage /> },
           { path: '/prescriptions',             element: <PrescriptionsPage /> },
-          { path: '/functional-assessments',    element: <AssessmentsPage /> },
-          { path: '/mental-health-assessments', element: <AssessmentsPage /> },
+          { path: '/assessments',               element: <AssessmentsPage /> },
+          // Legacy routes → gộp về một màn hình đánh giá sức khỏe
+          { path: '/functional-assessments',    element: <Navigate to="/assessments" replace /> },
+          { path: '/mental-health-assessments', element: <Navigate to="/assessments?type=mental" replace /> },
           { path: '/incidents',                 element: <IncidentReportsPage /> },
           { path: '/service-packages',          element: <ServicePackagesPage /> },
           { path: '/service-bookings',          element: <ServiceBookingsPage /> },

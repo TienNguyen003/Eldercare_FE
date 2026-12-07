@@ -28,7 +28,7 @@ export default function SmartImage({ src, alt = '', loading = 'lazy', fallback, 
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: fallback ?? 'linear-gradient(135deg, #103334 0%, #0B1220 100%)',
+          background: fallback ?? 'linear-gradient(135deg, #243D35 0%, #1F332C 100%)',
           ...sx,
         }}
       >

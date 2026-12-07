@@ -98,7 +98,7 @@ export default function AdvancedReportsPage() {
 
   return (
     <PageHeader title="Báo cáo nâng cao" subtitle="Phân tích KPI, doanh thu, sự cố và hiệu suất nhân viên" badge="F08">
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2.5 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2.5 }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
           <Grid container spacing={1.5} alignItems="center">
             <Grid item xs={6} sm={3} md={2}>
@@ -127,7 +127,7 @@ export default function AdvancedReportsPage() {
       </Card>
 
       {error && <FormError error={error} />}
-      {exportNotice && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }} onClose={() => setExportNotice('')}>{exportNotice}</Alert>}
+      {exportNotice && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }} onClose={() => setExportNotice('')}>{exportNotice}</Alert>}
 
       {loading && !overview ? (
         <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}><CircularProgress sx={{ color: '#557C68' }} /></Box>
@@ -135,16 +135,16 @@ export default function AdvancedReportsPage() {
         <>
           <Grid container spacing={2.5} mb={3}>
             <Grid item xs={6} md={2}><StatCard label="Người cao tuổi" value={overview.totals.elderly} icon={<People />} /></Grid>
-            <Grid item xs={6} md={2}><StatCard label="Nhân viên" value={overview.totals.caregivers} icon={<People />} color="#0284C7" bg="#EFF6FF" /></Grid>
-            <Grid item xs={6} md={2}><StatCard label="Ca chăm sóc" value={overview.totals.careSchedules} icon={<Assessment />} color="#7C3AED" bg="#F5F3FF" /></Grid>
-            <Grid item xs={6} md={2}><StatCard label="Doanh thu" value={formatVnd(overview.totals.revenue)} icon={<Payments />} color="#059669" bg="#ECFDF5" /></Grid>
-            <Grid item xs={6} md={2}><StatCard label="Công nợ" value={formatVnd(overview.totals.outstanding)} icon={<Payments />} color="#D97706" bg="#FFFBEB" /></Grid>
-            <Grid item xs={6} md={2}><StatCard label="Sự cố" value={overview.totals.incidents} icon={<WarningAmber />} color="#DC2626" bg="#FEF2F2" /></Grid>
+            <Grid item xs={6} md={2}><StatCard label="Nhân viên" value={overview.totals.caregivers} icon={<People />} color="#5485B8" bg="#EEF4F8" /></Grid>
+            <Grid item xs={6} md={2}><StatCard label="Ca chăm sóc" value={overview.totals.careSchedules} icon={<Assessment />} color="#6E7F96" bg="#F3F5F7" /></Grid>
+            <Grid item xs={6} md={2}><StatCard label="Doanh thu" value={formatVnd(overview.totals.revenue)} icon={<Payments />} color="#378568" bg="#EEF7F2" /></Grid>
+            <Grid item xs={6} md={2}><StatCard label="Công nợ" value={formatVnd(overview.totals.outstanding)} icon={<Payments />} color="#C4852A" bg="#FBF7EE" /></Grid>
+            <Grid item xs={6} md={2}><StatCard label="Sự cố" value={overview.totals.incidents} icon={<WarningAmber />} color="#D65C5C" bg="#FBF1F1" /></Grid>
           </Grid>
 
           <Grid container spacing={2.5} mb={2.5}>
             <Grid item xs={12} md={4}>
-              <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', height: '100%' }}>
+              <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', height: '100%' }}>
                 <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                   <Typography fontWeight={800} mb={2}>Tỷ lệ hoàn thành</Typography>
                   {[
@@ -157,7 +157,7 @@ export default function AdvancedReportsPage() {
                         <Typography fontSize={13} color="text.secondary">{label}</Typography>
                         <Typography fontWeight={800} fontSize={13} color="#557C68">{formatRate(Number(value))}</Typography>
                       </Box>
-                      <Box sx={{ height: 7, bgcolor: '#EDF4EF', borderRadius: 4, mt: 0.5, overflow: 'hidden' }}>
+                      <Box sx={{ height: 7, bgcolor: '#EDF3EF', borderRadius: 4, mt: 0.5, overflow: 'hidden' }}>
                         <Box sx={{ height: '100%', width: `${Math.min(100, Math.max(0, Number(value) <= 1 ? Number(value) * 100 : Number(value)))}%`, bgcolor: '#557C68', borderRadius: 4 }} />
                       </Box>
                     </Box>
@@ -166,30 +166,30 @@ export default function AdvancedReportsPage() {
               </Card>
             </Grid>
             <Grid item xs={12} md={4}>
-              <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', height: '100%' }}>
+              <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', height: '100%' }}>
                 <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                   <Typography fontWeight={800} mb={2}>Trạng thái người cao tuổi</Typography>
                   {(overview.elderlyByStatus ?? []).length === 0 ? (
                     <Typography fontSize={13} color="text.secondary">Chưa có dữ liệu</Typography>
                   ) : overview.elderlyByStatus.map((item) => (
-                    <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.7, borderBottom: '1px solid #F1F5F9' }}>
+                    <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.7, borderBottom: '1px solid #F4F7F5' }}>
                       <Typography fontSize={13}>{item.label}</Typography>
-                      <Chip size="small" label={item.value} sx={{ bgcolor: '#EDF4EF', color: '#557C68', fontWeight: 700 }} />
+                      <Chip size="small" label={item.value} sx={{ bgcolor: '#EDF3EF', color: '#557C68', fontWeight: 700 }} />
                     </Box>
                   ))}
                 </CardContent>
               </Card>
             </Grid>
             <Grid item xs={12} md={4}>
-              <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', height: '100%' }}>
+              <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', height: '100%' }}>
                 <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                   <Typography fontWeight={800} mb={2}>Sự cố theo mức độ</Typography>
                   {(overview.incidentsBySeverity ?? []).length === 0 ? (
                     <Typography fontSize={13} color="text.secondary">Chưa có dữ liệu</Typography>
                   ) : overview.incidentsBySeverity.map((item) => (
-                    <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.7, borderBottom: '1px solid #F1F5F9' }}>
+                    <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.7, borderBottom: '1px solid #F4F7F5' }}>
                       <Typography fontSize={13}>{item.label}</Typography>
-                      <Chip size="small" label={item.value} sx={{ bgcolor: '#FEF2F2', color: '#DC2626', fontWeight: 700 }} />
+                      <Chip size="small" label={item.value} sx={{ bgcolor: '#FBF1F1', color: '#D65C5C', fontWeight: 700 }} />
                     </Box>
                   ))}
                 </CardContent>
@@ -199,7 +199,7 @@ export default function AdvancedReportsPage() {
 
           <Grid container spacing={2.5}>
             <Grid item xs={12} md={6}>
-              <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', height: '100%' }}>
+              <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', height: '100%' }}>
                 <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                   <Typography fontWeight={800} mb={2}>Doanh thu theo tháng</Typography>
                   {(overview.revenueByMonth ?? []).length === 0 ? (
@@ -210,8 +210,8 @@ export default function AdvancedReportsPage() {
                         <Typography fontSize={12.5}>{r.month}</Typography>
                         <Typography fontSize={12.5} fontWeight={700}>{formatVnd(r.total)}</Typography>
                       </Box>
-                      <Box sx={{ height: 7, bgcolor: '#F1F5F9', borderRadius: 4, mt: 0.4, overflow: 'hidden' }}>
-                        <Box sx={{ height: '100%', width: `${Math.max(2, (Number(r.total) / maxRevenue) * 100)}%`, bgcolor: '#059669', borderRadius: 4 }} />
+                      <Box sx={{ height: 7, bgcolor: '#F4F7F5', borderRadius: 4, mt: 0.4, overflow: 'hidden' }}>
+                        <Box sx={{ height: '100%', width: `${Math.max(2, (Number(r.total) / maxRevenue) * 100)}%`, bgcolor: '#378568', borderRadius: 4 }} />
                       </Box>
                     </Box>
                   ))}
@@ -219,7 +219,7 @@ export default function AdvancedReportsPage() {
               </Card>
             </Grid>
             <Grid item xs={12} md={6}>
-              <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', height: '100%', overflow: 'hidden' }}>
+              <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', height: '100%', overflow: 'hidden' }}>
                 <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                   <Typography fontWeight={800} mb={1.5}>Hiệu suất nhân viên</Typography>
                   <TableContainer>
@@ -249,7 +249,7 @@ export default function AdvancedReportsPage() {
             </Grid>
           </Grid>
 
-          <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mt: 2.5 }}>
+          <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mt: 2.5 }}>
             <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                 <Insights sx={{ color: '#557C68' }} />
@@ -270,7 +270,7 @@ export default function AdvancedReportsPage() {
                       startIcon={<Download />}
                       onClick={exportPdf}
                       disabled={exporting}
-                      sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', px: 3 }}
+                      sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#739886)', px: 3 }}
                     >
                       {exporting ? 'Đang xuất…' : 'Xuất & tải PDF'}
                     </Button>

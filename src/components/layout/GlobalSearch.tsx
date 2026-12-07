@@ -43,10 +43,10 @@ export default function GlobalSearch() {
           else go('/medications');
         }}
         InputProps={{
-          startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 17, color: '#94A3B8' }} /></InputAdornment>,
+          startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 17, color: '#68776F' }} /></InputAdornment>,
           endAdornment: q ? (
             <InputAdornment position="end">
-              <IconButton size="small" onClick={() => setQ('')} sx={{ width: 26, height: 26, color: '#94A3B8', '&:hover': { color: '#557C68' } }}>
+              <IconButton size="small" onClick={() => setQ('')} sx={{ width: 26, height: 26, color: '#68776F', '&:hover': { color: '#557C68' } }}>
                 <Close sx={{ fontSize: 15 }} />
               </IconButton>
             </InputAdornment>
@@ -54,9 +54,9 @@ export default function GlobalSearch() {
         }}
         sx={{
           '& .MuiOutlinedInput-root': {
-            borderRadius: '11px', bgcolor: '#F1F5F9', fontSize: 13.5, transition: 'all 0.2s',
-            '&:hover fieldset': { borderColor: '#CBD5E1' },
-            '&.Mui-focused': { bgcolor: '#fff', borderRadius: '11px', boxShadow: '0 0 0 3px rgba(13,148,136,0.12)' },
+            borderRadius: '11px', bgcolor: '#F4F7F5', fontSize: 13.5, transition: 'all 0.2s',
+            '&:hover fieldset': { borderColor: '#C9D6CE' },
+            '&.Mui-focused': { bgcolor: '#fff', borderRadius: '11px', boxShadow: '0 0 0 3px rgba(79,122,103,0.12)' },
           },
         }}
       />
@@ -64,7 +64,7 @@ export default function GlobalSearch() {
       {open && canSearch && (
         <Box sx={{
           position: 'absolute', top: '100%', left: 0, right: 0, mt: 0.6, zIndex: 1300,
-          borderRadius: '14px', bgcolor: '#fff', border: '1px solid #E5E7EB',
+          borderRadius: '10px', bgcolor: '#fff', border: '1px solid #E4EAE5',
           boxShadow: '0 16px 40px rgba(15,23,42,0.18)', maxHeight: 430, overflowY: 'auto',
         }}>
           {loading ? (
@@ -73,7 +73,7 @@ export default function GlobalSearch() {
             </Box>
           ) : !anyResult ? (
             <Box sx={{ textAlign: 'center', py: 3 }}>
-              <Search sx={{ fontSize: 32, color: '#CBD5E1', mb: 0.8 }} />
+              <Search sx={{ fontSize: 32, color: '#C9D6CE', mb: 0.8 }} />
               <Typography fontWeight={600} color="text.secondary" fontSize={14}>Không có kết quả</Typography>
               <Typography fontSize={12} color="text.disabled" mt={0.4}>Thử với từ khóa khác</Typography>
             </Box>
@@ -85,7 +85,7 @@ export default function GlobalSearch() {
                     <Typography fontSize={10.5} fontWeight={700} sx={{ color: '#3E5B6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Người cao tuổi</Typography>
                   </Box>
                   {elders.map((e) => (
-                    <Box key={`e${e.id}`} onClick={() => go(`/elderly/${e.id}`)} sx={{ display: 'flex', alignItems: 'center', gap: 1.2, px: 1.8, py: 1, cursor: 'pointer', borderRadius: '8px', mx: 0.4, '&:hover': { bgcolor: alpha('#0EA5E9', 0.08) } }}>
+                    <Box key={`e${e.id}`} onClick={() => go(`/elderly/${e.id}`)} sx={{ display: 'flex', alignItems: 'center', gap: 1.2, px: 1.8, py: 1, cursor: 'pointer', borderRadius: '8px', mx: 0.4, '&:hover': { bgcolor: alpha('#5485B8', 0.08) } }}>
                       <People fontSize="small" sx={{ color: '#557C68' }} />
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography fontSize={13} fontWeight={600} noWrap>{e.fullName}</Typography>
@@ -101,8 +101,8 @@ export default function GlobalSearch() {
                     <Typography fontSize={10.5} fontWeight={700} sx={{ color: '#3E5B6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Nhân viên chăm sóc</Typography>
                   </Box>
                   {staff.map((c) => (
-                    <Box key={`c${c.id}`} onClick={() => go('/caregivers')} sx={{ display: 'flex', alignItems: 'center', gap: 1.2, px: 1.8, py: 1, cursor: 'pointer', borderRadius: '8px', mx: 0.4, '&:hover': { bgcolor: alpha('#0EA5E9', 0.08) } }}>
-                      <PersonOutlined fontSize="small" sx={{ color: '#F59E0B' }} />
+                    <Box key={`c${c.id}`} onClick={() => go('/caregivers')} sx={{ display: 'flex', alignItems: 'center', gap: 1.2, px: 1.8, py: 1, cursor: 'pointer', borderRadius: '8px', mx: 0.4, '&:hover': { bgcolor: alpha('#5485B8', 0.08) } }}>
+                      <PersonOutlined fontSize="small" sx={{ color: '#D99736' }} />
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography fontSize={13} fontWeight={600} noWrap>{c.fullName}</Typography>
                         <Typography fontSize={11} color="text.secondary" noWrap>{c.specialization ?? ''} · {c.status ?? ''}</Typography>
@@ -117,8 +117,8 @@ export default function GlobalSearch() {
                     <Typography fontSize={10.5} fontWeight={700} sx={{ color: '#3E5B6E', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Thuốc</Typography>
                   </Box>
                   {meds.map((m) => (
-                    <Box key={`m${m.id}`} onClick={() => go('/medications')} sx={{ display: 'flex', alignItems: 'center', gap: 1.2, px: 1.8, py: 1, cursor: 'pointer', borderRadius: '8px', mx: 0.4, '&:hover': { bgcolor: alpha('#0EA5E9', 0.08) } }}>
-                      <LocalPharmacy fontSize="small" sx={{ color: '#7FA38A' }} />
+                    <Box key={`m${m.id}`} onClick={() => go('/medications')} sx={{ display: 'flex', alignItems: 'center', gap: 1.2, px: 1.8, py: 1, cursor: 'pointer', borderRadius: '8px', mx: 0.4, '&:hover': { bgcolor: alpha('#5485B8', 0.08) } }}>
+                      <LocalPharmacy fontSize="small" sx={{ color: '#739886' }} />
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography fontSize={13} fontWeight={600} noWrap>{m.name}</Typography>
                         <Typography fontSize={11} color="text.secondary" noWrap>{m.category ?? ''} · {m.isActive ? 'Đang dùng' : 'Ngừng'}</Typography>
@@ -129,7 +129,7 @@ export default function GlobalSearch() {
               )}
               <Divider sx={{ my: 1 }} />
               <Box sx={{ px: 1.8, py: 1.2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box sx={{ px: 0.6, borderRadius: '5px', border: '1px solid #D9E2EC', bgcolor: '#EEF2F6', color: '#475569', fontSize: 10, fontWeight: 700 }}>
+                <Box sx={{ px: 0.6, borderRadius: '5px', border: '1px solid #D5DED9', bgcolor: '#EEF2EF', color: '#68776F', fontSize: 10, fontWeight: 700 }}>
                   Enter
                 </Box>
                 <Typography fontSize={12} color="text.secondary">để mở kết quả đầu tiên</Typography>

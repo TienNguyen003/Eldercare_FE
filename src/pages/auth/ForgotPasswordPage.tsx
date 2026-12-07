@@ -38,12 +38,12 @@ export default function ForgotPasswordPage() {
       subtitle="Nhập email đã đăng ký. Chúng tôi sẽ gửi mã OTP để đặt lại mật khẩu."
     >
       {message && (
-        <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }}>
+        <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }}>
           {message}
         </Alert>
       )}
       {error && (
-        <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>
+        <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>
           {error}
         </Alert>
       )}
@@ -56,14 +56,14 @@ export default function ForgotPasswordPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           autoFocus
-          sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
         />
         <Button
           fullWidth
           type="submit"
           variant="contained"
           disabled={loading}
-          sx={{ mt: 2.5, py: 1.5, borderRadius: '12px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', fontWeight: 700 }}
+          sx={{ mt: 2.5, py: 1.5, borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', fontWeight: 700 }}
         >
           {loading ? <CircularProgress size={20} color="inherit" /> : 'Gửi mã đặt lại'}
         </Button>

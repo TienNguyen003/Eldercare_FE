@@ -19,11 +19,11 @@ const COLUMNS = [
 ];
 
 const TYPE_COLORS: Record<string, string> = {
-  LAB_RESULT: '#DC2626',
-  PRESCRIPTION: '#D97706',
-  REPORT: '#0EA5E9',
+  LAB_RESULT: '#D65C5C',
+  PRESCRIPTION: '#C4852A',
+  REPORT: '#5485B8',
   ID_DOCUMENT: '#557C68',
-  OTHER: '#64748B',
+  OTHER: '#68776F',
 };
 
 const fmtSize = (b?: number) =>
@@ -67,7 +67,7 @@ export default function DocumentsPage() {
         );
       case 'type':
         return (
-          <Chip size="small" label={docTypeLabel(row.type || 'OTHER')} sx={{ bgcolor: `${(TYPE_COLORS[row.type] ?? '#E5E7EB')}22`, color: TYPE_COLORS[row.type] ?? '#475569', fontWeight: 600, fontSize: 11, height: 22 }} />
+          <Chip size="small" label={docTypeLabel(row.type || 'OTHER')} sx={{ bgcolor: `${(TYPE_COLORS[row.type] ?? '#E4EAE5')}22`, color: TYPE_COLORS[row.type] ?? '#68776F', fontWeight: 600, fontSize: 11, height: 22 }} />
         );
       case 'fileSize':
         return <Typography fontSize={12.5}>{fmtSize(row.fileSize)}</Typography>;
@@ -79,7 +79,7 @@ export default function DocumentsPage() {
         return (
           <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
             <Tooltip title="Xóa">
-              <IconButton size="small" onClick={() => setDeleteId(row.id)} sx={{ bgcolor: '#FEF2F2', color: '#DC2626', '&:hover': { bgcolor: '#FEE2E2' } }}>
+              <IconButton size="small" onClick={() => setDeleteId(row.id)} sx={{ bgcolor: '#FBF1F1', color: '#D65C5C', '&:hover': { bgcolor: '#FEE2E2' } }}>
                 <Delete fontSize="small" />
               </IconButton>
             </Tooltip>

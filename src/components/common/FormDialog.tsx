@@ -1,4 +1,4 @@
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Box, Typography, IconButton, Divider, CircularProgress, alpha } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Box, Typography, IconButton, Divider, CircularProgress } from '@mui/material';
 import { Close } from '@mui/icons-material';
 import type { ReactNode } from 'react';
 
@@ -15,27 +15,31 @@ interface Props {
 
 export default function FormDialog({ open, onClose, title, formId, submitLabel = 'Lưu', isSubmitting, children, maxWidth = 'sm' }: Props) {
   return (
-    <Dialog open={open} onClose={onClose} maxWidth={maxWidth} fullWidth
-      PaperProps={{ sx: { borderRadius: '22px', boxShadow: '0 25px 60px rgba(0,0,0,0.16)', overflow: 'hidden', backgroundImage: 'none', border: '1px solid #E5E7EB' } }}>
-      <DialogTitle sx={{ p: 0, borderBottom: '1px solid #E5E7EB' }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 3, py: 2.4, bgcolor: '#F8FAFC' }}>
-          <Typography fontWeight={800} fontSize={17}>{title}</Typography>
-          <IconButton size="small" onClick={onClose} sx={{ bgcolor: '#F1F5F9', color: '#64748B', '&:hover': { bgcolor: alpha('#EF4444', 0.1), color: '#DC2626' } }}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth={maxWidth}
+      fullWidth
+      PaperProps={{ sx: { borderRadius: '10px', overflow: 'hidden' } }}
+    >
+      <DialogTitle sx={{ p: 0, borderBottom: '1px solid #E4EAE5' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 3, py: 2.25 }}>
+          <Typography fontWeight={700} fontSize={18} color="text.primary">{title}</Typography>
+          <IconButton size="small" onClick={onClose} aria-label="Đóng" sx={{ color: 'text.secondary', bgcolor: '#F4F7F5', '&:hover': { bgcolor: '#EDF1EE' } }}>
             <Close fontSize="small" />
           </IconButton>
         </Box>
       </DialogTitle>
-      <DialogContent sx={{ px: 3, pt: '22px !important', pb: 2.5 }}>
+      <DialogContent sx={{ px: 3, pt: '24px !important', pb: 2.5 }}>
         {children}
       </DialogContent>
-      <Divider sx={{ borderColor: '#E5E7EB' }} />
+      <Divider />
       <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
-        <Button onClick={onClose} disabled={isSubmitting} sx={{ borderRadius: '11px', color: '#64748B', fontWeight: 600, px: 3 }}>Hủy</Button>
-        <Button
-          variant="contained" type="submit" form={formId} disabled={isSubmitting}
-          sx={{ borderRadius: '11px', background: 'linear-gradient(135deg, #557C68, #7FA38A)', fontWeight: 700, px: 3.5, boxShadow: '0 6px 18px rgba(13,148,136,0.3)', '&:hover': { background: 'linear-gradient(135deg, #446354, #059669)', boxShadow: '0 8px 22px rgba(13,148,136,0.38)' } }}
-        >
-          {isSubmitting ? <><CircularProgress size={17} color="inherit" sx={{ mr: 0.7 }} />Lưu...</> : submitLabel}
+        <Button onClick={onClose} disabled={isSubmitting} variant="outlined" color="inherit" sx={{ color: 'text.secondary' }}>
+          Hủy
+        </Button>
+        <Button variant="contained" type="submit" form={formId} disabled={isSubmitting} sx={{ minWidth: 110 }}>
+          {isSubmitting ? <><CircularProgress size={16} color="inherit" sx={{ mr: 0.75 }} />Đang lưu...</> : submitLabel}
         </Button>
       </DialogActions>
     </Dialog>

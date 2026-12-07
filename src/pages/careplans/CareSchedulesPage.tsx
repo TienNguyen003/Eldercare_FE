@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import {
   Card, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  TablePagination, IconButton, CircularProgress, TextField, MenuItem, Grid, Tooltip, Alert
+  TablePagination, CircularProgress, TextField, MenuItem, Grid, Alert
 } from '@mui/material';
-import { Edit, Delete } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { format } from 'date-fns';
 import {
@@ -17,6 +16,7 @@ import FormDialog from '../../components/common/FormDialog';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import EmptyState from '../../components/common/EmptyState';
 import ErrorState from '../../components/common/ErrorState';
+import ActionCell from '../../components/common/ActionCell';
 import { scheduleTypeLabel, SCHEDULE_TYPE_LABELS } from '../../utils/labels';
 
 export default function CareSchedulesPage() {
@@ -58,7 +58,7 @@ export default function CareSchedulesPage() {
       {isError ? (
         <ErrorState title="Không tải được danh sách" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
       ) : (
-        <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
+        <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
         <TableContainer>
           <Table>
             <TableHead>
@@ -76,7 +76,7 @@ export default function CareSchedulesPage() {
               {isLoading ? <TableRow><TableCell colSpan={7} align="center" sx={{ py: 7 }}><CircularProgress size={30} sx={{ color: '#557C68' }} /></TableCell></TableRow>
                 : schedules.length === 0 ? <TableRow><TableCell colSpan={7} align="center" sx={{ py: 7 }}><EmptyState title="Chưa có lịch chăm sóc" description="Tạo lịch chăm sóc mới để bắt đầu" minHeight={160} /></TableCell></TableRow>
                 : schedules.map((s) => (
-                  <TableRow key={s.id} sx={{ '& td': { borderBottom: '1px solid #E5E7EB', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(13,148,136,0.045)' } }}>
+                  <TableRow key={s.id} sx={{ '& td': { borderBottom: '1px solid #E4EAE5', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(79,122,103,0.045)' } }}>
                     <TableCell>{s.elderlyName || `#${s.elderlyId}`}</TableCell>
                     <TableCell>{s.caregiverName || `#${s.caregiverId}`}</TableCell>
                     <TableCell>{s.scheduledDate ? format(new Date(s.scheduledDate), 'dd/MM/yyyy') : '-'}</TableCell>
@@ -84,8 +84,7 @@ export default function CareSchedulesPage() {
                     <TableCell>{scheduleTypeLabel(s.type)}</TableCell>
                     <TableCell><StatusChip status={s.status} /></TableCell>
                     <TableCell align="center">
-                      <Tooltip title="Sửa"><IconButton size="small" sx={{ bgcolor: 'rgba(245,158,11,0.12)', color: '#D97706', '&:hover': { bgcolor: 'rgba(245,158,11,0.22)' } }} onClick={() => openEdit(s)}><Edit /></IconButton></Tooltip>
-                      <Tooltip title="Xóa"><IconButton size="small" sx={{ bgcolor: 'rgba(239,68,68,0.12)', color: '#DC2626', '&:hover': { bgcolor: 'rgba(239,68,68,0.22)' } }} onClick={() => setDeleteId(s.id)}><Delete /></IconButton></Tooltip>
+                      <ActionCell onEdit={() => openEdit(s)} onDelete={() => setDeleteId(s.id)} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -93,7 +92,7 @@ export default function CareSchedulesPage() {
           </Table>
         </TableContainer>
         <TablePagination component="div" count={total} page={page} rowsPerPage={10} rowsPerPageOptions={[10]}
-          onPageChange={(_, p) => setPage(p)} labelDisplayedRows={({ from, to, count }) => `${from}-${to} / ${count}`} sx={{ borderTop: '1px solid #E5E7EB', bgcolor: '#FAFBFD', '& .MuiTablePagination-toolbar': { px: 2, minHeight: 52 }, '& .MuiTablePagination-displayedRows': { fontSize: 13, fontWeight: 600 } }} />
+          onPageChange={(_, p) => setPage(p)} labelDisplayedRows={({ from, to, count }) => `${from}-${to} / ${count}`} sx={{ borderTop: '1px solid #E4EAE5', bgcolor: '#FAFAF8', '& .MuiTablePagination-toolbar': { px: 2, minHeight: 52 }, '& .MuiTablePagination-displayedRows': { fontSize: 13, fontWeight: 600 } }} />
       </Card>
       )}
 

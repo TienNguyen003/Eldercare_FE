@@ -102,8 +102,8 @@ export default function MyDayPage() {
             label={f === 'ALL' ? 'Tất cả' : f === 'DONE' ? 'Hoàn thành' : 'Chờ thực hiện'}
             onClick={() => setFilter(f)}
             sx={{
-              bgcolor: filter === f ? 'rgba(13,148,136,0.12)' : '#F1F5F9',
-              color: filter === f ? '#557C68' : '#475569',
+              bgcolor: filter === f ? 'rgba(79,122,103,0.12)' : '#F4F7F5',
+              color: filter === f ? '#557C68' : '#68776F',
               fontWeight: 600, height: 28, borderRadius: '9px',
             }}
           />
@@ -143,7 +143,7 @@ export default function MyDayPage() {
   );
 }
 
-const COLORS = ['#557C68', '#7FA38A', '#059669', '#D97706', '#0EA5E9'];
+const COLORS = ['#557C68', '#739886', '#378568', '#C4852A', '#5485B8'];
 
 function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOut, onMedTaken, onMedMissed }: {
   schedule: CareSchedule;
@@ -163,7 +163,7 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
 
   return (
     <Grid item xs={12} md={6} lg={4}>
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', display: 'flex', flexDirection: 'column', height: '100%' }}>
         <CardContent sx={{ p: 2.5 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Avatar sx={{ width: 40, height: 40, bgcolor: `${color}22`, fontSize: 14, fontWeight: 700 }}>
@@ -172,7 +172,7 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography fontWeight={700} fontSize={14.5} noWrap>{name}</Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <AccessTime sx={{ fontSize: 12.5, color: '#94A3B8' }} />
+                <AccessTime sx={{ fontSize: 12.5, color: '#7B8A84' }} />
                 <Typography fontSize={12} color="text.secondary">{schedule.startTime ?? '—'} – {schedule.endTime ?? '—'}</Typography>
               </Box>
             </Box>
@@ -187,8 +187,8 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
 
           {/* Progress */}
           <Box sx={{ mt: 1.8, mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ flex: 1, height: 8, borderRadius: '5px', bgcolor: alpha('#E5E7EB', 0.7) }}>
-              <Box sx={{ width: tasks.length ? `${(done / tasks.length) * 100}%` : '0%', height: 8, borderRadius: '5px', background: done === tasks.length && tasks.length ? '#7FA38A' : '#557C68' }} />
+            <Box sx={{ flex: 1, height: 8, borderRadius: '5px', bgcolor: alpha('#E4EAE5', 0.7) }}>
+              <Box sx={{ width: tasks.length ? `${(done / tasks.length) * 100}%` : '0%', height: 8, borderRadius: '5px', background: done === tasks.length && tasks.length ? '#739886' : '#557C68' }} />
             </Box>
             <Typography fontSize={11.5} fontWeight={700}>{done}/{tasks.length}</Typography>
           </Box>
@@ -204,21 +204,21 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.1 }}>
               {tasks.map((t) => (
                 <Box key={t.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: '10px', bgcolor: t.status === 'DONE' ? 'rgba(16,185,129,0.08)' : 'transparent' }}>
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: t.status === 'DONE' ? '#7FA38A' : '#F59E0B', flexShrink: 0 }} />
-                  <Typography fontSize={13} sx={{ flex: 1, fontWeight: 500, textDecoration: t.status === 'DONE' ? 'line-through' : 'none', color: t.status === 'DONE' ? '#94A3B8' : '#334155' }}>
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: t.status === 'DONE' ? '#739886' : '#D99736', flexShrink: 0 }} />
+                  <Typography fontSize={13} sx={{ flex: 1, fontWeight: 500, textDecoration: t.status === 'DONE' ? 'line-through' : 'none', color: t.status === 'DONE' ? '#7B8A84' : '#4D5E57' }}>
                     {TASK_LABELS[t.taskType] ?? t.taskType}
                   </Typography>
                   {t.status === 'DONE' ? (
-                    <CheckCircle sx={{ color: '#7FA38A', fontSize: 17 }} />
+                    <CheckCircle sx={{ color: '#739886', fontSize: 17 }} />
                   ) : (
                     <Box sx={{ display: 'flex', gap: 0.4 }}>
                       <Tooltip title="Hoàn thành">
-                        <IconButton size="small" onClick={() => onSetStatus(t, 'DONE')} sx={{ width: 26, height: 26, bgcolor: '#ECFDF5', color: '#059669' }}>
+                        <IconButton size="small" onClick={() => onSetStatus(t, 'DONE')} sx={{ width: 26, height: 26, bgcolor: '#EEF7F2', color: '#378568' }}>
                           <DoneAll sx={{ fontSize: 13 }} />
                         </IconButton>
                       </Tooltip>
                       <Tooltip title="Bỏ qua">
-                        <IconButton size="small" onClick={() => onSetStatus(t, 'SKIPPED')} sx={{ width: 26, height: 26, bgcolor: '#FFFBEB', color: '#D97706' }}>
+                        <IconButton size="small" onClick={() => onSetStatus(t, 'SKIPPED')} sx={{ width: 26, height: 26, bgcolor: '#FBF7EE', color: '#C4852A' }}>
                           <ArrowForward sx={{ fontSize: 13 }} />
                         </IconButton>
                       </Tooltip>
@@ -233,24 +233,24 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
           {meds.length > 0 && (
             <>
               <Divider sx={{ my: 1 }} />
-              <Typography fontSize={12} fontWeight={700} color="#475569" sx={{ mb: 0.5 }}>
+              <Typography fontSize={12} fontWeight={700} color="#68776F" sx={{ mb: 0.5 }}>
                 Thuốc trong ca ({meds.filter((m) => m.status === 'TAKEN').length}/{meds.length})
               </Typography>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.8 }}>
                 {meds.map((m) => (
                   <Box key={m.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 0.8, borderRadius: '10px', bgcolor: m.status === 'TAKEN' ? 'rgba(16,185,129,0.08)' : 'rgba(14,165,233,0.06)' }}>
-                    <Typography fontSize={12.5} sx={{ flex: 1, fontWeight: 500, color: m.status === 'TAKEN' ? '#94A3B8' : '#334155', textDecoration: m.status === 'TAKEN' ? 'line-through' : 'none' }}>
+                    <Typography fontSize={12.5} sx={{ flex: 1, fontWeight: 500, color: m.status === 'TAKEN' ? '#7B8A84' : '#4D5E57', textDecoration: m.status === 'TAKEN' ? 'line-through' : 'none' }}>
                       {m.medicationName ?? `#${m.medicationId}`} — {m.dosage} {m.timeToTake ? `· ${m.timeToTake}` : ''}
                     </Typography>
                     {m.status !== 'TAKEN' && m.status !== 'MISSED' ? (
                       <Box sx={{ display: 'flex', gap: 0.4 }}>
                         <Tooltip title="Đã uống">
-                          <IconButton size="small" onClick={() => onMedTaken(m.id)} sx={{ width: 26, height: 26, bgcolor: '#ECFDF5', color: '#059669' }}>
+                          <IconButton size="small" onClick={() => onMedTaken(m.id)} sx={{ width: 26, height: 26, bgcolor: '#EEF7F2', color: '#378568' }}>
                             <DoneAll sx={{ fontSize: 13 }} />
                           </IconButton>
                         </Tooltip>
                         <Tooltip title="Bỏ lỡ">
-                          <IconButton size="small" onClick={() => onMedMissed(m.id)} sx={{ width: 26, height: 26, bgcolor: '#FEF2F2', color: '#DC2626' }}>
+                          <IconButton size="small" onClick={() => onMedMissed(m.id)} sx={{ width: 26, height: 26, bgcolor: '#FBF1F1', color: '#D65C5C' }}>
                             <ArrowForward sx={{ fontSize: 13 }} />
                           </IconButton>
                         </Tooltip>
@@ -270,7 +270,7 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
             {!checkedIn && !checkedOut && (
               <Button fullWidth size="small" variant="contained" startIcon={<LoginIcon />}
                 onClick={onCheckIn}
-                sx={{ background: 'linear-gradient(135deg,#557C68,#7FA38A)', borderRadius: '10px', fontWeight: 700 }}>
+                sx={{ background: 'linear-gradient(135deg,#557C68,#739886)', borderRadius: '10px', fontWeight: 700 }}>
                 Bắt đầu ca
               </Button>
             )}
@@ -281,7 +281,7 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
               </Button>
             )}
             {checkedOut && (
-              <Typography fontSize={12.5} fontWeight={700} color="#059669" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mx: 'auto' }}>
+              <Typography fontSize={12.5} fontWeight={700} color="#378568" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mx: 'auto' }}>
                 <CheckCircle sx={{ fontSize: 16 }} /> Ca đã hoàn thành
               </Typography>
             )}

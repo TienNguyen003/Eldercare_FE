@@ -23,36 +23,37 @@ export default function ErrorState({
         justifyContent: 'center',
         textAlign: 'center',
         py: 5,
+        px: 2,
         minHeight,
       }}
       role="alert"
     >
       <Box
         sx={{
-          width: 78,
-          height: 78,
-          borderRadius: '50%',
+          width: 76,
+          height: 76,
+          borderRadius: '10px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          bgcolor: alpha('#DC2626', 0.08),
-          border: `1px dashed ${alpha('#DC2626', 0.3)}`,
-          color: '#DC2626',
-          '& svg': { fontSize: 34 },
+          bgcolor: alpha('#D65C5C', 0.08),
+          border: `1px solid ${alpha('#D65C5C', 0.16)}`,
+          color: '#D65C5C',
+          '& svg': { fontSize: 32 },
         }}
       >
         <ErrorOutline />
       </Box>
-      <Typography fontWeight={700} fontSize={15} color="#243B53" mt={2}>
+      <Typography fontWeight={700} fontSize={15} color="#24352E" mt={2}>
         {title}
       </Typography>
       {description && (
-        <Typography fontSize={13} color="text.secondary" mt={0.8} maxWidth={420}>
+        <Typography fontSize={13.5} color="text.secondary" mt={0.8} maxWidth={420} lineHeight={1.7}>
           {description}
         </Typography>
       )}
       {onRetry && (
-        <Button variant="outlined" onClick={onRetry} sx={{ mt: 2.5, borderRadius: '11px' }}>
+        <Button variant="outlined" onClick={onRetry} sx={{ mt: 2.5 }}>
           Thử lại
         </Button>
       )}

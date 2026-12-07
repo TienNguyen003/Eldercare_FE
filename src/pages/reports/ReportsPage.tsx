@@ -13,7 +13,7 @@ const emptyBox = (msg = 'Chưa có dữ liệu') => (
 
 function BarCard({ title, icon, data, fill, name, height = 200 }: { title: string; icon: any; data: LabelValueDTO[]; fill: string; name: string; height?: number }) {
   return (
-    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', height: '100%' }}>
+    <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', height: '100%' }}>
       <CardContent sx={{ p: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
           <Avatar sx={{ width: 34, height: 34, bgcolor: `${fill}15` }}>
@@ -24,10 +24,10 @@ function BarCard({ title, icon, data, fill, name, height = 200 }: { title: strin
         {data.length === 0 ? emptyBox() : (
           <ResponsiveContainer width="100%" height={height}>
             <BarChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-              <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} width={30} />
-              <Tooltip cursor={{ fill: 'rgba(13,148,136,0.06)' }} contentStyle={{ borderRadius: 12, border: '1px solid #E5E7EB', boxShadow: '0 8px 24px rgba(15,23,42,0.1)' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E4EAE5" vertical={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#7B8A84' }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: '#7B8A84' }} axisLine={false} tickLine={false} width={30} />
+              <Tooltip cursor={{ fill: 'rgba(79,122,103,0.06)' }} contentStyle={{ borderRadius: 12, border: '1px solid #E4EAE5', boxShadow: '0 8px 24px rgba(15,23,42,0.1)' }} />
               <Bar dataKey="value" fill={fill} name={name} radius={[6, 6, 0, 0]} maxBarSize={34} />
             </BarChart>
           </ResponsiveContainer>
@@ -39,22 +39,22 @@ function BarCard({ title, icon, data, fill, name, height = 200 }: { title: strin
 
 function RevenueCard({ data, height = 200 }: { data: MonthRevenueDTO[]; height?: number }) {
   return (
-    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', height: '100%' }}>
+    <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', height: '100%' }}>
       <CardContent sx={{ p: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
           <Avatar sx={{ width: 34, height: 34, bgcolor: 'rgba(14,165,233,0.15)' }}>
-            <MonitorHeart sx={{ color: '#0EA5E9', fontSize: 17 }} />
+            <MonitorHeart sx={{ color: '#5485B8', fontSize: 17 }} />
           </Avatar>
           <Typography fontWeight={700} fontSize={15} sx={{ flex: 1 }}>Doanh thu theo tháng</Typography>
         </Box>
         {data.length === 0 ? emptyBox() : (
           <ResponsiveContainer width="100%" height={height}>
             <AreaChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#94A3B8' }} axisLine={false} tickLine={false} />
-              <YAxis tickFormatter={(v) => `${(v / 1_000_000).toFixed(0)}M`} tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} width={36} />
-              <Tooltip formatter={(v) => new Intl.NumberFormat('vi-VN').format(Number(v)) + ' VNĐ'} contentStyle={{ borderRadius: 12, border: '1px solid #E5E7EB', boxShadow: '0 8px 24px rgba(15,23,42,0.1)' }} />
-              <Area type="monotone" dataKey="total" stroke="#0EA5E9" strokeWidth={2.5} fill="rgba(14,165,233,0.15)" dot={{ fill: '#0EA5E9', strokeWidth: 2, r: 4 }} name="Doanh thu" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E4EAE5" vertical={false} />
+              <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#7B8A84' }} axisLine={false} tickLine={false} />
+              <YAxis tickFormatter={(v) => `${(v / 1_000_000).toFixed(0)}M`} tick={{ fontSize: 11, fill: '#7B8A84' }} axisLine={false} tickLine={false} width={36} />
+              <Tooltip formatter={(v) => new Intl.NumberFormat('vi-VN').format(Number(v)) + ' VNĐ'} contentStyle={{ borderRadius: 12, border: '1px solid #E4EAE5', boxShadow: '0 8px 24px rgba(15,23,42,0.1)' }} />
+              <Area type="monotone" dataKey="total" stroke="#5485B8" strokeWidth={2.5} fill="rgba(14,165,233,0.15)" dot={{ fill: '#5485B8', strokeWidth: 2, r: 4 }} name="Doanh thu" />
             </AreaChart>
           </ResponsiveContainer>
         )}
@@ -66,7 +66,7 @@ function RevenueCard({ data, height = 200 }: { data: MonthRevenueDTO[]; height?:
 function StatusListCard({ title, icon, data, color }: { title: string; icon: any; data: LabelValueDTO[]; color: string }) {
   const maxV = Math.max(1, ...data.map((d) => d.value));
   return (
-    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', height: '100%' }}>
+    <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', height: '100%' }}>
       <CardContent sx={{ p: 3 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
           <Avatar sx={{ width: 34, height: 34, bgcolor: `${color}15` }}>
@@ -77,8 +77,8 @@ function StatusListCard({ title, icon, data, color }: { title: string; icon: any
         {data.length === 0 ? emptyBox() : (
           data.slice(0, 8).map((d) => (
             <Box key={d.label} sx={{ display: 'flex', alignItems: 'center', gap: 1.2, my: 1.1 }}>
-              <Typography fontSize={12} sx={{ width: 110, color: '#64748B' }} noWrap>{d.label}</Typography>
-              <Box sx={{ flex: 1, height: 9, borderRadius: '5px', bgcolor: alpha('#E5E7EB', 0.7) }}>
+              <Typography fontSize={12} sx={{ width: 110, color: '#68776F' }} noWrap>{d.label}</Typography>
+              <Box sx={{ flex: 1, height: 9, borderRadius: '5px', bgcolor: alpha('#E4EAE5', 0.7) }}>
                 <Box sx={{ width: `${(d.value / maxV) * 100}%`, height: 9, borderRadius: '5px', background: color, transition: 'width 0.4s' }} />
               </Box>
               <Typography fontSize={12} fontWeight={700} sx={{ width: 34, textAlign: 'center' }}>{d.value}</Typography>
@@ -141,9 +141,9 @@ export default function ReportsPage() {
         <Grid container spacing={3}>
           {[1, 2, 3, 4].map((i) => (
             <Grid item xs={12} md={3} key={i}>
-              <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB' }}>
+              <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5' }}>
                 <CardContent sx={{ p: 3 }}>
-                  <Box className="skeleton" sx={{ height: 190, borderRadius: '12px' }} />
+                  <Box className="skeleton" sx={{ height: 190, borderRadius: '10px' }} />
                 </CardContent>
               </Card>
             </Grid>
@@ -168,36 +168,36 @@ export default function ReportsPage() {
           <RevenueCard data={o?.revenueByMonth ?? []} />
         </Grid>
         <Grid item xs={12} lg={4}>
-          <BarCard title="Sự cố theo mức độ" icon={<WarningAmber />} data={o?.incidentBySeverity ?? []} fill="#EF4444" name="Sự cố" />
+          <BarCard title="Sự cố theo mức độ" icon={<WarningAmber />} data={o?.incidentBySeverity ?? []} fill="#D65C5C" name="Sự cố" />
         </Grid>
 
         <Grid item xs={12} md={4}>
           <StatusListCard title="Kế hoạch chăm sóc" icon={<Assignment />} data={o?.planByStatus ?? []} color="#557C68" />
         </Grid>
         <Grid item xs={12} md={4}>
-          <StatusListCard title="Công việc ca" icon={<Assignment />} data={o?.taskByStatus ?? []} color="#7FA38A" />
+          <StatusListCard title="Công việc ca" icon={<Assignment />} data={o?.taskByStatus ?? []} color="#739886" />
         </Grid>
         <Grid item xs={12} md={4}>
-          <StatusListCard title="Lịch uống thuốc" icon={<LocalPharmacy />} data={o?.medicationScheduleByStatus ?? []} color="#F59E0B" />
+          <StatusListCard title="Lịch uống thuốc" icon={<LocalPharmacy />} data={o?.medicationScheduleByStatus ?? []} color="#D99736" />
         </Grid>
 
         <Grid item xs={12}>
-          <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB' }}>
+          <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5' }}>
             <CardContent sx={{ p: 3 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                 <Avatar sx={{ width: 34, height: 34, bgcolor: 'rgba(16,185,129,0.15)' }}>
-                  <People sx={{ color: '#7FA38A', fontSize: 17 }} />
+                  <People sx={{ color: '#739886', fontSize: 17 }} />
                 </Avatar>
                 <Typography fontWeight={700} fontSize={15} sx={{ flex: 1 }}>Phân công nhân viên (số ca chăm sóc)</Typography>
               </Box>
               {caregiverLoad.length === 0 ? emptyBox() : (
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={caregiverLoad}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} interval={0} />
-                    <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} axisLine={false} tickLine={false} width={30} />
-                    <Tooltip cursor={{ fill: 'rgba(16,185,129,0.06)' }} contentStyle={{ borderRadius: 12, border: '1px solid #E5E7EB', boxShadow: '0 8px 24px rgba(15,23,42,0.1)' }} />
-                    <Bar dataKey="value" fill="#7FA38A" name="Ca" radius={[6, 6, 0, 0]} maxBarSize={40} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E4EAE5" vertical={false} />
+                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#7B8A84' }} axisLine={false} tickLine={false} interval={0} />
+                    <YAxis tick={{ fontSize: 11, fill: '#7B8A84' }} axisLine={false} tickLine={false} width={30} />
+                    <Tooltip cursor={{ fill: 'rgba(16,185,129,0.06)' }} contentStyle={{ borderRadius: 12, border: '1px solid #E4EAE5', boxShadow: '0 8px 24px rgba(15,23,42,0.1)' }} />
+                    <Bar dataKey="value" fill="#739886" name="Ca" radius={[6, 6, 0, 0]} maxBarSize={40} />
                   </BarChart>
                 </ResponsiveContainer>
               )}

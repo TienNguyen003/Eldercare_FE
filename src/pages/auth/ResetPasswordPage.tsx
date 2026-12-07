@@ -57,8 +57,8 @@ export default function ResetPasswordPage() {
       title="Đặt lại mật khẩu"
       subtitle="Nhập mã OTP đã nhận qua email và mật khẩu mới của bạn."
     >
-      {success && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }}>{success}</Alert>}
-      {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>{error}</Alert>}
+      {success && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }}>{success}</Alert>}
+      {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>{error}</Alert>}
 
       <form onSubmit={onSubmit}>
         <TextField
@@ -68,7 +68,7 @@ export default function ResetPasswordPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           autoFocus
-          sx={{ mb: 1.8, '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+          sx={{ mb: 1.8, '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
         />
         <TextField
           fullWidth
@@ -76,7 +76,7 @@ export default function ResetPasswordPage() {
           value={otp}
           onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
           inputProps={{ inputMode: 'numeric', maxLength: 6 }}
-          sx={{ mb: 1.8, '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+          sx={{ mb: 1.8, '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
         />
         <TextField
           fullWidth
@@ -85,7 +85,7 @@ export default function ResetPasswordPage() {
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
           helperText="Tối thiểu 8 ký tự, có ít nhất 1 chữ và 1 số."
-          sx={{ mb: 1.8, '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+          sx={{ mb: 1.8, '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
         />
         <TextField
           fullWidth
@@ -93,14 +93,14 @@ export default function ResetPasswordPage() {
           type="password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
-          sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
         />
         <Button
           fullWidth
           type="submit"
           variant="contained"
           disabled={loading}
-          sx={{ mt: 2.5, py: 1.5, borderRadius: '12px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', fontWeight: 700 }}
+          sx={{ mt: 2.5, py: 1.5, borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', fontWeight: 700 }}
         >
           {loading ? <CircularProgress size={20} color="inherit" /> : 'Đặt lại mật khẩu'}
         </Button>

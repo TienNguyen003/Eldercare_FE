@@ -126,10 +126,10 @@ export default function VitalSignsMonitorPage() {
   };
 
   return (
-    <PageHeader title="Nhập sinh hiệu (v1)" subtitle="Ghi nhận chỉ số sức khỏe và tự động đối chiếu ngưỡng cảnh báo" badge="F10">
+    <PageHeader title="Nhập sinh hiệu" subtitle="Ghi nhận chỉ số sức khỏe và tự động đối chiếu ngưỡng cảnh báo" badge="F10">
       <Grid container spacing={2.5}>
         <Grid item xs={12} lg={7}>
-          <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB' }}>
+          <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5' }}>
             <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                 <MonitorHeart sx={{ color: '#557C68' }} />
@@ -137,9 +137,9 @@ export default function VitalSignsMonitorPage() {
               </Box>
 
               {error !== null && <FormError error={error} />}
-              {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }} onClose={() => setNotice('')}>{notice}</Alert>}
+              {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }} onClose={() => setNotice('')}>{notice}</Alert>}
               {result?.abnormal && (
-                <Alert severity="warning" icon={<WarningAmber />} sx={{ mb: 2, borderRadius: '12px' }}>
+                <Alert severity="warning" icon={<WarningAmber />} sx={{ mb: 2, borderRadius: '10px' }}>
                   Chỉ số bất thường{result.abnormalDetails ? `: ${result.abnormalDetails}` : ''}. Đã tạo cảnh báo cho người phụ trách.
                 </Alert>
               )}
@@ -180,8 +180,8 @@ export default function VitalSignsMonitorPage() {
                   </Grid>
                   <Grid item xs={12}>
                     <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
-                      <Button onClick={() => setForm({ ...EMPTY, recordedAt: nowApiDateTime() })} sx={{ borderRadius: '11px', color: '#64748B' }}>Nhập lại</Button>
-                      <Button type="submit" variant="contained" disabled={saving} startIcon={<Save />} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', px: 3 }}>
+                      <Button onClick={() => setForm({ ...EMPTY, recordedAt: nowApiDateTime() })} sx={{ borderRadius: '11px', color: '#68776F' }}>Nhập lại</Button>
+                      <Button type="submit" variant="contained" disabled={saving} startIcon={<Save />} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#739886)', px: 3 }}>
                         {saving ? 'Đang lưu…' : 'Lưu sinh hiệu'}
                       </Button>
                     </Box>
@@ -194,13 +194,13 @@ export default function VitalSignsMonitorPage() {
 
         <Grid item xs={12} lg={5}>
           <Grid container spacing={2.5}>
-            <Grid item xs={6}><StatCard label="Bất thường (tổng)" value={abnormal?.totalElements ?? 0} icon={<WarningAmber />} color="#DC2626" bg="#FEF2F2" /></Grid>
+            <Grid item xs={6}><StatCard label="Bất thường (tổng)" value={abnormal?.totalElements ?? 0} icon={<WarningAmber />} color="#D65C5C" bg="#FBF1F1" /></Grid>
             <Grid item xs={6}><StatCard label="Người cao tuổi" value={elderlies.length} icon={<MonitorHeart />} /></Grid>
             <Grid item xs={12}>
-              <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB' }}>
+              <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5' }}>
                 <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-                    <Speed sx={{ color: '#D97706' }} />
+                    <Speed sx={{ color: '#C4852A' }} />
                     <Typography fontWeight={800} flex={1}>Sinh hiệu bất thường gần đây</Typography>
                     <Button size="small" onClick={loadAbnormal} startIcon={<Refresh sx={{ fontSize: 16 }} />} sx={{ textTransform: 'none' }}>Làm mới</Button>
                   </Box>
@@ -211,7 +211,7 @@ export default function VitalSignsMonitorPage() {
                     <Typography fontSize={13} color="text.secondary" py={3} textAlign="center">Không có sinh hiệu bất thường</Typography>
                   ) : (
                     abnormal?.content.map((v) => (
-                      <Box key={v.id} sx={{ py: 1.2, borderBottom: '1px solid #F1F5F9' }}>
+                      <Box key={v.id} sx={{ py: 1.2, borderBottom: '1px solid #F4F7F5' }}>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
                           <Typography fontSize={13} fontWeight={700}>#{v.elderlyId}</Typography>
                           <Typography fontSize={11.5} color="text.disabled">{formatVnDateTime(v.recordedAt)}</Typography>
@@ -222,7 +222,7 @@ export default function VitalSignsMonitorPage() {
                           {v.temperature != null && <Typography fontSize={12}><Thermostat sx={{ fontSize: 13 }} /> {v.temperature}°C</Typography>}
                           {v.oxygenSaturation != null && <Typography fontSize={12}><WaterDrop sx={{ fontSize: 13 }} /> {v.oxygenSaturation}%</Typography>}
                         </Box>
-                        {v.abnormalDetails && <Typography fontSize={11.5} color="#DC2626" mt={0.3}>{v.abnormalDetails}</Typography>}
+                        {v.abnormalDetails && <Typography fontSize={11.5} color="#D65C5C" mt={0.3}>{v.abnormalDetails}</Typography>}
                       </Box>
                     ))
                   )}

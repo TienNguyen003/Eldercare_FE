@@ -1,7 +1,7 @@
 import {
   Box, Card, Table, TableBody, TableCell, TableContainer, TableHead,
   TableRow, TablePagination, TextField, InputAdornment, Typography,
-  IconButton, Tooltip, alpha,
+  IconButton, Tooltip,
 } from '@mui/material';
 import { Search, InboxOutlined, Close } from '@mui/icons-material';
 import type { ReactNode } from 'react';
@@ -31,51 +31,41 @@ export default function DataTable({
   const showToolbar = Boolean(onSearchChange || extraToolbar);
 
   return (
-    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
-      {/* Toolbar */}
+    <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 1px 2px rgba(36,53,46,0.04), 0 4px 12px rgba(36,53,46,0.03)', overflow: 'hidden' }}>
       {showToolbar && (
-        <Box sx={{ px: 3, py: 2, display: 'flex', gap: 2, alignItems: 'center', borderBottom: '1px solid #E5E7EB', flexWrap: 'wrap' }}>
+        <Box sx={{ px: 2.5, py: 1.75, display: 'flex', gap: 1.5, alignItems: 'center', borderBottom: '1px solid #E4EAE5', flexWrap: 'wrap', bgcolor: '#FFFFFF' }}>
           {onSearchChange && (
             <TextField
-              size="small" placeholder={searchPlaceholder} value={search} onChange={(e) => onSearchChange(e.target.value)}
+              size="small"
+              placeholder={searchPlaceholder}
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
               InputProps={{
-                startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 18, color: alpha('#243B53', 0.45) }} /></InputAdornment>,
+                startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 18, color: '#7B8A84' }} /></InputAdornment>,
                 endAdornment: search ? (
                   <InputAdornment position="end">
                     <Tooltip title="Xóa tìm kiếm">
-                      <IconButton size="small" onClick={() => onSearchChange('')} sx={{ width: 26, height: 26, color: '#94A3B8', '&:hover': { color: '#557C68', bgcolor: 'rgba(13,148,136,0.08)' } }}>
+                      <IconButton size="small" onClick={() => onSearchChange('')} sx={{ width: 26, height: 26, color: '#7B8A84' }}>
                         <Close sx={{ fontSize: 15 }} />
                       </IconButton>
                     </Tooltip>
                   </InputAdornment>
                 ) : undefined,
               }}
-              sx={{
-                width: 280,
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: '12px', bgcolor: '#F8FAFC', transition: 'all 0.2s',
-                  '&:hover fieldset': { borderColor: '#CBD5E1' },
-                  '&.Mui-focused': { bgcolor: '#fff', boxShadow: '0 0 0 3px rgba(13,148,136,0.12)' },
-                },
-              }}
+              sx={{ width: { xs: '100%', sm: 300 }, '& .MuiOutlinedInput-root': { bgcolor: '#FAFBFA' } }}
             />
           )}
           <Box sx={{ flex: 1 }} />
-          {extraToolbar}
+          {extraToolbar && <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>{extraToolbar}</Box>}
         </Box>
       )}
 
       <TableContainer>
         <Table>
           <TableHead>
-            <TableRow sx={{ bgcolor: '#F8FAFC' }}>
+            <TableRow>
               {columns.map((col) => (
-                <TableCell
-                  key={col.key}
-                  align={col.align}
-                  width={col.width}
-                  sx={{ fontWeight: 700, color: '#475569', fontSize: 11.5, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid #E5E7EB', py: 1.5 }}
-                >
+                <TableCell key={col.key} align={col.align} width={col.width} sx={{ fontSize: 11.5 }}>
                   {col.label}
                 </TableCell>
               ))}
@@ -83,34 +73,27 @@ export default function DataTable({
           </TableHead>
           <TableBody>
             {isLoading ? (
-              Array.from({ length: 5 }, (_, i) => (
-                <TableRow key={i} sx={{ '& td': { borderBottom: '1px solid #F1F5F9' } }}>
+              Array.from({ length: 6 }, (_, i) => (
+                <TableRow key={i}>
                   {columns.map((col) => (
-                    <TableCell key={col.key} align={col.align} sx={{ py: 2.2 }}>
-                      <Box className="skeleton" sx={{ height: 13, width: col.width && col.width < 130 ? '60%' : '78%', borderRadius: '6px' }} />
+                    <TableCell key={col.key} align={col.align} sx={{ py: 2 }}>
+                      <Box className="skeleton" sx={{ height: 12, width: col.width && col.width < 130 ? '60%' : `${55 + (i % 3) * 15}%`, borderRadius: '6px' }} />
                     </TableCell>
                   ))}
                 </TableRow>
               ))
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={columns.length} align="center" sx={{ py: 8 }}>
-                  <Box sx={{ width: 88, height: 88, borderRadius: '50%', bgcolor: alpha('#94A3B8', 0.12), display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto' }}>
-                    <InboxOutlined sx={{ fontSize: 42, color: '#94A3B8' }} />
+                <TableCell colSpan={columns.length} align="center" sx={{ py: 7, borderBottom: 0 }}>
+                  <Box sx={{ width: 72, height: 72, borderRadius: '10px', bgcolor: '#F4F7F5', border: '1px solid #E4EAE5', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto' }}>
+                    <InboxOutlined sx={{ fontSize: 34, color: '#8A9A93' }} />
                   </Box>
-                  <Typography fontWeight={700} fontSize={15} mt={1.8}>Không có dữ liệu</Typography>
-                  <Typography color="text.secondary" fontSize={13} mt={0.6}>Thử điều chỉnh từ khóa tìm kiếm hoặc bộ lọc khác</Typography>
+                  <Typography fontWeight={700} fontSize={15} mt={2} color="text.primary">Chưa có dữ liệu</Typography>
+                  <Typography color="text.secondary" fontSize={13} mt={0.5}>Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc.</Typography>
                 </TableCell>
               </TableRow>
             ) : rows.map((row, i) => (
-              <TableRow
-                key={row.id ?? i}
-                sx={{
-                  transition: 'background-color 0.15s ease',
-                  '& td': { borderBottom: '1px solid #E5E7EB', py: 1.7, fontSize: 13.5 },
-                  '&:hover td': { bgcolor: alpha('#557C68', 0.045) },
-                }}
-              >
+              <TableRow key={row.id ?? i} hover>
                 {columns.map((col) => (
                   <TableCell key={col.key} align={col.align}>
                     {renderCell(row, col.key)}
@@ -122,12 +105,16 @@ export default function DataTable({
         </Table>
       </TableContainer>
 
-      <Box sx={{ px: 2, borderTop: '1px solid #E5E7EB', bgcolor: '#FAFBFD' }}>
+      <Box sx={{ px: 1, borderTop: '1px solid #E4EAE5', bgcolor: '#FAFAF8' }}>
         <TablePagination
-          component="div" count={total} page={page} rowsPerPage={rowsPerPage} rowsPerPageOptions={[rowsPerPage]}
+          component="div"
+          count={total}
+          page={page}
+          rowsPerPage={rowsPerPage}
+          rowsPerPageOptions={[rowsPerPage]}
           onPageChange={(_, p) => onPageChange(p)}
-          labelDisplayedRows={({ from, to, count }) => `${from}–${to} / ${count} bản ghi`}
-          sx={{ '& .MuiTablePagination-toolbar': { fontSize: 13 }, '& .MuiTablePagination-displayedRows': { fontSize: 13, fontWeight: 600 } }}
+          labelDisplayedRows={({ from, to, count }) => `${from}-${to} trong ${count}`}
+          sx={{ '& .MuiTablePagination-toolbar': { minHeight: 52, fontSize: 13 }, '& .MuiTablePagination-displayedRows': { fontSize: 13, fontWeight: 500, color: '#68776F' } }}
         />
       </Box>
     </Card>

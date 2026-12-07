@@ -25,9 +25,9 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { useForm } from 'react-hook-form';
 
 const InfoRow = ({ label, value }: { label: string; value?: string | number | null }) => (
-  <Box sx={{ display: 'flex', py: 1, borderBottom: '1px solid #F8FAFC' }}>
+  <Box sx={{ display: 'flex', py: 1, borderBottom: '1px solid #F7F9F7' }}>
     <Typography variant="body2" color="text.secondary" sx={{ minWidth: 160, flexShrink: 0 }}>{label}</Typography>
-    <Typography variant="body2" fontWeight={600} color="#243B53">{value || '—'}</Typography>
+    <Typography variant="body2" fontWeight={600} color="#24352E">{value || '—'}</Typography>
   </Box>
 );
 
@@ -80,21 +80,21 @@ export default function ElderlyDetailPage() {
   return (
     <Box>
       <Button startIcon={<ArrowBack />} onClick={() => navigate('/elderly')}
-        sx={{ mb: 3, color: '#64748B', fontWeight: 600, '&:hover': { bgcolor: '#F1F5F9' } }}>
+        sx={{ mb: 3, color: '#68776F', fontWeight: 600, '&:hover': { bgcolor: '#F4F7F5' } }}>
         Quay lại danh sách
       </Button>
 
       {/* Profile header card */}
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 3, overflow: 'hidden', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
-        <Box sx={{ height: 6, background: 'linear-gradient(135deg, #557C68, #7FA38A)' }} />
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 3, overflow: 'hidden', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
+        <Box sx={{ height: 6, background: 'linear-gradient(135deg, #557C68, #739886)' }} />
         <CardContent sx={{ p: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-            <Avatar sx={{ width: 80, height: 80, background: 'linear-gradient(135deg, #557C68, #7FA38A)', fontSize: 28, fontWeight: 800 }}>
+            <Avatar sx={{ width: 80, height: 80, background: 'linear-gradient(135deg, #557C68, #739886)', fontSize: 28, fontWeight: 800 }}>
               {elderly?.fullName?.[0]}
             </Avatar>
             <Box sx={{ flex: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1, flexWrap: 'wrap' }}>
-                <Typography variant="h5" fontWeight={800} color="#243B53">{elderly?.fullName}</Typography>
+                <Typography variant="h5" fontWeight={800} color="#24352E">{elderly?.fullName}</Typography>
                 <StatusChip status={elderly?.status ?? 'ACTIVE'} />
               </Box>
               <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
@@ -106,13 +106,13 @@ export default function ElderlyDetailPage() {
                 ].map((item) => (
                   <Box key={item.label}>
                     <Typography fontSize={11} color="text.secondary" textTransform="uppercase" fontWeight={600}>{item.label}</Typography>
-                    <Typography fontSize={13.5} fontWeight={600} color="#243B53">{item.value}</Typography>
+                    <Typography fontSize={13.5} fontWeight={600} color="#24352E">{item.value}</Typography>
                   </Box>
                 ))}
               </Box>
             </Box>
             <Button variant="outlined" startIcon={<Edit />}
-              sx={{ borderRadius: '12px', borderColor: '#E5E7EB', color: '#475569', fontWeight: 600 }}>
+              sx={{ borderRadius: '10px', borderColor: '#E4EAE5', color: '#68776F', fontWeight: 600 }}>
               Chỉnh sửa
             </Button>
           </Box>
@@ -120,15 +120,15 @@ export default function ElderlyDetailPage() {
       </Card>
 
       {/* Tabs */}
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
         <Tabs
           value={tab} onChange={(_, v) => setTab(v)}
           variant="scrollable" scrollButtons="auto"
           sx={{
-            px: 2, borderBottom: '1px solid #F1F5F9',
-            '& .MuiTab-root': { minHeight: 56, fontWeight: 600, fontSize: 13, textTransform: 'none', color: '#64748B', gap: 0.8 },
+            px: 2, borderBottom: '1px solid #F4F7F5',
+            '& .MuiTab-root': { minHeight: 56, fontWeight: 600, fontSize: 13, textTransform: 'none', color: '#68776F', gap: 0.8 },
             '& .Mui-selected': { color: '#557C68' },
-            '& .MuiTabs-indicator': { background: 'linear-gradient(135deg, #557C68, #7FA38A)', borderRadius: '2px', height: 3 },
+            '& .MuiTabs-indicator': { background: 'linear-gradient(135deg, #557C68, #739886)', borderRadius: '2px', height: 3 },
           }}
         >
           {TABS.map((t) => <Tab key={t.label} label={t.label} icon={t.icon} iconPosition="start" />)}
@@ -139,7 +139,7 @@ export default function ElderlyDetailPage() {
           {tab === 0 && (
             <Grid container spacing={4}>
               <Grid item xs={12} md={6}>
-                <Typography fontWeight={700} fontSize={15} mb={2} color="#243B53">Thông tin cơ bản</Typography>
+                <Typography fontWeight={700} fontSize={15} mb={2} color="#24352E">Thông tin cơ bản</Typography>
                 <InfoRow label="Địa chỉ" value={elderly?.address} />
                 <InfoRow label="Chiều cao (cm)" value={profile?.height} />
                 <InfoRow label="Cân nặng (kg)" value={profile?.weight} />
@@ -147,8 +147,8 @@ export default function ElderlyDetailPage() {
                 <InfoRow label="Dị ứng" value={profile?.allergies} />
               </Grid>
               <Grid item xs={12} md={6}>
-                <Typography fontWeight={700} fontSize={15} mb={2} color="#243B53">Ghi chú</Typography>
-                <Box sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: '12px', minHeight: 120 }}>
+                <Typography fontWeight={700} fontSize={15} mb={2} color="#24352E">Ghi chú</Typography>
+                <Box sx={{ p: 2, bgcolor: '#F7F9F7', borderRadius: '10px', minHeight: 120 }}>
                   <Typography fontSize={14} color="text.secondary" lineHeight={1.7}>
                     {profile?.notes || 'Không có ghi chú'}
                   </Typography>
@@ -176,11 +176,11 @@ export default function ElderlyDetailPage() {
               {vitalSigns.length > 0 && (
                 <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap' }}>
                   {[
-                    { label: `${vitalSigns[vitalSigns.length - 1]?.bloodPressureSystolic}/${vitalSigns[vitalSigns.length - 1]?.bloodPressureDiastolic} mmHg`, title: 'Huyết áp', color: '#DC2626', bg: '#FEF2F2' },
-                    { label: `${vitalSigns[vitalSigns.length - 1]?.heartRate} bpm`, title: 'Nhịp tim', color: '#557C68', bg: '#EFF6FF' },
-                    { label: `${vitalSigns[vitalSigns.length - 1]?.oxygenSaturation}%`, title: 'SpO2', color: '#059669', bg: '#ECFDF5' },
+                    { label: `${vitalSigns[vitalSigns.length - 1]?.bloodPressureSystolic}/${vitalSigns[vitalSigns.length - 1]?.bloodPressureDiastolic} mmHg`, title: 'Huyết áp', color: '#D65C5C', bg: '#FBF1F1' },
+                    { label: `${vitalSigns[vitalSigns.length - 1]?.heartRate} bpm`, title: 'Nhịp tim', color: '#557C68', bg: '#EEF4F8' },
+                    { label: `${vitalSigns[vitalSigns.length - 1]?.oxygenSaturation}%`, title: 'SpO2', color: '#378568', bg: '#EEF7F2' },
                   ].map((item) => (
-                    <Box key={item.title} sx={{ p: 2, bgcolor: item.bg, borderRadius: '14px', minWidth: 130 }}>
+                    <Box key={item.title} sx={{ p: 2, bgcolor: item.bg, borderRadius: '10px', minWidth: 130 }}>
                       <Typography fontSize={11} color={item.color} fontWeight={700} textTransform="uppercase">{item.title}</Typography>
                       <Typography fontSize={22} fontWeight={800} color={item.color}>{item.label}</Typography>
                       <Typography fontSize={11} color="text.secondary">Lần đo gần nhất</Typography>
@@ -194,20 +194,20 @@ export default function ElderlyDetailPage() {
                   <ResponsiveContainer width="100%" height={240}>
                     <AreaChart data={chartData}>
                       <defs>
-                        {[['bp', '#DC2626'], ['hr', '#557C68'], ['spo2', '#059669']].map(([k, c]) => (
+                        {[['bp', '#D65C5C'], ['hr', '#557C68'], ['spo2', '#378568']].map(([k, c]) => (
                           <linearGradient key={k} id={`grad-${k}`} x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor={c} stopOpacity={0.1} />
                             <stop offset="95%" stopColor={c} stopOpacity={0} />
                           </linearGradient>
                         ))}
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#F4F7F5" />
                       <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                       <YAxis tick={{ fontSize: 12 }} />
-                      <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E5E7EB' }} />
-                      <Area type="monotone" dataKey="Huyết áp" stroke="#DC2626" fill="url(#grad-bp)" strokeWidth={2} />
+                      <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E4EAE5' }} />
+                      <Area type="monotone" dataKey="Huyết áp" stroke="#D65C5C" fill="url(#grad-bp)" strokeWidth={2} />
                       <Area type="monotone" dataKey="Nhịp tim" stroke="#557C68" fill="url(#grad-hr)" strokeWidth={2} />
-                      <Area type="monotone" dataKey="SpO2" stroke="#059669" fill="url(#grad-spo2)" strokeWidth={2} />
+                      <Area type="monotone" dataKey="SpO2" stroke="#378568" fill="url(#grad-spo2)" strokeWidth={2} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </Box>
@@ -229,7 +229,7 @@ export default function ElderlyDetailPage() {
                 <Typography fontWeight={700} fontSize={15}>Liên hệ khẩn cấp ({contacts.length})</Typography>
                 <Button startIcon={<Add />} variant="contained" size="small"
                   onClick={() => { reset(); setContactDialog(true); }}
-                  sx={{ borderRadius: '10px', background: 'linear-gradient(135deg, #557C68, #7FA38A)', fontWeight: 700 }}>
+                  sx={{ borderRadius: '10px', background: 'linear-gradient(135deg, #557C68, #739886)', fontWeight: 700 }}>
                   Thêm liên hệ
                 </Button>
               </Box>
@@ -239,17 +239,17 @@ export default function ElderlyDetailPage() {
                 <Grid container spacing={2}>
                   {contacts.map((c) => (
                     <Grid item xs={12} sm={6} key={c.id}>
-                      <Box sx={{ p: 2.5, bgcolor: '#F8FAFC', borderRadius: '20px', border: '1px solid #E5E7EB', display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <Avatar sx={{ bgcolor: '#EFF6FF', color: '#557C68', fontWeight: 700 }}>{c.name?.[0]}</Avatar>
+                      <Box sx={{ p: 2.5, bgcolor: '#F7F9F7', borderRadius: '10px', border: '1px solid #E4EAE5', display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Avatar sx={{ bgcolor: '#EEF4F8', color: '#557C68', fontWeight: 700 }}>{c.name?.[0]}</Avatar>
                         <Box sx={{ flex: 1 }}>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.3 }}>
                             <Typography fontWeight={700} fontSize={14}>{c.name}</Typography>
-                            {c.isPrimary && <Chip label="Chính" size="small" sx={{ bgcolor: '#EFF6FF', color: '#557C68', fontWeight: 700, fontSize: 10, height: 18 }} />}
+                            {c.isPrimary && <Chip label="Chính" size="small" sx={{ bgcolor: '#EEF4F8', color: '#557C68', fontWeight: 700, fontSize: 10, height: 18 }} />}
                           </Box>
                           <Typography fontSize={12} color="text.secondary">{c.relationship} · {c.phone}</Typography>
                         </Box>
                         <IconButton size="small" onClick={() => setDeleteContactId(c.id)}
-                          sx={{ bgcolor: '#FEF2F2', color: '#DC2626', '&:hover': { bgcolor: '#FEE2E2' } }}>
+                          sx={{ bgcolor: '#FBF1F1', color: '#D65C5C', '&:hover': { bgcolor: '#FEE2E2' } }}>
                           <Delete fontSize="small" />
                         </IconButton>
                       </Box>
@@ -270,7 +270,7 @@ export default function ElderlyDetailPage() {
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.5 }}>
                   {diseases.map((d) => (
                     <Chip key={d.id} label={d.diseaseName || `Bệnh #${d.diseaseId}`}
-                      sx={{ bgcolor: '#FFFBEB', color: '#D97706', border: '1px solid #FDE68A', fontWeight: 600, borderRadius: '10px' }} />
+                      sx={{ bgcolor: '#FBF7EE', color: '#C4852A', border: '1px solid #FDE68A', fontWeight: 600, borderRadius: '10px' }} />
                   ))}
                 </Box>
               )}
@@ -287,8 +287,8 @@ export default function ElderlyDetailPage() {
                 <Grid container spacing={2}>
                   {docs.map((d) => (
                     <Grid item xs={12} sm={6} key={d.id}>
-                      <Box sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E5E7EB', display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <Box sx={{ width: 40, height: 40, borderRadius: '10px', bgcolor: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <Box sx={{ p: 2, bgcolor: '#F7F9F7', borderRadius: '10px', border: '1px solid #E4EAE5', display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Box sx={{ width: 40, height: 40, borderRadius: '10px', bgcolor: '#EEF4F8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <FolderOpen sx={{ color: '#557C68', fontSize: 20 }} />
                         </Box>
                         <Box>

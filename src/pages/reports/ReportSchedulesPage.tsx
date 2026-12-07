@@ -115,22 +115,22 @@ export default function ReportSchedulesPage() {
       action={{ label: 'Tạo lịch', onClick: openCreate, icon: <Add /> }}
     >
       {error && <FormError error={error} />}
-      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }} onClose={() => setNotice('')}>{notice}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }} onClose={() => setNotice('')}>{notice}</Alert>}
 
       <Grid container spacing={2.5}>
         {loading ? (
           <Grid item xs={12}><Typography color="text.secondary" py={4} textAlign="center">Đang tải…</Typography></Grid>
         ) : schedules.length === 0 ? (
           <Grid item xs={12}>
-            <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', p: 5, textAlign: 'center' }}>
-              <ScheduleSend sx={{ fontSize: 42, color: '#94A3B8', mb: 1 }} />
+            <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', p: 5, textAlign: 'center' }}>
+              <ScheduleSend sx={{ fontSize: 42, color: '#7B8A84', mb: 1 }} />
               <Typography fontWeight={700}>Chưa có lịch gửi báo cáo</Typography>
               <Typography fontSize={13} color="text.secondary">Tạo lịch để hệ thống tự động gửi báo cáo định kỳ.</Typography>
             </Card>
           </Grid>
         ) : schedules.map((s) => (
           <Grid item xs={12} md={6} lg={4} key={s.id}>
-            <Card sx={{ borderRadius: '18px', border: '1px solid #E5E7EB', height: '100%' }}>
+            <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', height: '100%' }}>
               <CardContent sx={{ p: 2.2, '&:last-child': { pb: 2.2 } }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.8 }}>
                   <CalendarMonth sx={{ color: '#557C68', fontSize: 19 }} />
@@ -138,7 +138,7 @@ export default function ReportSchedulesPage() {
                   <Chip
                     size="small"
                     label={s.enabled ? 'Đang bật' : 'Tắt'}
-                    sx={{ bgcolor: s.enabled ? '#ECFDF5' : '#F1F5F9', color: s.enabled ? '#059669' : '#64748B', fontWeight: 700, fontSize: 10.5 }}
+                    sx={{ bgcolor: s.enabled ? '#EEF7F2' : '#F4F7F5', color: s.enabled ? '#378568' : '#68776F', fontWeight: 700, fontSize: 10.5 }}
                   />
                 </Box>
                 <Typography fontSize={12.5} color="text.secondary" mb={0.4}>
@@ -153,7 +153,7 @@ export default function ReportSchedulesPage() {
                 {(s.sections ?? []).length > 0 && (
                   <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mb: 0.8 }}>
                     {(s.sections ?? []).map((key) => (
-                      <Chip key={key} size="small" label={SECTIONS.find((x) => x.key === key)?.label ?? key} sx={{ bgcolor: '#EDF4EF', color: '#557C68', fontSize: 10, height: 20 }} />
+                      <Chip key={key} size="small" label={SECTIONS.find((x) => x.key === key)?.label ?? key} sx={{ bgcolor: '#EDF3EF', color: '#557C68', fontSize: 10, height: 20 }} />
                     ))}
                   </Box>
                 )}
@@ -224,8 +224,8 @@ export default function ReportSchedulesPage() {
           </Grid>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setOpen(false)} sx={{ color: '#64748B' }}>Hủy</Button>
-          <Button variant="contained" startIcon={<ScheduleSend />} onClick={save} disabled={saving} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#7FA38A)' }}>
+          <Button onClick={() => setOpen(false)} sx={{ color: '#68776F' }}>Hủy</Button>
+          <Button variant="contained" startIcon={<ScheduleSend />} onClick={save} disabled={saving} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#739886)' }}>
             {saving ? 'Đang tạo…' : 'Tạo lịch'}
           </Button>
         </DialogActions>

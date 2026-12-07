@@ -1,4 +1,4 @@
-import { Box, Container, Typography, IconButton } from '@mui/material';
+import { Box, Container, Typography, IconButton, Divider } from '@mui/material';
 import { Favorite, Facebook, YouTube, Twitter, Phone, Email, LocationOn } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 
@@ -21,9 +21,9 @@ const serviceLinks = [
 
 function NavButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Box onClick={onClick} sx={{ display: 'flex', alignItems: 'center', gap: 0.8, py:  0.45, cursor: 'pointer', transition: 'all 0.18s', '&:hover': { color: '#2CE5C7', transform: 'translateX(3px)' } }}>
-      <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: '#557C68', opacity: 0.7, flexShrink: 0 }} />
-      <Typography fontSize={13.5}>{label}</Typography>
+    <Box onClick={onClick} sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.9, py: 0.5, cursor: 'pointer', color: '#B8C7C1', transition: 'all 0.18s ease', '&:hover': { color: '#DDF1E8', transform: 'translateX(2px)' } }}>
+      <Box sx={{ width: 4, height: 4, borderRadius: '50%', bgcolor: '#8BB39D', flexShrink: 0 }} />
+      <Typography fontSize={13.5} color="inherit">{label}</Typography>
     </Box>
   );
 }
@@ -31,60 +31,67 @@ function NavButton({ label, onClick }: { label: string; onClick: () => void }) {
 export default function PublicFooter() {
   const navigate = useNavigate();
   return (
-    <Box component="footer" sx={{ bgcolor: '#0B1220', color: '#94A3B8', position: 'relative', overflow: 'hidden' }}>
-      <Box sx={{ position: 'absolute', top: '-120px', right: '-80px', width: 340, height: 340, borderRadius: '50%', background: 'radial-gradient(circle, rgba(13,148,136,0.18) 0%, transparent 70%)', pointerEvents: 'none' }} />
-      <Box sx={{ position: 'absolute', bottom: '-100px', left: '-60px', width: 300, height: 300, borderRadius: '50%', background: 'radial-gradient(circle, rgba(16,185,129,0.12) 0%, transparent 70%)', pointerEvents: 'none' }} />
-      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1, py:  6 }}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '2fr 1fr 1fr 1.4fr' }, gap:  5 }}>
-          {/* Brand */}
-          <Box sx={{ mb: { xs: 2, md: 0 } }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb:  2 }}>
-              <Box sx={{ width: 40, height: 40, borderRadius: '12px', background: 'linear-gradient(135deg, #557C68, #7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 24px rgba(13,148,136,0.4)' }}>
+    <Box component="footer" sx={{ bgcolor: '#1F332C', color: '#B8C7C1', position: 'relative', overflow: 'hidden' }}>
+      <Box sx={{ position: 'absolute', top: -120, right: -80, width: 320, height: 320, borderRadius: '50%', background: 'radial-gradient(circle, rgba(127,181,154,0.18) 0%, transparent 70%)', pointerEvents: 'none' }} />
+      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1, pt: { xs: 6, md: 7 }, pb: 3 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1.4fr 1fr 1fr 1.2fr' }, gap: { xs: 4, md: 5 } }}>
+          <Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, mb: 2 }}>
+              <Box sx={{ width: 42, height: 42, borderRadius: '10px', background: 'linear-gradient(135deg, #557C68, #739886)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 20px rgba(79,122,103,0.35)' }}>
                 <Favorite sx={{ color: '#fff', fontSize: 20 }} />
               </Box>
-              <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: 19 }}>ElderCare</Typography>
+              <Box>
+                <Typography sx={{ color: '#F4F7F5', fontWeight: 800, fontSize: 20, lineHeight: 1.1 }}>ElderCare</Typography>
+                <Typography sx={{ color: '#93A59D', fontSize: 11, mt: 0.3 }}>Chăm sóc tận tâm</Typography>
+              </Box>
             </Box>
-            <Typography fontSize={13.5} lineHeight={1.8} mb={2.5} sx={{ maxWidth: 300 }}>
-              Hệ thống chăm sóc người cao tuổi toàn diện — theo dõi sức khỏe, quản lý thuốc và kết nối gia đình mọi lúc mọi nơi.
+            <Typography fontSize={14} lineHeight={1.8} mb={2.5} sx={{ maxWidth: 320, color: '#AAB7B1' }}>
+              Hệ thống chăm sóc người cao tuổi toàn diện — theo dõi sức khỏe, quản lý thuốc và kết nối gia đình mọi lúc, mọi nơi.
             </Typography>
             <Box sx={{ display: 'flex', gap: 1 }}>
-              {[Facebook, YouTube, Twitter].map((Icon, i) => (
-                <IconButton key={i} size="small" sx={{ width: 36, height: 36, bgcolor: 'rgba(255,255,255,0.06)', color: '#94A3B8', '&:hover': { bgcolor: 'rgba(13,148,136,0.25)', color: '#fff' } }}>
-                  <Icon sx={{ fontSize: 17 }} />
+              {[{ Icon: Facebook, label: 'Facebook' }, { Icon: YouTube, label: 'YouTube' }, { Icon: Twitter, label: 'Twitter' }].map(({ Icon, label }) => (
+                <IconButton key={label} aria-label={label} size="small" sx={{ width: 38, height: 38, bgcolor: 'rgba(255,255,255,0.05)', color: '#C9D6D1', border: '1px solid rgba(255,255,255,0.08)', '&:hover': { bgcolor: 'rgba(127,181,154,0.18)', color: '#fff', borderColor: 'rgba(127,181,154,0.35)' } }}>
+                  <Icon sx={{ fontSize: 18 }} />
                 </IconButton>
               ))}
             </Box>
           </Box>
-          {/* Liên kết nhanh */}
+
           <Box>
-            <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: 14.5, mb:  2 }}>Liên kết nhanh</Typography>
-            {quickLinks.map((l) => <NavButton key={l.path} label={l.label} onClick={() => navigate(l.path)} />)}
-          </Box>
-          {/* Dịch vụ */}
-          <Box>
-            <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: 14.5, mb:  2 }}>Dịch vụ</Typography>
-            {serviceLinks.map((s) => <NavButton key={s} label={s} onClick={() => navigate('/services')} />)}
-          </Box>
-          {/* Liên hệ */}
-          <Box>
-            <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: 14.5, mb:  2 }}>Liên hệ</Typography>
-            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.2, mb:  1.4 }}>
-              <LocationOn sx={{ fontSize: 17, color: '#557C68', mt:  0.3 }} />
-              <Typography fontSize={13.5} lineHeight={1.6}>Số 123 Đường Lê Lợi, Quận 1, TP. HCM</Typography>
+            <Typography sx={{ color: '#F4F7F5', fontWeight: 700, fontSize: 15, mb: 2 }}>Liên kết nhanh</Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+              {quickLinks.map((l) => <NavButton key={l.path} label={l.label} onClick={() => navigate(l.path)} />)}
             </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, mb:  1.4 }}>
-              <Phone sx={{ fontSize: 16, color: '#557C68' }} />
-              <Typography fontSize={13.5}>(028) 3822 3456</Typography>
+          </Box>
+
+          <Box>
+            <Typography sx={{ color: '#F4F7F5', fontWeight: 700, fontSize: 15, mb: 2 }}>Dịch vụ</Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+              {serviceLinks.map((s) => <NavButton key={s} label={s} onClick={() => navigate('/services')} />)}
+            </Box>
+          </Box>
+
+          <Box>
+            <Typography sx={{ color: '#F4F7F5', fontWeight: 700, fontSize: 15, mb: 2 }}>Liên hệ</Typography>
+            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.2, mb: 1.5 }}>
+              <LocationOn sx={{ fontSize: 18, color: '#8BB39D', mt: 0.3 }} />
+              <Typography fontSize={13.5} lineHeight={1.7} color="#AAB7B1">Số 123 Đường Lê Lợi, Quận 1, TP. HCM</Typography>
+            </Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, mb: 1.5 }}>
+              <Phone sx={{ fontSize: 17, color: '#8BB39D' }} />
+              <Typography fontSize={13.5} color="#AAB7B1">(028) 3822 3456</Typography>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-              <Email sx={{ fontSize: 16, color: '#557C68' }} />
-              <Typography fontSize={13.5}>hello@eldercare.vn</Typography>
+              <Email sx={{ fontSize: 17, color: '#8BB39D' }} />
+              <Typography fontSize={13.5} color="#AAB7B1">hello@eldercare.vn</Typography>
             </Box>
           </Box>
         </Box>
-        <Box sx={{ borderTop: '1px solid rgba(255,255,255,0.07)', mt:  5, pt:  3, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap:  1.5 }}>
-          <Typography fontSize={12.5}>© {new Date().getFullYear()} ElderCare. Tất cả quyền được bảo lưu.</Typography>
-          <Typography fontSize={12.5}>Made with ❤️ for the elderly</Typography>
+
+        <Divider sx={{ borderColor: 'rgba(255,255,255,0.08)', mt: 5, mb: 2.5 }} />
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5 }}>
+          <Typography fontSize={12.5} color="#8FA29A">© {new Date().getFullYear()} ElderCare. Tất cả quyền được bảo lưu.</Typography>
+          <Typography fontSize={12.5} color="#8FA29A">Made with care for the elderly</Typography>
         </Box>
       </Container>
     </Box>

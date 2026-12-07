@@ -81,12 +81,12 @@ export default function AlertBell() {
           aria-label="Mở trung tâm cảnh báo"
           onClick={handleOpen}
           sx={{
-            width: 38, height: 38, bgcolor: '#F1F5F9', border: '1px solid #E5E7EB', borderRadius: '11px',
-            '&:hover': { bgcolor: '#FEF2F2', borderColor: '#EF4444' },
+            width: 38, height: 38, bgcolor: '#F4F7F5', border: '1px solid #E4EAE5', borderRadius: '11px',
+            '&:hover': { bgcolor: '#FBF1F1', borderColor: '#D65C5C' },
           }}
         >
           <Badge badgeContent={unread || 0} color="error" max={99}>
-            <NotificationsActive sx={{ fontSize: 18, color: unread > 0 ? '#DC2626' : '#64748B' }} />
+            <NotificationsActive sx={{ fontSize: 18, color: unread > 0 ? '#D65C5C' : '#68776F' }} />
           </Badge>
         </IconButton>
       </Tooltip>
@@ -99,7 +99,7 @@ export default function AlertBell() {
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
         PaperProps={{ sx: { mt: 1, minWidth: 360, maxWidth: 420 } }}
       >
-        <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid #E5E7EB', display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid #E4EAE5', display: 'flex', alignItems: 'center', gap: 1 }}>
           <Box sx={{ flex: 1 }}>
             <Typography fontWeight={800} fontSize={14}>Trung tâm cảnh báo</Typography>
             <Typography fontSize={11.5} color="text.secondary">
@@ -122,9 +122,9 @@ export default function AlertBell() {
             <MenuItem
               key={a.id}
               onClick={() => handleClickAlert(a)}
-              sx={{ alignItems: 'flex-start', py: 1.3, px: 2, gap: 1.2, borderBottom: '1px solid #F1F5F9', bgcolor: a.status === 'UNREAD' ? alpha('#EF4444', 0.025) : 'transparent' }}
+              sx={{ alignItems: 'flex-start', py: 1.3, px: 2, gap: 1.2, borderBottom: '1px solid #F4F7F5', bgcolor: a.status === 'UNREAD' ? alpha('#D65C5C', 0.025) : 'transparent' }}
             >
-              <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: a.status === 'UNREAD' ? '#DC2626' : '#CBD5E1', mt: 0.8, flexShrink: 0 }} />
+              <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: a.status === 'UNREAD' ? '#D65C5C' : '#C9D6CE', mt: 0.8, flexShrink: 0 }} />
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.3 }}>
                   <SeverityChip severity={a.severity} label={a.severityLabel} />
@@ -158,7 +158,7 @@ export default function AlertBell() {
           severity={toastSeverity}
           variant="filled"
           onClose={() => setToast(null)}
-          sx={{ borderRadius: '12px', boxShadow: '0 12px 32px rgba(15,23,42,0.25)', cursor: 'pointer' }}
+          sx={{ borderRadius: '10px', boxShadow: '0 12px 32px rgba(15,23,42,0.25)', cursor: 'pointer' }}
           onClick={() => { if (toast) handleClickAlert(toast); }}
         >
           <Typography fontWeight={700} fontSize={13}>{toast?.title}</Typography>

@@ -92,7 +92,7 @@ export default function CarePlanProposalsPage() {
               </TextField>
             </Grid>
             <Grid item xs={6} sm={3} md={2}>
-              <Button fullWidth variant="outlined" startIcon={<Refresh />} onClick={load} sx={{ borderRadius: '11px', height: 56 }}>Tải đề xuất</Button>
+              <Button fullWidth variant="outlined" startIcon={<Refresh />} onClick={load} sx={{ borderRadius: '11px' }}>Tải đề xuất</Button>
             </Grid>
             <Grid item xs={12} sm={4} md={6}>
               <Typography fontSize={12.5} color="text.secondary">

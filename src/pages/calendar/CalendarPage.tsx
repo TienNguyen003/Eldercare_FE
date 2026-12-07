@@ -7,6 +7,7 @@ import {
   Add, CalendarMonth, ChevronLeft, ChevronRight, Delete, Edit, EventAvailable, Refresh,
 } from '@mui/icons-material';
 import PageHeader from '../../components/common/PageHeader';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { FormError } from '../../components/v1/ui';
 import type { ChangeEvent } from 'react';
 import {
@@ -19,9 +20,9 @@ import { addDaysToDate, formatVnDate, formatVnTime, startOfWeek, todayApiDate, w
 import type { CalendarEvent } from '../../types/eldercare';
 
 const TYPE_META: Record<string, { label: string; color: string; bg: string }> = {
-  CARE_SCHEDULE: { label: 'Ca chăm sóc', color: '#557C68', bg: '#EDF4EF' },
-  CARE_TASK: { label: 'Công việc', color: '#0284C7', bg: '#EFF6FF' },
-  MEDICATION: { label: 'Thuốc', color: '#D97706', bg: '#FFFBEB' },
+  CARE_SCHEDULE: { label: 'Ca chăm sóc', color: '#557C68', bg: '#EDF3EF' },
+  CARE_TASK: { label: 'Công việc', color: '#5485B8', bg: '#EEF4F8' },
+  MEDICATION: { label: 'Thuốc', color: '#C4852A', bg: '#FBF7EE' },
 };
 
 interface EventForm {
@@ -66,6 +67,8 @@ export default function CalendarPage() {
   const [editing, setEditing] = useState<CalendarEvent | null>(null);
   const [form, setForm] = useState<EventForm>(emptyForm(todayApiDate()));
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<CalendarEvent | null>(null);
   const [formError, setFormError] = useState<unknown>(null);
   const [availability, setAvailability] = useState<string>('');
   const [checking, setChecking] = useState(false);
@@ -188,13 +191,17 @@ export default function CalendarPage() {
     }
   };
 
-  const remove = async (event: CalendarEvent) => {
-    if (!window.confirm(`Xóa "${event.title}"?`)) return;
+  const remove = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await deleteCalendarEvent(event.id);
+      await deleteCalendarEvent(deleteTarget.id);
+      setDeleteTarget(null);
       await load();
     } catch (err) {
       setError(err);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -210,7 +217,7 @@ export default function CalendarPage() {
       badge="F02"
       action={{ label: 'Thêm sự kiện', onClick: () => openCreate(), icon: <Add /> }}
     >
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2.5 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2.5 }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
           <Grid container spacing={1.5} alignItems="center">
             <Grid item xs={12} sm={4} md={3}>
@@ -227,11 +234,11 @@ export default function CalendarPage() {
             </Grid>
             <Grid item xs={12} sm={4} md={6}>
               <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap' }}>
-                <IconButton onClick={() => setWeekStart(addDaysToDate(weekStart, -7))} sx={{ bgcolor: '#F1F5F9' }} aria-label="Tuần trước">
+                <IconButton onClick={() => setWeekStart(addDaysToDate(weekStart, -7))} sx={{ bgcolor: '#F4F7F5' }} aria-label="Tuần trước">
                   <ChevronLeft />
                 </IconButton>
                 <Button onClick={() => setWeekStart(startOfWeek(todayApiDate()))} sx={{ textTransform: 'none', fontWeight: 700 }}>Tuần này</Button>
-                <IconButton onClick={() => setWeekStart(addDaysToDate(weekStart, 7))} sx={{ bgcolor: '#F1F5F9' }} aria-label="Tuần sau">
+                <IconButton onClick={() => setWeekStart(addDaysToDate(weekStart, 7))} sx={{ bgcolor: '#F4F7F5' }} aria-label="Tuần sau">
                   <ChevronRight />
                 </IconButton>
                 <Button variant="outlined" startIcon={<Refresh />} onClick={load} sx={{ borderRadius: '11px' }}>Làm mới</Button>
@@ -243,8 +250,8 @@ export default function CalendarPage() {
 
       {error !== null && <FormError error={error} />}
 
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', overflow: 'hidden' }}>
-        <Box sx={{ px: 2.5, py: 1.8, borderBottom: '1px solid #E5E7EB', display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', overflow: 'hidden' }}>
+        <Box sx={{ px: 2.5, py: 1.8, borderBottom: '1px solid #E4EAE5', display: 'flex', alignItems: 'center', gap: 1 }}>
           <CalendarMonth sx={{ color: '#557C68', fontSize: 20 }} />
           <Typography fontWeight={800} fontSize={14}>
             {formatVnDate(days[0])} – {formatVnDate(days[6])}
@@ -265,8 +272,8 @@ export default function CalendarPage() {
                 key={day}
                 sx={{
                   minHeight: { xs: 110, md: 300 },
-                  borderRight: { md: idx < 6 ? '1px solid #E5E7EB' : 'none' },
-                  borderBottom: { xs: idx < 6 ? '1px solid #E5E7EB' : 'none', md: 'none' },
+                  borderRight: { md: idx < 6 ? '1px solid #E4EAE5' : 'none' },
+                  borderBottom: { xs: idx < 6 ? '1px solid #E4EAE5' : 'none', md: 'none' },
                   bgcolor: isToday ? alpha('#557C68', 0.035) : '#fff',
                   p: 1.2,
                 }}
@@ -276,12 +283,12 @@ export default function CalendarPage() {
                     <Typography fontSize={10.5} color="text.disabled" textTransform="uppercase" fontWeight={700}>
                       {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'][idx]}
                     </Typography>
-                    <Typography fontWeight={800} fontSize={14} color={isToday ? '#557C68' : '#243B53'}>
+                    <Typography fontWeight={800} fontSize={14} color={isToday ? '#557C68' : '#24352E'}>
                       {day.slice(8, 10)}/{day.slice(5, 7)}
                     </Typography>
                   </Box>
                   <Tooltip title="Thêm sự kiện ngày này">
-                    <IconButton size="small" onClick={() => openCreate(day)} sx={{ width: 24, height: 24, color: '#94A3B8' }}>
+                    <IconButton size="small" onClick={() => openCreate(day)} sx={{ width: 24, height: 24, color: '#7B8A84' }}>
                       <Add sx={{ fontSize: 15 }} />
                     </IconButton>
                   </Tooltip>
@@ -292,7 +299,7 @@ export default function CalendarPage() {
                     <Typography fontSize={11.5} color="text.disabled" sx={{ py: 1 }}>—</Typography>
                   )}
                   {dayEvents.map((event) => {
-                    const meta = TYPE_META[event.type] ?? { label: event.type, color: '#64748B', bg: '#F1F5F9' };
+                    const meta = TYPE_META[event.type] ?? { label: event.type, color: '#68776F', bg: '#F4F7F5' };
                     const editable = event.editable && event.type !== 'MEDICATION';
                     return (
                       <Box
@@ -314,12 +321,18 @@ export default function CalendarPage() {
                         {event.caregiverName && <Typography fontSize={10.5} color="text.disabled" noWrap>{event.caregiverName}</Typography>}
                         {editable && (
                           <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 0.2, mt: 0.2 }}>
-                            <IconButton size="small" onClick={(e) => { e.stopPropagation(); openEdit(event); }} sx={{ width: 20, height: 20 }}>
-                              <Edit sx={{ fontSize: 12 }} />
-                            </IconButton>
-                            <IconButton size="small" onClick={(e) => { e.stopPropagation(); remove(event); }} sx={{ width: 20, height: 20, color: '#DC2626' }}>
-                              <Delete sx={{ fontSize: 12 }} />
-                            </IconButton>
+                            <Tooltip title="Sửa">
+                              <IconButton size="small" onClick={(e) => { e.stopPropagation(); openEdit(event); }}
+                                sx={{ bgcolor: '#FBF7EE', color: '#C4852A', '&:hover': { bgcolor: '#FEF3C7' } }}>
+                                <Edit fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Xóa">
+                              <IconButton size="small" onClick={(e) => { e.stopPropagation(); setDeleteTarget(event); }}
+                                sx={{ bgcolor: '#FBF1F1', color: '#D65C5C', '&:hover': { bgcolor: '#FEE2E2' } }}>
+                                <Delete fontSize="small" />
+                              </IconButton>
+                            </Tooltip>
                           </Box>
                         )}
                       </Box>
@@ -402,16 +415,19 @@ export default function CalendarPage() {
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           {editing && (
-            <Button onClick={() => { setDialogOpen(false); remove(editing); }} color="error" startIcon={<Delete />} sx={{ mr: 'auto' }}>
+            <Button onClick={() => { setDialogOpen(false); setDeleteTarget(editing); }} color="error" startIcon={<Delete />} sx={{ mr: 'auto' }}>
               Xóa
             </Button>
           )}
-          <Button onClick={() => setDialogOpen(false)} sx={{ color: '#64748B' }}>Hủy</Button>
-          <Button variant="contained" onClick={save} disabled={saving} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#7FA38A)' }}>
+          <Button onClick={() => setDialogOpen(false)} sx={{ color: '#68776F' }}>Hủy</Button>
+          <Button variant="contained" onClick={save} disabled={saving} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#739886)' }}>
             {saving ? 'Đang lưu…' : 'Lưu'}
           </Button>
         </DialogActions>
       </Dialog>
+
+      <ConfirmDialog open={!!deleteTarget} onClose={() => setDeleteTarget(null)} onConfirm={remove}
+        isDeleting={deleting} message={`Xóa "${deleteTarget?.title ?? 'sự kiện này'}"? Hành động này không thể hoàn tác.`} />
     </PageHeader>
   );
 }

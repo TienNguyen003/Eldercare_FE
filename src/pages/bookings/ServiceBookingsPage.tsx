@@ -61,23 +61,23 @@ export default function ServiceBookingsPage() {
               <>
                 <Tooltip title="Xác nhận">
                   <IconButton size="small" onClick={() => updateStatus({ id: row.id, status: 'CONFIRMED' })}
-                    sx={{ bgcolor: '#ECFDF5', color: '#059669' }}><CheckCircle fontSize="small" /></IconButton>
+                    sx={{ bgcolor: '#EEF7F2', color: '#378568' }}><CheckCircle fontSize="small" /></IconButton>
                 </Tooltip>
                 <Tooltip title="Hủy">
                   <IconButton size="small" onClick={() => updateStatus({ id: row.id, status: 'CANCELLED' })}
-                    sx={{ bgcolor: '#FFFBEB', color: '#D97706' }}><Cancel fontSize="small" /></IconButton>
+                    sx={{ bgcolor: '#FBF7EE', color: '#C4852A' }}><Cancel fontSize="small" /></IconButton>
                 </Tooltip>
               </>
             )}
             {row.status === 'CONFIRMED' && (
               <Tooltip title="Hoàn thành">
                 <IconButton size="small" onClick={() => updateStatus({ id: row.id, status: 'DONE' })}
-                  sx={{ bgcolor: '#EFF6FF', color: '#0284C7' }}><Done fontSize="small" /></IconButton>
+                  sx={{ bgcolor: '#EEF4F8', color: '#5485B8' }}><Done fontSize="small" /></IconButton>
               </Tooltip>
             )}
             <Tooltip title="Xóa">
               <IconButton size="small" onClick={() => setDeleteId(row.id)}
-                sx={{ bgcolor: '#FEF2F2', color: '#DC2626' }}><Delete fontSize="small" /></IconButton>
+                sx={{ bgcolor: '#FBF1F1', color: '#D65C5C' }}><Delete fontSize="small" /></IconButton>
             </Tooltip>
           </Box>
         );

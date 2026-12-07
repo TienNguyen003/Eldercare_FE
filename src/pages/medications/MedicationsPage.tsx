@@ -58,7 +58,7 @@ export default function MedicationsPage() {
       case 'name':
         return (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Box sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: '#EEF4F8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <LocalPharmacy sx={{ fontSize: 16, color: '#557C68' }} />
             </Box>
             <Typography fontWeight={600} fontSize={13.5}>{row.name}</Typography>
@@ -66,11 +66,11 @@ export default function MedicationsPage() {
         );
       case 'category':
         return row.category ? (
-          <Chip label={row.category} size="small" sx={{ bgcolor: '#F5F3FF', color: '#7FA38A', fontWeight: 600, fontSize: 11, borderRadius: '8px' }} />
+          <Chip label={row.category} size="small" sx={{ bgcolor: '#F3F5F7', color: '#739886', fontWeight: 600, fontSize: 11, borderRadius: '8px' }} />
         ) : '-';
       case 'unit':
         return row.unit ? (
-          <Chip label={row.unit} size="small" sx={{ bgcolor: '#F0FDF4', color: '#059669', fontWeight: 600, fontSize: 11, borderRadius: '8px' }} />
+          <Chip label={row.unit} size="small" sx={{ bgcolor: '#F0FDF4', color: '#378568', fontWeight: 600, fontSize: 11, borderRadius: '8px' }} />
         ) : '-';
       case 'status':
         return <StatusChip status={row.isActive ? 'ACTIVE' : 'INACTIVE'} />;
@@ -79,13 +79,13 @@ export default function MedicationsPage() {
           <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
             <Tooltip title="Sửa">
               <IconButton size="small" onClick={() => openEdit(row)}
-                sx={{ bgcolor: '#FFFBEB', color: '#D97706', '&:hover': { bgcolor: '#FEF3C7' } }}>
+                sx={{ bgcolor: '#FBF7EE', color: '#C4852A', '&:hover': { bgcolor: '#FEF3C7' } }}>
                 <Edit fontSize="small" />
               </IconButton>
             </Tooltip>
             <Tooltip title="Xóa">
               <IconButton size="small" onClick={() => setDeleteId(row.id)}
-                sx={{ bgcolor: '#FEF2F2', color: '#DC2626', '&:hover': { bgcolor: '#FEE2E2' } }}>
+                sx={{ bgcolor: '#FBF1F1', color: '#D65C5C', '&:hover': { bgcolor: '#FEE2E2' } }}>
                 <Delete fontSize="small" />
               </IconButton>
             </Tooltip>

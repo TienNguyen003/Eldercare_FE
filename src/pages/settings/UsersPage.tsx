@@ -18,7 +18,7 @@ const COLUMNS = [
   { key: 'actions', label: 'Thao tác', align: 'center' as const, width: 100 },
 ];
 
-const COLORS = ['#557C68', '#7FA38A', '#059669', '#DC2626', '#D97706'];
+const COLORS = ['#557C68', '#739886', '#378568', '#D65C5C', '#C4852A'];
 
 export default function UsersPage() {
   const [page, setPage] = useState(0);
@@ -72,7 +72,7 @@ export default function UsersPage() {
           <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
             {row.roles?.map((r) => (
               <Chip key={r.id} label={r.name} size="small" icon={<AdminPanelSettings sx={{ fontSize: '12px !important' }} />}
-                sx={{ bgcolor: '#F5F3FF', color: '#7FA38A', fontWeight: 600, fontSize: 11, borderRadius: '8px', height: 22 }} />
+                sx={{ bgcolor: '#F3F5F7', color: '#739886', fontWeight: 600, fontSize: 11, borderRadius: '8px', height: 22 }} />
             )) ?? '—'}
           </Box>
         );
@@ -80,12 +80,12 @@ export default function UsersPage() {
         return (
           <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
             <Tooltip title="Sửa">
-              <IconButton size="small" onClick={() => openEdit(row)} sx={{ bgcolor: '#FFFBEB', color: '#D97706', '&:hover': { bgcolor: '#FEF3C7' } }}>
+              <IconButton size="small" onClick={() => openEdit(row)} sx={{ bgcolor: '#FBF7EE', color: '#C4852A', '&:hover': { bgcolor: '#FEF3C7' } }}>
                 <Edit fontSize="small" />
               </IconButton>
             </Tooltip>
             <Tooltip title="Xóa">
-              <IconButton size="small" onClick={() => setDeleteId(row.id)} sx={{ bgcolor: '#FEF2F2', color: '#DC2626', '&:hover': { bgcolor: '#FEE2E2' } }}>
+              <IconButton size="small" onClick={() => setDeleteId(row.id)} sx={{ bgcolor: '#FBF1F1', color: '#D65C5C', '&:hover': { bgcolor: '#FEE2E2' } }}>
                 <Delete fontSize="small" />
               </IconButton>
             </Tooltip>

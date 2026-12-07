@@ -18,16 +18,16 @@ export default function NotificationsPage() {
 
   return (
     <PageHeader title="Thông báo" subtitle={unread > 0 ? `${unread} thông báo chưa đọc` : 'Tất cả đã được đọc'}>
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
         {/* Header */}
-        <Box sx={{ px: 3, py: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F1F5F9', bgcolor: '#FAFBFC' }}>
+        <Box sx={{ px: 3, py: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F4F7F5', bgcolor: '#FAFBFC' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#EEF4F8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <NotifIcon sx={{ fontSize: 18, color: '#557C68' }} />
             </Box>
             <Typography fontWeight={700} fontSize={15}>Tất cả thông báo</Typography>
             {unread > 0 && (
-              <Chip label={unread} size="small" sx={{ bgcolor: '#EF4444', color: '#fff', fontWeight: 700, height: 20, fontSize: 11 }} />
+              <Chip label={unread} size="small" sx={{ bgcolor: '#D65C5C', color: '#fff', fontWeight: 700, height: 20, fontSize: 11 }} />
             )}
           </Box>
         </Box>
@@ -51,17 +51,17 @@ export default function NotificationsPage() {
               <Box key={n.id}>
                 <Box sx={{
                   display: 'flex', gap: 2, px: 3, py: 2.5, alignItems: 'flex-start',
-                  bgcolor: n.isRead ? 'transparent' : 'rgba(13,148,136,0.03)',
+                  bgcolor: n.isRead ? 'transparent' : 'rgba(79,122,103,0.03)',
                   borderLeft: n.isRead ? '3px solid transparent' : '3px solid #557C68',
                   transition: 'all 0.15s',
-                  '&:hover': { bgcolor: '#F8FAFC' },
+                  '&:hover': { bgcolor: '#F7F9F7' },
                 }}>
-                  <Avatar sx={{ width: 38, height: 38, bgcolor: n.isRead ? '#F1F5F9' : '#EFF6FF', mt: 0.3, flexShrink: 0 }}>
-                    <NotifIcon sx={{ fontSize: 18, color: n.isRead ? '#94A3B8' : '#557C68' }} />
+                  <Avatar sx={{ width: 38, height: 38, bgcolor: n.isRead ? '#F4F7F5' : '#EEF4F8', mt: 0.3, flexShrink: 0 }}>
+                    <NotifIcon sx={{ fontSize: 18, color: n.isRead ? '#7B8A84' : '#557C68' }} />
                   </Avatar>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.3 }}>
-                      <Typography fontWeight={n.isRead ? 500 : 700} fontSize={14} color={n.isRead ? 'text.primary' : '#243B53'}>
+                      <Typography fontWeight={n.isRead ? 500 : 700} fontSize={14} color={n.isRead ? 'text.primary' : '#24352E'}>
                         {n.title}
                       </Typography>
                       {!n.isRead && <Circle sx={{ fontSize: 8, color: '#557C68' }} />}
@@ -74,12 +74,12 @@ export default function NotificationsPage() {
                   <Box sx={{ display: 'flex', gap: 0.5, flexShrink: 0 }}>
                     {!n.isRead && (
                       <IconButton size="small" onClick={() => markRead(n.id)}
-                        sx={{ width: 30, height: 30, bgcolor: '#EFF6FF', color: '#557C68', '&:hover': { bgcolor: '#DBEAFE' } }}>
+                        sx={{ width: 30, height: 30, bgcolor: '#EEF4F8', color: '#557C68', '&:hover': { bgcolor: '#DBEAFE' } }}>
                         <DoneAll sx={{ fontSize: 14 }} />
                       </IconButton>
                     )}
                     <IconButton size="small" onClick={() => deleteNotif(n.id)}
-                      sx={{ width: 30, height: 30, bgcolor: '#FEF2F2', color: '#DC2626', '&:hover': { bgcolor: '#FEE2E2' } }}>
+                      sx={{ width: 30, height: 30, bgcolor: '#FBF1F1', color: '#D65C5C', '&:hover': { bgcolor: '#FEE2E2' } }}>
                       <Delete sx={{ fontSize: 14 }} />
                     </IconButton>
                   </Box>

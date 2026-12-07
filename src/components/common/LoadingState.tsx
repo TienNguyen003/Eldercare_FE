@@ -20,7 +20,7 @@ export default function LoadingState({ message = 'Đang tải dữ liệu...', m
       role="status"
       aria-live="polite"
     >
-      <CircularProgress size={34} sx={{ color: 'primary.main' }} />
+      <CircularProgress size={32} thickness={4} sx={{ color: 'primary.main' }} />
       <Typography fontSize={14} color="text.secondary" fontWeight={500}>
         {message}
       </Typography>

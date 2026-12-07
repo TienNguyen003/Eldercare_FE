@@ -15,11 +15,11 @@ import EmptyState from '../../components/common/EmptyState';
 const DAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
 const CAREGIVER_COLORS = [
-  { bg: '#EFF6FF', border: '#BFDBFE', text: '#446354', dot: '#557C68' },
-  { bg: '#F5F3FF', border: '#DDD6FE', text: '#059669', dot: '#7FA38A' },
-  { bg: '#ECFDF5', border: '#A7F3D0', text: '#065F46', dot: '#059669' },
-  { bg: '#FFFBEB', border: '#FDE68A', text: '#92400E', dot: '#D97706' },
-  { bg: '#FEF2F2', border: '#FECACA', text: '#991B1B', dot: '#DC2626' },
+  { bg: '#EEF4F8', border: '#BFDBFE', text: '#3F6250', dot: '#557C68' },
+  { bg: '#F3F5F7', border: '#DDD6FE', text: '#378568', dot: '#739886' },
+  { bg: '#EEF7F2', border: '#A7F3D0', text: '#065F46', dot: '#378568' },
+  { bg: '#FBF7EE', border: '#FDE68A', text: '#92400E', dot: '#C4852A' },
+  { bg: '#FBF1F1', border: '#FECACA', text: '#991B1B', dot: '#D65C5C' },
   { bg: '#F0FDFA', border: '#DCEADE', text: '#134E4A', dot: '#557C68' },
 ];
 
@@ -56,39 +56,39 @@ export default function CaregiverSchedulePage() {
   return (
     <Box>
       {/* Hero */}
-      <Box sx={{ background: 'linear-gradient(135deg, #243B53, #123E3C)', py: 8, textAlign: 'center' }}>
+      <Box sx={{ background: 'linear-gradient(135deg, #24352E, #123E3C)', py: 8, textAlign: 'center' }}>
         <Container maxWidth="md">
-          <Chip label="Lịch chăm sóc" sx={{ bgcolor: 'rgba(13,148,136,0.2)', color: '#DCEADE', fontWeight: 600, mb: 2 }} />
+          <Chip label="Lịch chăm sóc" sx={{ bgcolor: 'rgba(79,122,103,0.2)', color: '#DCEADE', fontWeight: 600, mb: 2 }} />
           <Typography variant="h3" fontWeight={800} color="#fff" mb={1.5}>Lịch nhân viên chăm sóc</Typography>
-          <Typography color="#94A3B8" fontSize={16}>Xem lịch phân công chăm sóc — ai đang chăm sóc ai, ca nào còn trống</Typography>
+          <Typography color="#7B8A84" fontSize={16}>Xem lịch phân công chăm sóc — ai đang chăm sóc ai, ca nào còn trống</Typography>
         </Container>
       </Box>
 
-      <Box sx={{ bgcolor: '#F8FAFC', py: 5 }}>
+      <Box sx={{ bgcolor: '#F7F9F7', py: 5 }}>
         <Container maxWidth="lg">
           <Grid container spacing={3}>
             {/* Calendar */}
             <Grid item xs={12} md={8}>
-              <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
+              <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
                 <CardContent sx={{ p: 3 }}>
                   {/* Month nav */}
                   <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
                     <IconButton onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-                      sx={{ bgcolor: '#F8FAFC', border: '1px solid #E5E7EB', borderRadius: '10px' }}>
+                      sx={{ bgcolor: '#F7F9F7', border: '1px solid #E4EAE5', borderRadius: '10px' }}>
                       <ChevronLeft />
                     </IconButton>
                     <Box sx={{ textAlign: 'center' }}>
-                      <Typography fontWeight={800} fontSize={18} color="#243B53">
+                      <Typography fontWeight={800} fontSize={18} color="#24352E">
                         {format(currentMonth, 'MMMM yyyy', { locale: vi })}
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', gap: 1 }}>
                       <Button size="small" startIcon={<Today />} onClick={() => { setCurrentMonth(new Date()); setSelectedDay(new Date()); }}
-                        sx={{ borderRadius: '10px', border: '1px solid #E5E7EB', color: '#64748B', fontSize: 12 }}>
+                        sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', color: '#68776F', fontSize: 12 }}>
                         Hôm nay
                       </Button>
                       <IconButton onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-                        sx={{ bgcolor: '#F8FAFC', border: '1px solid #E5E7EB', borderRadius: '10px' }}>
+                        sx={{ bgcolor: '#F7F9F7', border: '1px solid #E4EAE5', borderRadius: '10px' }}>
                         <ChevronRight />
                       </IconButton>
                     </Box>
@@ -98,7 +98,7 @@ export default function CaregiverSchedulePage() {
                   <Grid container sx={{ mb: 1 }}>
                     {DAY_LABELS.map((d) => (
                       <Grid item key={d} xs={12 / 7}>
-                        <Typography textAlign="center" fontSize={12} fontWeight={700} color="#94A3B8"
+                        <Typography textAlign="center" fontSize={12} fontWeight={700} color="#7B8A84"
                           sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', py: 0.5 }}>
                           {d}
                         </Typography>
@@ -130,10 +130,10 @@ export default function CaregiverSchedulePage() {
                             <Box onClick={() => setSelectedDay(day)} sx={{
                               aspectRatio: '1', p: 0.5, cursor: 'pointer',
                               display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                              borderRadius: '12px', position: 'relative',
-                              bgcolor: isSelected ? '#557C68' : isCurrentDay ? '#EFF6FF' : 'transparent',
+                              borderRadius: '10px', position: 'relative',
+                              bgcolor: isSelected ? '#557C68' : isCurrentDay ? '#EEF4F8' : 'transparent',
                               border: isCurrentDay && !isSelected ? '2px solid #557C68' : '2px solid transparent',
-                              '&:hover': { bgcolor: isSelected ? '#557C68' : '#F1F5F9' },
+                              '&:hover': { bgcolor: isSelected ? '#557C68' : '#F4F7F5' },
                               transition: 'all 0.15s',
                               opacity: isCurrentMonth ? 1 : 0.3,
                             }}>
@@ -160,9 +160,9 @@ export default function CaregiverSchedulePage() {
 
               {/* Legend */}
               {caregivers.length > 0 && (
-                <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', mt: 2 }}>
+                <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', mt: 2 }}>
                   <CardContent sx={{ p: 2.5 }}>
-                    <Typography fontWeight={700} fontSize={13} color="#64748B" mb={1.5}
+                    <Typography fontWeight={700} fontSize={13} color="#68776F" mb={1.5}
                       sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: 11 }}>
                       Nhân viên
                     </Typography>
@@ -185,17 +185,17 @@ export default function CaregiverSchedulePage() {
 
             {/* Day detail panel */}
             <Grid item xs={12} md={4}>
-              <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', position: 'sticky', top: 20 }}>
+              <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', position: 'sticky', top: 20 }}>
                 <CardContent sx={{ p: 3 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
-                    <Box sx={{ width: 40, height: 40, borderRadius: '12px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <CalendarMonth sx={{ color: '#fff', fontSize: 20 }} />
                     </Box>
                     <Box>
-                      <Typography fontWeight={800} fontSize={16} color="#243B53">
+                      <Typography fontWeight={800} fontSize={16} color="#24352E">
                         {format(selectedDay, 'EEEE', { locale: vi })}
                       </Typography>
-                      <Typography fontSize={13} color="#64748B">
+                      <Typography fontSize={13} color="#68776F">
                         {format(selectedDay, 'dd/MM/yyyy')}
                       </Typography>
                     </Box>
@@ -210,14 +210,14 @@ export default function CaregiverSchedulePage() {
                     />
                   ) : (
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                      <Typography fontSize={12} color="#64748B" fontWeight={600} sx={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      <Typography fontSize={12} color="#68776F" fontWeight={600} sx={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                         {selectedSchedules.length} ca chăm sóc
                       </Typography>
                       {selectedSchedules.map((s) => {
                         const ci = colorMap[s.caregiverId ?? 0] ?? 0;
                         const col = CAREGIVER_COLORS[ci];
                         return (
-                          <Box key={s.id} sx={{ p: 2, borderRadius: '14px', bgcolor: col.bg, border: `1px solid ${col.border}` }}>
+                          <Box key={s.id} sx={{ p: 2, borderRadius: '10px', bgcolor: col.bg, border: `1px solid ${col.border}` }}>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
                               <Avatar sx={{ width: 30, height: 30, bgcolor: col.dot, fontSize: 12, fontWeight: 700 }}>
                                 {getCaregiverName(s.caregiverId)?.[0]}

@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import {
   AppBar, Toolbar, Box, Button, Container, IconButton, Drawer,
-  List, ListItemButton, ListItemText, Typography, alpha, Divider,
+  List, ListItemButton, ListItemText, Typography, Divider,
   Avatar, Menu, MenuItem,
 } from '@mui/material';
 import { Menu as MenuIcon, Favorite, Close, AdminPanelSettings, Logout, Dashboard, Person } from '@mui/icons-material';
 import PublicFooter from './PublicFooter';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { logout } from '../../store/slices/authSlice';
+
+const BRAND = '#557C68';
+const BRAND_LIGHT = '#739886';
 
 const navLinks = [
   { label: 'Trang chủ', path: '/home' },
@@ -35,109 +38,159 @@ export default function PublicLayout() {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: '#F8F7F2' }}>
-      <AppBar position="fixed" elevation={0} sx={{ bgcolor: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(226,232,240,0.7)', color: '#243B53' }}>
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: '#F7F8F5' }}>
+      <AppBar
+        position="fixed"
+        elevation={0}
+        sx={{
+          bgcolor: 'rgba(255,255,255,0.92)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          borderBottom: '1px solid rgba(230,235,232,0.9)',
+          color: '#24352E',
+        }}
+      >
         <Container maxWidth="lg">
-          <Toolbar sx={{ px: '0 !important', gap: 2, minHeight: '72px !important' }}>
-            <Box onClick={() => navigate('/home')} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, cursor: 'pointer', flexGrow: { xs: 1, md: 0 } }}>
-              <Box sx={{ width: 38, height: 38, borderRadius: '12px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 16px rgba(13,148,136,0.35)' }}>
-                <Favorite sx={{ color: '#fff', fontSize: 19 }} />
+          <Toolbar disableGutters sx={{ gap: 2, minHeight: { xs: 68, md: 76 } }}>
+            <Box onClick={() => navigate('/home')} sx={{ display: 'flex', alignItems: 'center', gap: 1.2, cursor: 'pointer', flexGrow: { xs: 1, md: 0 }, mr: { md: 2 } }}>
+              <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: `linear-gradient(135deg, ${BRAND}, ${BRAND_LIGHT})`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 18px rgba(79,122,103,0.28)' }}>
+                <Favorite sx={{ color: '#fff', fontSize: 20 }} />
               </Box>
-              <Typography sx={{ fontWeight: 800, fontSize: 19, background: 'linear-gradient(135deg,#557C68,#7FA38A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ElderCare</Typography>
+              <Box>
+                <Typography sx={{ fontWeight: 800, fontSize: 19, lineHeight: 1, color: '#24352E', letterSpacing: '-0.01em' }}>ElderCare</Typography>
+                <Typography sx={{ display: { xs: 'none', sm: 'block' }, fontSize: 10.5, color: '#68776F', fontWeight: 600, mt: 0.3, letterSpacing: '0.04em' }}>Chăm sóc tận tâm</Typography>
+              </Box>
             </Box>
+
             <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 0.5, flex: 1, justifyContent: 'center' }}>
-              {navLinks.map((link) => (
-                <Button key={link.path} onClick={() => navigate(link.path)} sx={{ color: location.pathname === link.path ? '#557C68' : '#475569', fontWeight: location.pathname === link.path ? 700 : 500, fontSize: 13.5, borderRadius: '10px', px: 1.8, bgcolor: location.pathname === link.path ? alpha('#557C68', 0.08) : 'transparent', '&:hover': { bgcolor: alpha('#557C68', 0.06), color: '#557C68' } }}>
-                  {link.label}
-                </Button>
-              ))}
+              {navLinks.map((link) => {
+                const active = location.pathname === link.path;
+                return (
+                  <Button
+                    key={link.path}
+                    onClick={() => navigate(link.path)}
+                    sx={{
+                      color: active ? BRAND : '#68776F',
+                      fontWeight: active ? 700 : 500,
+                      fontSize: 14,
+                      borderRadius: '10px',
+                      px: 1.6,
+                      py: 0.9,
+                      position: 'relative',
+                      bgcolor: 'transparent',
+                      '&:hover': { bgcolor: '#F4F7F5', color: BRAND },
+                      ...(active && {
+                        '&::after': {
+                          content: '""',
+                          position: 'absolute',
+                          left: 14,
+                          right: 14,
+                          bottom: 6,
+                          height: 2,
+                          borderRadius: 2,
+                          bgcolor: BRAND,
+                        },
+                      }),
+                    }}
+                  >
+                    {link.label}
+                  </Button>
+                );
+              })}
             </Box>
+
             <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, alignItems: 'center' }}>
               {isAuthenticated ? (
                 <>
-                  <Button variant="text" startIcon={<Dashboard fontSize="small" />} onClick={() => navigate('/')} sx={{ color: '#475569', fontSize: 13, '&:hover': { color: '#557C68' } }}>Dashboard</Button>
-                  <Box onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', p: 0.5, borderRadius: '10px', '&:hover': { bgcolor: '#F1F5F9' } }}>
-                    <Avatar sx={{ width: 32, height: 32, background: 'linear-gradient(135deg,#557C68,#7FA38A)', fontSize: 12, fontWeight: 700 }}>
+                  <Button variant="text" startIcon={<Dashboard fontSize="small" />} onClick={() => navigate('/')} sx={{ color: '#68776F', fontSize: 13.5, '&:hover': { color: BRAND, bgcolor: '#F4F7F5' } }}>Tổng quan</Button>
+                  <Box onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', pl: 0.5, pr: 1.2, py: 0.5, borderRadius: '10px', border: '1px solid #E4EAE5', bgcolor: '#fff', '&:hover': { bgcolor: '#F7F9F7' } }}>
+                    <Avatar sx={{ width: 32, height: 32, background: `linear-gradient(135deg, ${BRAND}, ${BRAND_LIGHT})`, fontSize: 12, fontWeight: 700 }}>
                       {user?.username?.[0]?.toUpperCase()}
                     </Avatar>
-                    <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#243B53' }}>{user?.username}</Typography>
+                    <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#24352E', maxWidth: 120 }} noWrap>{user?.username}</Typography>
                   </Box>
                 </>
               ) : (
                 <>
-                  <Button variant="text" startIcon={<AdminPanelSettings fontSize="small" />} onClick={() => navigate('/login')} sx={{ color: '#475569', fontSize: 13, '&:hover': { color: '#557C68' } }}>Quản trị</Button>
-                  <Button variant="outlined" onClick={() => navigate('/login')} sx={{ borderColor: '#D9E2EC', color: '#334155', borderRadius: '10px', px: 2.2, '&:hover': { borderColor: '#557C68', color: '#557C68', bgcolor: 'transparent' } }}>Đăng nhập</Button>
-                  <Button variant="contained" onClick={() => navigate('/register')} sx={{ background: 'linear-gradient(135deg,#557C68,#7FA38A)', borderRadius: '10px', px: 2.5, boxShadow: '0 6px 18px rgba(13,148,136,0.3)', '&:hover': { background: 'linear-gradient(135deg,#446354,#059669)', boxShadow: '0 8px 24px rgba(13,148,136,0.42)' } }}>Bắt đầu ngay</Button>
+                  <Button variant="text" startIcon={<AdminPanelSettings fontSize="small" />} onClick={() => navigate('/login')} sx={{ color: '#68776F', fontSize: 13.5, '&:hover': { color: BRAND, bgcolor: '#F4F7F5' } }}>Quản trị</Button>
+                  <Button variant="outlined" onClick={() => navigate('/login')} sx={{ borderColor: '#D5DED9', color: '#24352E', borderRadius: '10px', px: 2.2 }}>Đăng nhập</Button>
+                  <Button variant="contained" onClick={() => navigate('/register')} sx={{ borderRadius: '10px', px: 2.4, boxShadow: '0 8px 18px rgba(79,122,103,0.24)' }}>Bắt đầu ngay</Button>
                 </>
               )}
             </Box>
-            <IconButton sx={{ display: { xs: 'flex', md: 'none' } }} onClick={() => setMobileOpen(true)}><MenuIcon /></IconButton>
+
+            <IconButton sx={{ display: { xs: 'inline-flex', md: 'none' }, border: '1px solid #E4EAE5', bgcolor: '#fff' }} onClick={() => setMobileOpen(true)} aria-label="Mở menu">
+              <MenuIcon />
+            </IconButton>
           </Toolbar>
         </Container>
       </AppBar>
 
-      <Drawer anchor="right" open={mobileOpen} onClose={() => setMobileOpen(false)} PaperProps={{ sx: { width: 290, p: 2, backgroundImage: 'none' } }}>
+      <Drawer anchor="right" open={mobileOpen} onClose={() => setMobileOpen(false)} PaperProps={{ sx: { width: 300, p: 2.5 } }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ width: 32, height: 32, borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Favorite sx={{ color: '#fff', fontSize: 16 }} />
+            <Box sx={{ width: 36, height: 36, borderRadius: '10px', background: `linear-gradient(135deg, ${BRAND}, ${BRAND_LIGHT})`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Favorite sx={{ color: '#fff', fontSize: 18 }} />
             </Box>
-            <Typography fontWeight={800} fontSize={16}>ElderCare</Typography>
+            <Typography fontWeight={800} fontSize={17} color="#24352E">ElderCare</Typography>
           </Box>
-          <IconButton onClick={() => setMobileOpen(false)}><Close /></IconButton>
+          <IconButton onClick={() => setMobileOpen(false)} sx={{ border: '1px solid #E4EAE5' }}><Close /></IconButton>
         </Box>
-        <List>
-          {navLinks.map((link) => (
-            <ListItemButton key={link.path} onClick={() => { navigate(link.path); setMobileOpen(false); }} sx={{ borderRadius: '12px', mb: 0.6, py: 1, bgcolor: location.pathname === link.path ? alpha('#557C68', 0.1) : 'transparent' }}>
-              <ListItemText primary={link.label} primaryTypographyProps={{ fontWeight: location.pathname === link.path ? 700 : 500, color: location.pathname === link.path ? '#557C68' : '#243B53', fontSize: 14 }} />
-            </ListItemButton>
-          ))}
+        <List sx={{ px: 0 }}>
+          {navLinks.map((link) => {
+            const active = location.pathname === link.path;
+            return (
+              <ListItemButton key={link.path} onClick={() => { navigate(link.path); setMobileOpen(false); }} sx={{ borderRadius: '10px', mb: 0.5, py: 1.1, bgcolor: active ? '#EDF3EF' : 'transparent' }}>
+                <ListItemText primary={link.label} primaryTypographyProps={{ fontWeight: active ? 700 : 500, color: active ? BRAND : '#24352E', fontSize: 14 }} />
+              </ListItemButton>
+            );
+          })}
         </List>
-        <Divider sx={{ my: 1.5, borderColor: '#E5EBF1' }} />
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+        <Divider sx={{ my: 2 }} />
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2 }}>
           {isAuthenticated ? (
             <>
-              <Button fullWidth variant="outlined" startIcon={<Dashboard fontSize="small" />} onClick={() => { navigate('/'); setMobileOpen(false); }} sx={{ borderRadius: '11px', py: 1.2 }}>Vào Dashboard</Button>
-              <Button fullWidth variant="text" color="error" startIcon={<Logout fontSize="small" />} onClick={() => { handleLogout(); setMobileOpen(false); }} sx={{ borderRadius: '11px', py: 1.2 }}>Đăng xuất</Button>
+              <Button fullWidth variant="outlined" startIcon={<Dashboard fontSize="small" />} onClick={() => { navigate('/'); setMobileOpen(false); }}>Vào hệ thống quản lý</Button>
+              <Button fullWidth variant="text" color="error" startIcon={<Logout fontSize="small" />} onClick={() => { handleLogout(); setMobileOpen(false); }}>Đăng xuất</Button>
             </>
           ) : (
             <>
-              <Button fullWidth variant="outlined" onClick={() => { navigate('/login'); setMobileOpen(false); }} sx={{ borderRadius: '11px', py: 1.2 }}>Đăng nhập</Button>
-              <Button fullWidth variant="contained" onClick={() => { navigate('/register'); setMobileOpen(false); }} sx={{ borderRadius: '11px', py: 1.2, background: 'linear-gradient(135deg,#557C68,#7FA38A)' }}>Bắt đầu ngay</Button>
+              <Button fullWidth variant="outlined" onClick={() => { navigate('/login'); setMobileOpen(false); }}>Đăng nhập</Button>
+              <Button fullWidth variant="contained" onClick={() => { navigate('/register'); setMobileOpen(false); }}>Bắt đầu ngay</Button>
             </>
           )}
         </Box>
       </Drawer>
 
-      <Box component="main" sx={{ pt: '72px', flex: 1 }}>
-        <Box key={location.pathname} className="fade-in" sx={{ animationDuration: '0.4s' }}>
+      <Box component="main" sx={{ pt: { xs: '68px', md: '76px' }, flex: 1 }}>
+        <Box key={location.pathname} className="fade-in" sx={{ animationDuration: '0.35s' }}>
           <Outlet />
         </Box>
       </Box>
       <PublicFooter />
 
-      {/* User dropdown menu */}
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={() => setAnchorEl(null)}
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-        PaperProps={{ sx: { mt: 1, minWidth: 200, borderRadius: '12px', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' } }}
+        PaperProps={{ sx: { mt: 1, minWidth: 210 } }}
       >
-        <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid #E5E7EB' }}>
+        <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid #E4EAE5' }}>
           <Typography fontWeight={700} fontSize={14}>{user?.username}</Typography>
-          <Typography fontSize={12} color="text.secondary">{user?.email}</Typography>
+          <Typography fontSize={12} color="text.secondary" noWrap>{user?.email}</Typography>
         </Box>
-        <MenuItem onClick={() => { navigate('/profile'); setAnchorEl(null); }} sx={{ gap: 1.5, py: 1.2, mx: 1, my: 0.5, borderRadius: '8px' }}>
-          <Person fontSize="small" sx={{ color: '#64748B' }} />
+        <MenuItem onClick={() => { navigate('/profile'); setAnchorEl(null); }} sx={{ gap: 1.2 }}>
+          <Person fontSize="small" sx={{ color: '#68776F' }} />
           <Typography fontSize={13}>Thông tin cá nhân</Typography>
         </MenuItem>
-        <MenuItem onClick={() => { navigate('/'); setAnchorEl(null); }} sx={{ gap: 1.5, py: 1.2, mx: 1, my: 0.5, borderRadius: '8px' }}>
-          <Dashboard fontSize="small" sx={{ color: '#64748B' }} />
-          <Typography fontSize={13}>Dashboard</Typography>
+        <MenuItem onClick={() => { navigate('/'); setAnchorEl(null); }} sx={{ gap: 1.2 }}>
+          <Dashboard fontSize="small" sx={{ color: '#68776F' }} />
+          <Typography fontSize={13}>Tổng quan</Typography>
         </MenuItem>
-        <MenuItem onClick={handleLogout} sx={{ gap: 1.5, py: 1.2, mx: 1, my: 0.5, borderRadius: '8px', color: '#EF4444' }}>
+        <Divider sx={{ my: 0.5 }} />
+        <MenuItem onClick={handleLogout} sx={{ gap: 1.2, color: '#D65C5C' }}>
           <Logout fontSize="small" />
           <Typography fontSize={13}>Đăng xuất</Typography>
         </MenuItem>

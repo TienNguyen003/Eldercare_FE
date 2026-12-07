@@ -24,14 +24,14 @@ const METHOD_LABELS: Record<string, string> = {
 };
 
 const STATUS_META: Record<string, { label: string; color: string; bg: string }> = {
-  PENDING: { label: 'Chờ thanh toán', color: '#D97706', bg: '#FFFBEB' },
-  PAID: { label: 'Đã thanh toán', color: '#059669', bg: '#ECFDF5' },
-  FAILED: { label: 'Thất bại', color: '#DC2626', bg: '#FEF2F2' },
-  REFUNDED: { label: 'Đã hoàn tiền', color: '#0284C7', bg: '#EFF6FF' },
+  PENDING: { label: 'Chờ thanh toán', color: '#C4852A', bg: '#FBF7EE' },
+  PAID: { label: 'Đã thanh toán', color: '#378568', bg: '#EEF7F2' },
+  FAILED: { label: 'Thất bại', color: '#D65C5C', bg: '#FBF1F1' },
+  REFUNDED: { label: 'Đã hoàn tiền', color: '#5485B8', bg: '#EEF4F8' },
 };
 
 function PaymentStatusChip({ status }: { status: string }) {
-  const meta = STATUS_META[status] ?? { label: status, color: '#64748B', bg: '#F1F5F9' };
+  const meta = STATUS_META[status] ?? { label: status, color: '#68776F', bg: '#F4F7F5' };
   return <Chip size="small" label={meta.label} sx={{ bgcolor: meta.bg, color: meta.color, fontWeight: 700, fontSize: 11, borderRadius: '9px' }} />;
 }
 
@@ -124,12 +124,12 @@ export default function PaymentsV1Page() {
 
   return (
     <PageHeader
-      title="Thanh toán (v1)"
+      title="Thanh toán"
       subtitle="Tạo thanh toán, theo dõi trạng thái và xuất hóa đơn điện tử"
       badge="F04"
       action={isFamily ? undefined : { label: 'Tạo thanh toán', onClick: openCreate, icon: <Add /> }}
     >
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 2.5 }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', mb: 2.5 }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
           <Grid container spacing={1.5} alignItems="center">
             <Grid item xs={12} sm={5} md={4}>
@@ -146,21 +146,21 @@ export default function PaymentsV1Page() {
 
       <Grid container spacing={2.5} mb={3}>
         <Grid item xs={6} md={3}><StatCard label="Tổng thanh toán" value={rows.length} icon={<Payment />} /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Đã thanh toán" value={formatVnd(totalPaid)} icon={<AccountBalanceWallet />} color="#059669" bg="#ECFDF5" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Chờ thanh toán" value={formatVnd(totalPending)} icon={<Payment />} color="#D97706" bg="#FFFBEB" /></Grid>
-        <Grid item xs={6} md={3}><StatCard label="Hóa đơn" value={rows.filter((r) => r.invoiceId).length} icon={<ReceiptLong />} color="#0284C7" bg="#EFF6FF" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Đã thanh toán" value={formatVnd(totalPaid)} icon={<AccountBalanceWallet />} color="#378568" bg="#EEF7F2" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Chờ thanh toán" value={formatVnd(totalPending)} icon={<Payment />} color="#C4852A" bg="#FBF7EE" /></Grid>
+        <Grid item xs={6} md={3}><StatCard label="Hóa đơn" value={rows.filter((r) => r.invoiceId).length} icon={<ReceiptLong />} color="#5485B8" bg="#EEF4F8" /></Grid>
       </Grid>
 
       {error !== null && <FormError error={error} />}
-      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }} onClose={() => setNotice('')}>{notice}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }} onClose={() => setNotice('')}>{notice}</Alert>}
 
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', overflow: 'hidden' }}>
+      <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', overflow: 'hidden' }}>
         <TableContainer>
           <Table>
             <TableHead>
-              <TableRow sx={{ bgcolor: '#F8FAFC' }}>
+              <TableRow sx={{ bgcolor: '#F7F9F7' }}>
                 {['Mã', 'Số tiền', 'Phương thức', 'Trạng thái', 'Ngày tạo', 'Hóa đơn', 'Liên kết'].map((h) => (
-                  <TableCell key={h} sx={{ fontWeight: 700, fontSize: 11.5, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</TableCell>
+                  <TableCell key={h} sx={{ fontWeight: 700, fontSize: 11.5, color: '#68776F', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</TableCell>
                 ))}
               </TableRow>
             </TableHead>
@@ -181,7 +181,7 @@ export default function PaymentsV1Page() {
                   <TableCell><Typography fontSize={12.5}>{formatVnDateTime(row.paymentDate || row.paidAt)}</Typography></TableCell>
                   <TableCell>
                     {row.invoiceId ? (
-                      <Chip size="small" label={`#${row.invoiceId}`} sx={{ bgcolor: '#EDF4EF', color: '#557C68', fontWeight: 700 }} />
+                      <Chip size="small" label={`#${row.invoiceId}`} sx={{ bgcolor: '#EDF3EF', color: '#557C68', fontWeight: 700 }} />
                     ) : isFamily ? (
                       <Typography fontSize={12} color="text.disabled">—</Typography>
                     ) : (
@@ -231,8 +231,8 @@ export default function PaymentsV1Page() {
           </Grid>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setDialogOpen(false)} sx={{ color: '#64748B' }}>Hủy</Button>
-          <Button variant="contained" onClick={save} disabled={saving} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#7FA38A)' }}>
+          <Button onClick={() => setDialogOpen(false)} sx={{ color: '#68776F' }}>Hủy</Button>
+          <Button variant="contained" onClick={save} disabled={saving} sx={{ borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#739886)' }}>
             {saving ? 'Đang tạo…' : 'Tạo thanh toán'}
           </Button>
         </DialogActions>

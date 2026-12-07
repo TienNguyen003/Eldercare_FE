@@ -6,9 +6,9 @@ import PageHero from '../../components/public/PageHero';
 
 const contactInfo = [
   { icon: <Phone />, title: 'Điện thoại', value: '1800 1234', sub: 'Miễn phí, 24/7', color: '#557C68' },
-  { icon: <Email />, title: 'Email', value: 'support@eldercare.vn', sub: 'Phản hồi trong 2 giờ', color: '#7FA38A' },
-  { icon: <LocationOn />, title: 'Địa chỉ', value: '123 Nguyễn Huệ, Q.1', sub: 'TP. Hồ Chí Minh', color: '#059669' },
-  { icon: <AccessTime />, title: 'Giờ làm việc', value: 'Thứ 2 - Thứ 7', sub: '8:00 - 17:30', color: '#DC2626' },
+  { icon: <Email />, title: 'Email', value: 'support@eldercare.vn', sub: 'Phản hồi trong 2 giờ', color: '#739886' },
+  { icon: <LocationOn />, title: 'Địa chỉ', value: '123 Nguyễn Huệ, Q.1', sub: 'TP. Hồ Chí Minh', color: '#378568' },
+  { icon: <AccessTime />, title: 'Giờ làm việc', value: 'Thứ 2 - Thứ 7', sub: '8:00 - 17:30', color: '#D65C5C' },
 ];
 
 export default function ContactPage() {
@@ -38,7 +38,7 @@ export default function ContactPage() {
         image="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1600&q=75"
       />
 
-      <Box sx={{ py: 10, bgcolor: '#F8FAFC' }}>
+      <Box sx={{ py: 10, bgcolor: '#F7F9F7' }}>
         <Container maxWidth="lg">
           <Grid container spacing={4}>
             {/* Contact info */}
@@ -63,7 +63,7 @@ export default function ContactPage() {
               </Box>
 
               {/* Bản đồ thật (Google Maps embed) */}
-              <Box sx={{ height: 220, borderRadius: '16px', overflow: 'hidden', border: '1px solid #E5E7EB', boxShadow: '0 10px 30px rgba(11,18,32,0.08)' }}>
+              <Box sx={{ height: 220, borderRadius: '10px', overflow: 'hidden', border: '1px solid #E4EAE5', boxShadow: '0 10px 30px rgba(11,18,32,0.08)' }}>
                 <Box
                   component="iframe"
                   title="Bản đồ văn phòng ElderCare"
@@ -76,15 +76,15 @@ export default function ContactPage() {
 
             {/* Form */}
             <Grid item xs={12} md={7}>
-              <Card sx={{ borderRadius: '24px', border: '1px solid #E5E7EB', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
+              <Card sx={{ borderRadius: '24px', border: '1px solid #E4EAE5', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
                 <CardContent sx={{ p: 4 }}>
                   <Typography variant="h5" fontWeight={700} mb={0.5}>Gửi tin nhắn cho chúng tôi</Typography>
                   <Typography color="text.secondary" fontSize={14} mb={3}>Điền thông tin bên dưới, chúng tôi sẽ liên hệ trong 2 giờ</Typography>
 
-                  {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>{error}</Alert>}
+                  {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>{error}</Alert>}
 
                   {submitted ? (
-                    <Alert severity="success" sx={{ borderRadius: '12px' }}>
+                    <Alert severity="success" sx={{ borderRadius: '10px' }}>
                       Cảm ơn bạn! Chúng tôi đã nhận được thông tin và sẽ liên hệ lại sớm.
                     </Alert>
                   ) : (
@@ -106,7 +106,7 @@ export default function ContactPage() {
                         </Grid>
                         <Grid item xs={12}>
                           <Button fullWidth variant="contained" type="submit" size="large" endIcon={<Send />} disabled={isLoading}
-                            sx={{ py: 1.8, fontWeight: 700, fontSize: 15, background: 'linear-gradient(135deg, #557C68, #7FA38A)', borderRadius: '12px' }}>
+                            sx={{ py: 1.8, fontWeight: 700, fontSize: 15, background: 'linear-gradient(135deg, #557C68, #739886)', borderRadius: '10px' }}>
                             {isLoading ? <CircularProgress size={20} color="inherit" /> : 'Gửi yêu cầu tư vấn'}
                           </Button>
                         </Grid>
