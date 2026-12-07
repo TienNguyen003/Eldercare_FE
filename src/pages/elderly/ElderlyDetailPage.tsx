@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Box, Card, CardContent, Grid, Typography, Tab, Tabs, Button, Chip,
-  CircularProgress, Avatar, IconButton, TextField,
+  Avatar, IconButton, TextField,
 } from '@mui/material';
 import {
   ArrowBack, Edit, Add, Delete, MonitorHeart,
@@ -17,6 +17,8 @@ import {
 import StatusChip from '../../components/common/StatusChip';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import EmptyState from '../../components/common/EmptyState';
+import LoadingState from '../../components/common/LoadingState';
+import ErrorState from '../../components/common/ErrorState';
 import FormDialog from '../../components/common/FormDialog';
 import { docTypeLabel } from '../../utils/labels';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
@@ -25,7 +27,7 @@ import { useForm } from 'react-hook-form';
 const InfoRow = ({ label, value }: { label: string; value?: string | number | null }) => (
   <Box sx={{ display: 'flex', py: 1, borderBottom: '1px solid #F8FAFC' }}>
     <Typography variant="body2" color="text.secondary" sx={{ minWidth: 160, flexShrink: 0 }}>{label}</Typography>
-    <Typography variant="body2" fontWeight={600} color="#0F172A">{value || '—'}</Typography>
+    <Typography variant="body2" fontWeight={600} color="#243B53">{value || '—'}</Typography>
   </Box>
 );
 
@@ -46,7 +48,7 @@ export default function ElderlyDetailPage() {
   const [contactDialog, setContactDialog] = useState(false);
   const [deleteContactId, setDeleteContactId] = useState<number | null>(null);
 
-  const { data: elderlyData, isLoading } = useGetElderlyByIdQuery(elderlyId);
+  const { data: elderlyData, isLoading, isError, refetch } = useGetElderlyByIdQuery(elderlyId);
   const { data: profileData } = useGetElderlyProfileQuery(elderlyId);
   const { data: medicalData } = useGetMedicalProfileQuery(elderlyId);
   const { data: contactsData } = useGetEmergencyContactsQuery(elderlyId);
@@ -72,11 +74,8 @@ export default function ElderlyDetailPage() {
     'SpO2': v.oxygenSaturation,
   }));
 
-  if (isLoading) return (
-    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
-      <CircularProgress />
-    </Box>
-  );
+  if (isLoading) return <LoadingState message="Đang tải hồ sơ người cao tuổi..." minHeight={320} />;
+  if (isError || !elderly) return <ErrorState title="Không tải được hồ sơ" description="Vui lòng thử lại." onRetry={refetch} minHeight={320} />;
 
   return (
     <Box>
@@ -86,16 +85,16 @@ export default function ElderlyDetailPage() {
       </Button>
 
       {/* Profile header card */}
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', mb: 3, overflow: 'hidden', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
-        <Box sx={{ height: 6, background: 'linear-gradient(135deg, #0D9488, #10B981)' }} />
+      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 3, overflow: 'hidden', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
+        <Box sx={{ height: 6, background: 'linear-gradient(135deg, #557C68, #7FA38A)' }} />
         <CardContent sx={{ p: 3 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-            <Avatar sx={{ width: 80, height: 80, background: 'linear-gradient(135deg, #0D9488, #10B981)', fontSize: 28, fontWeight: 800 }}>
+            <Avatar sx={{ width: 80, height: 80, background: 'linear-gradient(135deg, #557C68, #7FA38A)', fontSize: 28, fontWeight: 800 }}>
               {elderly?.fullName?.[0]}
             </Avatar>
             <Box sx={{ flex: 1 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1, flexWrap: 'wrap' }}>
-                <Typography variant="h5" fontWeight={800} color="#0F172A">{elderly?.fullName}</Typography>
+                <Typography variant="h5" fontWeight={800} color="#243B53">{elderly?.fullName}</Typography>
                 <StatusChip status={elderly?.status ?? 'ACTIVE'} />
               </Box>
               <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
@@ -107,13 +106,13 @@ export default function ElderlyDetailPage() {
                 ].map((item) => (
                   <Box key={item.label}>
                     <Typography fontSize={11} color="text.secondary" textTransform="uppercase" fontWeight={600}>{item.label}</Typography>
-                    <Typography fontSize={13.5} fontWeight={600} color="#0F172A">{item.value}</Typography>
+                    <Typography fontSize={13.5} fontWeight={600} color="#243B53">{item.value}</Typography>
                   </Box>
                 ))}
               </Box>
             </Box>
             <Button variant="outlined" startIcon={<Edit />}
-              sx={{ borderRadius: '12px', borderColor: '#E2E8F0', color: '#475569', fontWeight: 600 }}>
+              sx={{ borderRadius: '12px', borderColor: '#E5E7EB', color: '#475569', fontWeight: 600 }}>
               Chỉnh sửa
             </Button>
           </Box>
@@ -121,15 +120,15 @@ export default function ElderlyDetailPage() {
       </Card>
 
       {/* Tabs */}
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
+      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
         <Tabs
           value={tab} onChange={(_, v) => setTab(v)}
           variant="scrollable" scrollButtons="auto"
           sx={{
             px: 2, borderBottom: '1px solid #F1F5F9',
             '& .MuiTab-root': { minHeight: 56, fontWeight: 600, fontSize: 13, textTransform: 'none', color: '#64748B', gap: 0.8 },
-            '& .Mui-selected': { color: '#0D9488' },
-            '& .MuiTabs-indicator': { background: 'linear-gradient(135deg, #0D9488, #10B981)', borderRadius: '2px', height: 3 },
+            '& .Mui-selected': { color: '#557C68' },
+            '& .MuiTabs-indicator': { background: 'linear-gradient(135deg, #557C68, #7FA38A)', borderRadius: '2px', height: 3 },
           }}
         >
           {TABS.map((t) => <Tab key={t.label} label={t.label} icon={t.icon} iconPosition="start" />)}
@@ -140,7 +139,7 @@ export default function ElderlyDetailPage() {
           {tab === 0 && (
             <Grid container spacing={4}>
               <Grid item xs={12} md={6}>
-                <Typography fontWeight={700} fontSize={15} mb={2} color="#0F172A">Thông tin cơ bản</Typography>
+                <Typography fontWeight={700} fontSize={15} mb={2} color="#243B53">Thông tin cơ bản</Typography>
                 <InfoRow label="Địa chỉ" value={elderly?.address} />
                 <InfoRow label="Chiều cao (cm)" value={profile?.height} />
                 <InfoRow label="Cân nặng (kg)" value={profile?.weight} />
@@ -148,7 +147,7 @@ export default function ElderlyDetailPage() {
                 <InfoRow label="Dị ứng" value={profile?.allergies} />
               </Grid>
               <Grid item xs={12} md={6}>
-                <Typography fontWeight={700} fontSize={15} mb={2} color="#0F172A">Ghi chú</Typography>
+                <Typography fontWeight={700} fontSize={15} mb={2} color="#243B53">Ghi chú</Typography>
                 <Box sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: '12px', minHeight: 120 }}>
                   <Typography fontSize={14} color="text.secondary" lineHeight={1.7}>
                     {profile?.notes || 'Không có ghi chú'}
@@ -178,7 +177,7 @@ export default function ElderlyDetailPage() {
                 <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap' }}>
                   {[
                     { label: `${vitalSigns[vitalSigns.length - 1]?.bloodPressureSystolic}/${vitalSigns[vitalSigns.length - 1]?.bloodPressureDiastolic} mmHg`, title: 'Huyết áp', color: '#DC2626', bg: '#FEF2F2' },
-                    { label: `${vitalSigns[vitalSigns.length - 1]?.heartRate} bpm`, title: 'Nhịp tim', color: '#0D9488', bg: '#EFF6FF' },
+                    { label: `${vitalSigns[vitalSigns.length - 1]?.heartRate} bpm`, title: 'Nhịp tim', color: '#557C68', bg: '#EFF6FF' },
                     { label: `${vitalSigns[vitalSigns.length - 1]?.oxygenSaturation}%`, title: 'SpO2', color: '#059669', bg: '#ECFDF5' },
                   ].map((item) => (
                     <Box key={item.title} sx={{ p: 2, bgcolor: item.bg, borderRadius: '14px', minWidth: 130 }}>
@@ -195,7 +194,7 @@ export default function ElderlyDetailPage() {
                   <ResponsiveContainer width="100%" height={240}>
                     <AreaChart data={chartData}>
                       <defs>
-                        {[['bp', '#DC2626'], ['hr', '#0D9488'], ['spo2', '#059669']].map(([k, c]) => (
+                        {[['bp', '#DC2626'], ['hr', '#557C68'], ['spo2', '#059669']].map(([k, c]) => (
                           <linearGradient key={k} id={`grad-${k}`} x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor={c} stopOpacity={0.1} />
                             <stop offset="95%" stopColor={c} stopOpacity={0} />
@@ -205,9 +204,9 @@ export default function ElderlyDetailPage() {
                       <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
                       <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                       <YAxis tick={{ fontSize: 12 }} />
-                      <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E2E8F0' }} />
+                      <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E5E7EB' }} />
                       <Area type="monotone" dataKey="Huyết áp" stroke="#DC2626" fill="url(#grad-bp)" strokeWidth={2} />
-                      <Area type="monotone" dataKey="Nhịp tim" stroke="#0D9488" fill="url(#grad-hr)" strokeWidth={2} />
+                      <Area type="monotone" dataKey="Nhịp tim" stroke="#557C68" fill="url(#grad-hr)" strokeWidth={2} />
                       <Area type="monotone" dataKey="SpO2" stroke="#059669" fill="url(#grad-spo2)" strokeWidth={2} />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -230,7 +229,7 @@ export default function ElderlyDetailPage() {
                 <Typography fontWeight={700} fontSize={15}>Liên hệ khẩn cấp ({contacts.length})</Typography>
                 <Button startIcon={<Add />} variant="contained" size="small"
                   onClick={() => { reset(); setContactDialog(true); }}
-                  sx={{ borderRadius: '10px', background: 'linear-gradient(135deg, #0D9488, #10B981)', fontWeight: 700 }}>
+                  sx={{ borderRadius: '10px', background: 'linear-gradient(135deg, #557C68, #7FA38A)', fontWeight: 700 }}>
                   Thêm liên hệ
                 </Button>
               </Box>
@@ -240,12 +239,12 @@ export default function ElderlyDetailPage() {
                 <Grid container spacing={2}>
                   {contacts.map((c) => (
                     <Grid item xs={12} sm={6} key={c.id}>
-                      <Box sx={{ p: 2.5, bgcolor: '#F8FAFC', borderRadius: '20px', border: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <Avatar sx={{ bgcolor: '#EFF6FF', color: '#0D9488', fontWeight: 700 }}>{c.name?.[0]}</Avatar>
+                      <Box sx={{ p: 2.5, bgcolor: '#F8FAFC', borderRadius: '20px', border: '1px solid #E5E7EB', display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Avatar sx={{ bgcolor: '#EFF6FF', color: '#557C68', fontWeight: 700 }}>{c.name?.[0]}</Avatar>
                         <Box sx={{ flex: 1 }}>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.3 }}>
                             <Typography fontWeight={700} fontSize={14}>{c.name}</Typography>
-                            {c.isPrimary && <Chip label="Chính" size="small" sx={{ bgcolor: '#EFF6FF', color: '#0D9488', fontWeight: 700, fontSize: 10, height: 18 }} />}
+                            {c.isPrimary && <Chip label="Chính" size="small" sx={{ bgcolor: '#EFF6FF', color: '#557C68', fontWeight: 700, fontSize: 10, height: 18 }} />}
                           </Box>
                           <Typography fontSize={12} color="text.secondary">{c.relationship} · {c.phone}</Typography>
                         </Box>
@@ -288,9 +287,9 @@ export default function ElderlyDetailPage() {
                 <Grid container spacing={2}>
                   {docs.map((d) => (
                     <Grid item xs={12} sm={6} key={d.id}>
-                      <Box sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E2E8F0', display: 'flex', alignItems: 'center', gap: 2 }}>
+                      <Box sx={{ p: 2, bgcolor: '#F8FAFC', borderRadius: '14px', border: '1px solid #E5E7EB', display: 'flex', alignItems: 'center', gap: 2 }}>
                         <Box sx={{ width: 40, height: 40, borderRadius: '10px', bgcolor: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <FolderOpen sx={{ color: '#0D9488', fontSize: 20 }} />
+                          <FolderOpen sx={{ color: '#557C68', fontSize: 20 }} />
                         </Box>
                         <Box>
                           <Typography fontWeight={600} fontSize={13.5}>{d.title}</Typography>

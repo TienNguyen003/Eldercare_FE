@@ -3,6 +3,7 @@ import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
 import StatusChip from '../../components/common/StatusChip';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import ErrorState from '../../components/common/ErrorState';
 import { useState } from 'react';
 import { useGetServiceBookingsQuery, useUpdateBookingStatusMutation, useDeleteServiceBookingMutation } from '../../store/api/apiSlice';
 import type { ServiceBooking } from '../../types';
@@ -26,7 +27,7 @@ export default function ServiceBookingsPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
-  const { data, isLoading } = useGetServiceBookingsQuery({ page, size: 10, status: statusFilter || undefined });
+  const { data, isLoading, isError, refetch } = useGetServiceBookingsQuery({ page, size: 10, status: statusFilter || undefined });
   const [updateStatus] = useUpdateBookingStatusMutation();
   const [remove] = useDeleteServiceBookingMutation();
 
@@ -87,25 +88,29 @@ export default function ServiceBookingsPage() {
 
   return (
     <PageHeader title="Yêu cầu đặt dịch vụ" subtitle={`${total} yêu cầu từ website`}>
-      <DataTable
-        columns={COLUMNS} rows={filtered} total={total} page={page}
-        onPageChange={setPage} isLoading={isLoading}
-        search={search} onSearchChange={setSearch}
-        searchPlaceholder="Tìm theo tên, SĐT..."
-        renderCell={renderCell}
-        extraToolbar={
-          <FormControl size="small" sx={{ minWidth: 160 }}>
-            <InputLabel>Trạng thái</InputLabel>
-            <Select value={statusFilter} label="Trạng thái" onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}>
-              <MenuItem value="">Tất cả</MenuItem>
-              <MenuItem value="NEW">Mới</MenuItem>
-              <MenuItem value="CONFIRMED">Đã xác nhận</MenuItem>
-              <MenuItem value="DONE">Hoàn thành</MenuItem>
-              <MenuItem value="CANCELLED">Đã hủy</MenuItem>
-            </Select>
-          </FormControl>
-        }
-      />
+      {isError ? (
+        <ErrorState title="Không tải được danh sách" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
+      ) : (
+        <DataTable
+          columns={COLUMNS} rows={bookings} total={total} page={page}
+          onPageChange={setPage} isLoading={isLoading}
+          search={search} onSearchChange={(v) => { setSearch(v); setPage(0); }}
+          searchPlaceholder="Tìm theo tên, SĐT..."
+          renderCell={renderCell}
+          extraToolbar={
+            <FormControl size="small" sx={{ minWidth: 160 }}>
+              <InputLabel>Trạng thái</InputLabel>
+              <Select value={statusFilter} label="Trạng thái" onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }}>
+                <MenuItem value="">Tất cả</MenuItem>
+                <MenuItem value="NEW">Mới</MenuItem>
+                <MenuItem value="CONFIRMED">Đã xác nhận</MenuItem>
+                <MenuItem value="DONE">Hoàn thành</MenuItem>
+                <MenuItem value="CANCELLED">Đã hủy</MenuItem>
+              </Select>
+            </FormControl>
+          }
+        />
+      )}
       <ConfirmDialog open={!!deleteId} onClose={() => setDeleteId(null)}
         onConfirm={async () => { await remove(deleteId!); setDeleteId(null); }} />
     </PageHeader>

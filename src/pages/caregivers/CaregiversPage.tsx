@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, IconButton, Tooltip, Avatar, Typography, Grid, TextField, MenuItem } from '@mui/material';
+import { Box, IconButton, Tooltip, Avatar, Typography, Grid, TextField, MenuItem, Alert } from '@mui/material';
 import { Edit, Delete } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { useGetCaregiversQuery, useCreateCaregiverMutation, useUpdateCaregiverMutation, useDeleteCaregiverMutation } from '../../store/api/apiSlice';
@@ -9,6 +9,7 @@ import StatusChip from '../../components/common/StatusChip';
 import DataTable from '../../components/common/DataTable';
 import FormDialog from '../../components/common/FormDialog';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import ErrorState from '../../components/common/ErrorState';
 
 const COLUMNS = [
   { key: 'fullName', label: 'Nhân viên' },
@@ -21,7 +22,7 @@ const COLUMNS = [
   { key: 'actions', label: 'Thao tác', align: 'center' as const, width: 100 },
 ];
 
-const COLORS = ['#0D9488', '#10B981', '#059669', '#DC2626', '#D97706', '#0EA5E9'];
+const COLORS = ['#557C68', '#7FA38A', '#059669', '#DC2626', '#D97706', '#0EA5E9'];
 
 export default function CaregiversPage() {
   const [page, setPage] = useState(0);
@@ -30,24 +31,27 @@ export default function CaregiversPage() {
   const [editing, setEditing] = useState<Caregiver | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
-  const { data, isLoading } = useGetCaregiversQuery({ page, size: 10 });
-  const [create] = useCreateCaregiverMutation();
-  const [update] = useUpdateCaregiverMutation();
+  const { data, isLoading, isError, refetch } = useGetCaregiversQuery({ page, size: 10, q: search || undefined });
+  const [create, { isLoading: isCreating }] = useCreateCaregiverMutation();
+  const [update, { isLoading: isUpdating }] = useUpdateCaregiverMutation();
   const [remove] = useDeleteCaregiverMutation();
   const { register, handleSubmit, control, reset, formState: { isSubmitting } } = useForm();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const caregivers = data?.data?.content ?? [];
   const total = data?.data?.totalElements ?? 0;
-  const filtered = caregivers.filter((c) =>
-    c.fullName?.toLowerCase().includes(search.toLowerCase()) || c.email?.includes(search)
-  );
 
-  const openCreate = () => { setEditing(null); reset({}); setDialogOpen(true); };
-  const openEdit = (c: Caregiver) => { setEditing(c); reset(c); setDialogOpen(true); };
+  const openCreate = () => { setEditing(null); reset({}); setSubmitError(null); setDialogOpen(true); };
+  const openEdit = (c: Caregiver) => { setEditing(c); reset(c); setSubmitError(null); setDialogOpen(true); };
   const onSubmit = async (values: any) => {
-    if (editing) await update({ id: editing.id, body: values });
-    else await create(values);
-    setDialogOpen(false);
+    setSubmitError(null);
+    try {
+      if (editing) await update({ id: editing.id, body: values }).unwrap();
+      else await create(values).unwrap();
+      setDialogOpen(false);
+    } catch (err: any) {
+      setSubmitError(err?.data?.message || 'Không thể lưu dữ liệu. Vui lòng thử lại.');
+    }
   };
 
   const renderCell = (row: Caregiver, key: string) => {
@@ -93,18 +97,23 @@ export default function CaregiversPage() {
 
   return (
     <PageHeader title="Nhân viên chăm sóc" subtitle={`${total} nhân viên trong hệ thống`} action={{ label: 'Thêm nhân viên', onClick: openCreate }}>
-      <DataTable
-        columns={COLUMNS} rows={filtered} total={total} page={page}
-        onPageChange={setPage} isLoading={isLoading}
-        search={search} onSearchChange={setSearch}
-        searchPlaceholder="Tìm theo tên, email..."
-        renderCell={renderCell}
-      />
+      {isError ? (
+        <ErrorState title="Không tải được danh sách" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
+      ) : (
+        <DataTable
+          columns={COLUMNS} rows={caregivers} total={total} page={page}
+          onPageChange={setPage} isLoading={isLoading}
+          search={search} onSearchChange={(v) => { setSearch(v); setPage(0); }}
+          searchPlaceholder="Tìm theo tên, email..."
+          renderCell={renderCell}
+        />
+      )}
 
       <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} formId="caregiver-form"
         title={editing ? 'Cập nhật nhân viên' : 'Thêm nhân viên mới'}
-        submitLabel={editing ? 'Cập nhật' : 'Thêm'} isSubmitting={isSubmitting}>
+        submitLabel={editing ? 'Cập nhật' : 'Thêm'} isSubmitting={isSubmitting || isCreating || isUpdating}>
         <form id="caregiver-form" onSubmit={handleSubmit(onSubmit)}>
+          {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
           <Grid container spacing={2}>
             <Grid item xs={12}><TextField fullWidth label="Họ và tên *" {...register('fullName')} /></Grid>
             <Grid item xs={6}><TextField fullWidth label="Điện thoại" {...register('phone')} /></Grid>

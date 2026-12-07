@@ -21,7 +21,7 @@ export default function ConfirmDialog({ open, onClose, onConfirm, message = 'B�
         <Typography color="text.secondary" fontSize={14} lineHeight={1.7}>{message}</Typography>
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 3, gap: 1, justifyContent: 'center' }}>
-        <Button onClick={onClose} variant="outlined" disabled={isDeleting} sx={{ borderRadius: '11px', borderColor: '#E2E8F0', color: '#64748B', fontWeight: 600, px: 3 }}>Hủy</Button>
+        <Button onClick={onClose} variant="outlined" disabled={isDeleting} sx={{ borderRadius: '11px', borderColor: '#E5E7EB', color: '#64748B', fontWeight: 600, px: 3 }}>Hủy</Button>
         <Button onClick={onConfirm} variant="contained" color="error" disabled={isDeleting} autoFocus sx={{ borderRadius: '11px', fontWeight: 700, px: 3, background: 'linear-gradient(135deg,#EF4444,#F87171)', boxShadow: '0 6px 18px rgba(239,68,68,0.3)' }}>
           {isDeleting ? <><CircularProgress size={17} color="inherit" sx={{ mr: 0.7 }} />Xóa...</> : 'Xóa'}
         </Button>

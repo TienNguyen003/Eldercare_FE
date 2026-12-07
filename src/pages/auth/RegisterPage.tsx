@@ -60,7 +60,7 @@ export default function RegisterPage() {
       }}>
         <Box sx={{
           display: { xs: 'none', md: 'flex' }, flexDirection: 'column', justifyContent: 'center',
-          flex: 1, p:  4.5, background: 'linear-gradient(150deg,#0D9488 0%,#0B7A70 55%,#0F766C 100%)',
+          flex: 1, p:  4.5, background: 'linear-gradient(150deg,#557C68 0%,#446354 55%,#0F766C 100%)',
           color: '#fff', position: 'relative', overflow: 'hidden',
         }}>
           <Stack direction="row" spacing={1.5} alignItems="center" mb={4}>
@@ -98,10 +98,10 @@ export default function RegisterPage() {
 
         <Box sx={{ flex: 1.2, bgcolor: '#fff', p: { xs:  3, sm:  4 } }}>
           <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap:  1, mb:  2 }}>
-            <Box sx={{ width: 36, height: 36, borderRadius: '10px', background: 'linear-gradient(135deg,#0D9488,#10B981)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Box sx={{ width: 36, height: 36, borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Favorite sx={{ color: '#fff', fontSize: 18 }} />
             </Box>
-            <Typography sx={{ fontWeight: 800, fontSize: 16, background: 'linear-gradient(135deg,#0D9488,#10B981)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ElderCare</Typography>
+            <Typography sx={{ fontWeight: 800, fontSize: 16, background: 'linear-gradient(135deg,#557C68,#7FA38A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ElderCare</Typography>
           </Box>
           <Typography variant="h5" fontWeight={800} mb={0.5}>Tạo tài khoản mới</Typography>
           <Typography color="text.secondary" fontSize={13.5} mb={3}>Điền thông tin để bắt đầu sử dụng dịch vụ</Typography>
@@ -128,7 +128,7 @@ export default function RegisterPage() {
               </Grid>
               <Grid item xs={12}>
                 <Button fullWidth variant="contained" type="submit" size="large" disabled={isLoading}
-                  sx={{ py:  1.6, fontWeight: 700, fontSize: 15, borderRadius: '13px', background: 'linear-gradient(135deg,#0D9488,#10B981)', boxShadow: '0 8px 24px rgba(13,148,136,0.35)', '&:hover': { transform: 'translateY(-1px)', background: 'linear-gradient(135deg,#0B7A70,#059669)' } }}>
+                  sx={{ py:  1.6, fontWeight: 700, fontSize: 15, borderRadius: '13px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', boxShadow: '0 8px 24px rgba(13,148,136,0.35)', '&:hover': { transform: 'translateY(-1px)', background: 'linear-gradient(135deg,#446354,#059669)' } }}>
                   {isLoading ? <CircularProgress size={22} color="inherit" /> : 'Tạo tài khoản'}
                 </Button>
               </Grid>
@@ -142,7 +142,7 @@ export default function RegisterPage() {
           <Box sx={{ textAlign: 'center' }}>
             <Typography variant="body2" color="text.secondary">
               Đã có tài khoản?{' '}
-              <Link to="/login" style={{ color: '#0D9488', fontWeight: 700, textDecoration: 'none' }}>Đăng nhập</Link>
+              <Link to="/login" style={{ color: '#557C68', fontWeight: 700, textDecoration: 'none' }}>Đăng nhập</Link>
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'center', mt:  1.5 }}>

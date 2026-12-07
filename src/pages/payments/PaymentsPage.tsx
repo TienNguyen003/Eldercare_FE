@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, IconButton, Tooltip, Typography, Grid, TextField, MenuItem, Card, CardContent } from '@mui/material';
+import { Box, IconButton, Tooltip, Typography, Grid, TextField, MenuItem, Card, CardContent, Alert } from '@mui/material';
 import { Edit, Payment as PayIcon, TrendingUp, CheckCircle, PendingActions } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { format } from 'date-fns';
@@ -9,6 +9,7 @@ import PageHeader from '../../components/common/PageHeader';
 import StatusChip from '../../components/common/StatusChip';
 import DataTable from '../../components/common/DataTable';
 import FormDialog from '../../components/common/FormDialog';
+import ErrorState from '../../components/common/ErrorState';
 
 const COLUMNS = [
   { key: 'elderlyName', label: 'Người cao tuổi' },
@@ -27,12 +28,13 @@ export default function PaymentsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Payment | null>(null);
 
-  const { data, isLoading } = useGetPaymentsQuery({ page, size: 10 });
+  const { data, isLoading, isError, refetch } = useGetPaymentsQuery({ page, size: 10 });
   const { data: elderliesData } = useGetElderliesQuery({ page: 0, size: 100 });
   const { data: packagesData } = useGetServicePackagesQuery({ page: 0, size: 100 });
-  const [create] = useCreatePaymentMutation();
-  const [update] = useUpdatePaymentMutation();
+  const [create, { isLoading: isCreating }] = useCreatePaymentMutation();
+  const [update, { isLoading: isUpdating }] = useUpdatePaymentMutation();
   const { register, handleSubmit, control, reset, formState: { isSubmitting } } = useForm();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const payments = data?.data?.content ?? [];
   const total = data?.data?.totalElements ?? 0;
@@ -44,12 +46,17 @@ export default function PaymentsPage() {
   const paidCount = payments.filter((p) => p.status === 'PAID').length;
   const pendingCount = payments.filter((p) => p.status === 'PENDING' || p.status === 'UNPAID').length;
 
-  const openCreate = () => { setEditing(null); reset({ paymentDate: new Date().toISOString().slice(0, 10) }); setDialogOpen(true); };
-  const openEdit = (p: Payment) => { setEditing(p); reset(p); setDialogOpen(true); };
+  const openCreate = () => { setEditing(null); reset({ paymentDate: new Date().toISOString().slice(0, 10) }); setSubmitError(null); setDialogOpen(true); };
+  const openEdit = (p: Payment) => { setEditing(p); reset(p); setSubmitError(null); setDialogOpen(true); };
   const onSubmit = async (values: any) => {
-    if (editing) await update({ id: editing.id, body: values });
-    else await create(values);
-    setDialogOpen(false);
+    setSubmitError(null);
+    try {
+      if (editing) await update({ id: editing.id, body: values }).unwrap();
+      else await create(values).unwrap();
+      setDialogOpen(false);
+    } catch (err: any) {
+      setSubmitError(err?.data?.message || 'Không thể lưu dữ liệu. Vui lòng thử lại.');
+    }
   };
 
   const methodLabel: Record<string, string> = { CASH: 'Tiền mặt', TRANSFER: 'Chuyển khoản', CARD: 'Thẻ' };
@@ -80,9 +87,9 @@ export default function PaymentsPage() {
 
   const summaryCards = [
     { label: 'Tổng doanh thu', value: `${fmt(totalRevenue)} ₫`, icon: <TrendingUp />, color: '#059669', bg: '#ECFDF5' },
-    { label: 'Đã thanh toán', value: paidCount, icon: <CheckCircle />, color: '#0D9488', bg: '#EFF6FF' },
+    { label: 'Đã thanh toán', value: paidCount, icon: <CheckCircle />, color: '#557C68', bg: '#EFF6FF' },
     { label: 'Chờ thanh toán', value: pendingCount, icon: <PendingActions />, color: '#D97706', bg: '#FFFBEB' },
-    { label: 'Tổng giao dịch', value: total, icon: <PayIcon />, color: '#10B981', bg: '#F5F3FF' },
+    { label: 'Tổng giao dịch', value: total, icon: <PayIcon />, color: '#7FA38A', bg: '#F5F3FF' },
   ];
 
   return (
@@ -90,7 +97,7 @@ export default function PaymentsPage() {
       <Grid container spacing={2.5} mb={3}>
         {summaryCards.map((s) => (
           <Grid item xs={6} md={3} key={s.label}>
-            <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
+            <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
               <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                   <Box>
@@ -107,13 +114,18 @@ export default function PaymentsPage() {
         ))}
       </Grid>
 
-      <DataTable columns={COLUMNS} rows={filtered} total={total} page={page} onPageChange={setPage}
-        isLoading={isLoading} search={search} onSearchChange={setSearch}
-        searchPlaceholder="Tìm theo tên người cao tuổi..." renderCell={renderCell} />
+      {isError ? (
+        <ErrorState title="Không tải được thanh toán" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
+      ) : (
+        <DataTable columns={COLUMNS} rows={payments} total={total} page={page} onPageChange={setPage}
+          isLoading={isLoading} search={search} onSearchChange={(v) => { setSearch(v); setPage(0); }}
+          searchPlaceholder="Tìm theo tên người cao tuổi..." renderCell={renderCell} />
+      )}
 
       <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} formId="pay-form"
-        title={editing ? 'Cập nhật thanh toán' : 'Thêm thanh toán'} submitLabel={editing ? 'Cập nhật' : 'Thêm'} isSubmitting={isSubmitting}>
+        title={editing ? 'Cập nhật thanh toán' : 'Thêm thanh toán'} submitLabel={editing ? 'Cập nhật' : 'Thêm'} isSubmitting={isSubmitting || isCreating || isUpdating}>
         <form id="pay-form" onSubmit={handleSubmit(onSubmit)}>
+          {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
           <Grid container spacing={2}>
             <Grid item xs={12}>
               <Controller name="elderlyId" control={control} render={({ field }) => (

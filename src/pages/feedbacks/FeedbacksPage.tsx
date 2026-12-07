@@ -7,6 +7,7 @@ import type { Feedback } from '../../types';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import ErrorState from '../../components/common/ErrorState';
 
 const COLUMNS = [
   { key: 'authorName', label: 'Người gửi', width: 200 },
@@ -22,7 +23,7 @@ export default function FeedbacksPage() {
   const [search, setSearch] = useState('');
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
-  const { data, isLoading } = useGetFeedbacksQuery({ page, size: 10 });
+  const { data, isLoading, isError, refetch } = useGetFeedbacksQuery({ page, size: 10 });
   const [remove, { isLoading: isDeleting }] = useDeleteFeedbackMutation();
 
   const rows = data?.data?.content ?? [];
@@ -76,13 +77,17 @@ export default function FeedbacksPage() {
       subtitle={`${total} đánh giá — điểm trung bình ${avg}/5`}
       badge={rows.length ? `${avg} ★` : undefined}
     >
-      <DataTable
-        columns={COLUMNS} rows={filtered} total={total} page={page}
-        onPageChange={setPage} isLoading={isLoading}
-        search={search} onSearchChange={setSearch}
-        searchPlaceholder="Tìm theo nhân viên, người gửi..."
-        renderCell={renderCell}
-      />
+      {isError ? (
+        <ErrorState title="Không tải được đánh giá" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
+      ) : (
+        <DataTable
+          columns={COLUMNS} rows={filtered} total={total} page={page}
+          onPageChange={setPage} isLoading={isLoading}
+          search={search} onSearchChange={setSearch}
+          searchPlaceholder="Tìm theo nhân viên, người gửi..."
+          renderCell={renderCell}
+        />
+      )}
       <ConfirmDialog
         open={!!deleteId}
         onClose={() => setDeleteId(null)}

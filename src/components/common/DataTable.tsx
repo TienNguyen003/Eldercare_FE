@@ -31,19 +31,19 @@ export default function DataTable({
   const showToolbar = Boolean(onSearchChange || extraToolbar);
 
   return (
-    <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
+    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
       {/* Toolbar */}
       {showToolbar && (
-        <Box sx={{ px: 3, py: 2, display: 'flex', gap: 2, alignItems: 'center', borderBottom: '1px solid #E8EEF3', flexWrap: 'wrap' }}>
+        <Box sx={{ px: 3, py: 2, display: 'flex', gap: 2, alignItems: 'center', borderBottom: '1px solid #E5E7EB', flexWrap: 'wrap' }}>
           {onSearchChange && (
             <TextField
               size="small" placeholder={searchPlaceholder} value={search} onChange={(e) => onSearchChange(e.target.value)}
               InputProps={{
-                startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 18, color: alpha('#0F172A', 0.45) }} /></InputAdornment>,
+                startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 18, color: alpha('#243B53', 0.45) }} /></InputAdornment>,
                 endAdornment: search ? (
                   <InputAdornment position="end">
                     <Tooltip title="Xóa tìm kiếm">
-                      <IconButton size="small" onClick={() => onSearchChange('')} sx={{ width: 26, height: 26, color: '#94A3B8', '&:hover': { color: '#0D9488', bgcolor: 'rgba(13,148,136,0.08)' } }}>
+                      <IconButton size="small" onClick={() => onSearchChange('')} sx={{ width: 26, height: 26, color: '#94A3B8', '&:hover': { color: '#557C68', bgcolor: 'rgba(13,148,136,0.08)' } }}>
                         <Close sx={{ fontSize: 15 }} />
                       </IconButton>
                     </Tooltip>
@@ -74,7 +74,7 @@ export default function DataTable({
                   key={col.key}
                   align={col.align}
                   width={col.width}
-                  sx={{ fontWeight: 700, color: '#475569', fontSize: 11.5, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid #E2E8F0', py: 1.5 }}
+                  sx={{ fontWeight: 700, color: '#475569', fontSize: 11.5, textTransform: 'uppercase', letterSpacing: '0.06em', borderBottom: '1px solid #E5E7EB', py: 1.5 }}
                 >
                   {col.label}
                 </TableCell>
@@ -107,8 +107,8 @@ export default function DataTable({
                 key={row.id ?? i}
                 sx={{
                   transition: 'background-color 0.15s ease',
-                  '& td': { borderBottom: '1px solid #EDF1F5', py: 1.7, fontSize: 13.5 },
-                  '&:hover td': { bgcolor: alpha('#0D9488', 0.045) },
+                  '& td': { borderBottom: '1px solid #E5E7EB', py: 1.7, fontSize: 13.5 },
+                  '&:hover td': { bgcolor: alpha('#557C68', 0.045) },
                 }}
               >
                 {columns.map((col) => (
@@ -122,7 +122,7 @@ export default function DataTable({
         </Table>
       </TableContainer>
 
-      <Box sx={{ px: 2, borderTop: '1px solid #E8EEF3', bgcolor: '#FAFBFD' }}>
+      <Box sx={{ px: 2, borderTop: '1px solid #E5E7EB', bgcolor: '#FAFBFD' }}>
         <TablePagination
           component="div" count={total} page={page} rowsPerPage={rowsPerPage} rowsPerPageOptions={[rowsPerPage]}
           onPageChange={(_, p) => onPageChange(p)}

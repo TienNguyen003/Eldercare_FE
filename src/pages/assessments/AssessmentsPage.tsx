@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Card, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  CircularProgress, TextField, MenuItem, Grid, LinearProgress, Box, Typography
+  CircularProgress, TextField, MenuItem, Grid, LinearProgress, Box, Typography, Alert
 } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
@@ -26,27 +26,33 @@ export default function AssessmentsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const { data: elderliesData } = useGetElderliesQuery({ page: 0, size: 100 });
-  const { data: functionalData, isLoading: fl } = useGetFunctionalAssessmentsQuery(selectedElderly, { skip: !selectedElderly || tab !== 'functional' });
-  const { data: mentalData, isLoading: ml } = useGetMentalHealthAssessmentsQuery(selectedElderly, { skip: !selectedElderly || tab !== 'mental' });
-  const [createFunctional] = useCreateFunctionalAssessmentMutation();
-  const [createMental] = useCreateMentalHealthAssessmentMutation();
+  const { data: functionalData, isLoading: fl, isError: fe } = useGetFunctionalAssessmentsQuery(selectedElderly, { skip: !selectedElderly || tab !== 'functional' });
+  const { data: mentalData, isLoading: ml, isError: me } = useGetMentalHealthAssessmentsQuery(selectedElderly, { skip: !selectedElderly || tab !== 'mental' });
+  const [createFunctional, { isLoading: creatingFunctional }] = useCreateFunctionalAssessmentMutation();
+  const [createMental, { isLoading: creatingMental }] = useCreateMentalHealthAssessmentMutation();
 
   const { register, handleSubmit, reset } = useForm();
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const elderlies = elderliesData?.data?.content ?? [];
   const functionals = functionalData?.data ?? [];
   const mentals = mentalData?.data ?? [];
 
   const onSubmit = async (values: any) => {
+    setSubmitError(null);
     const payload = { ...values, elderlyId: selectedElderly };
-    if (tab === 'functional') await createFunctional(payload);
-    else await createMental(payload);
-    setDialogOpen(false);
-    reset();
+    try {
+      if (tab === 'functional') await createFunctional(payload).unwrap();
+      else await createMental(payload).unwrap();
+      setDialogOpen(false);
+      reset();
+    } catch (err: any) {
+      setSubmitError(err?.data?.message || 'Không thể lưu dữ liệu. Vui lòng thử lại.');
+    }
   };
 
   return (
     <PageHeader title="Đánh giá sức khỏe" action={{ label: 'Tạo đánh giá', onClick: () => setDialogOpen(true) }}>
-      <Card sx={{ mb: 2.5, p: 2, borderRadius: '20px', bgcolor: '#FBFDFE', borderLeft: '4px solid #0D9488' }}>
+      <Card sx={{ mb: 2.5, p: 2, borderRadius: '20px', bgcolor: '#FBFDFE', borderLeft: '4px solid #557C68' }}>
         <Box sx={{ display: 'flex', gap: 2 }}>
           <TextField select label="Chọn người cao tuổi" value={selectedElderly} onChange={(e) => setSelectedElderly(Number(e.target.value))} size="small" sx={{ minWidth: 250 }}>
             <MenuItem value={0}>— Chọn người cao tuổi —</MenuItem>
@@ -60,7 +66,7 @@ export default function AssessmentsPage() {
       </Card>
 
       {tab === 'functional' && (
-        <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
+        <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
           <TableContainer>
             <Table>
               <TableHead>
@@ -75,9 +81,9 @@ export default function AssessmentsPage() {
               </TableHead>
               <TableBody>
                 {!selectedElderly ? <EmptyHint colSpan={6} title="Chưa chọn người cao tuổi" description="Chọn người cao tuổi ở bộ lọc phía trên để xem đánh giá chức năng" />
-                  : fl ? <TableRow><TableCell colSpan={6} align="center" sx={{ py: 7 }}><CircularProgress size={30} sx={{ color: '#0D9488' }} /></TableCell></TableRow>
+                  : fl ? <TableRow><TableCell colSpan={6} align="center" sx={{ py: 7 }}><CircularProgress size={30} sx={{ color: '#557C68' }} /></TableCell></TableRow>
                     : functionals.map((f) => (
-                      <TableRow key={f.id} sx={{ '& td': { borderBottom: '1px solid #EDF1F5', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(13,148,136,0.045)' } }}>
+                      <TableRow key={f.id} sx={{ '& td': { borderBottom: '1px solid #E5E7EB', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(13,148,136,0.045)' } }}>
                         <TableCell>{f.assessmentDate ? format(new Date(f.assessmentDate), 'dd/MM/yyyy') : '-'}</TableCell>
                         <TableCell><ScoreBar score={f.mobilityScore} /></TableCell>
                         <TableCell><ScoreBar score={f.adlScore} /></TableCell>
@@ -93,7 +99,7 @@ export default function AssessmentsPage() {
       )}
 
       {tab === 'mental' && (
-        <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
+        <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
           <TableContainer>
             <Table>
               <TableHead>
@@ -108,9 +114,9 @@ export default function AssessmentsPage() {
               </TableHead>
               <TableBody>
                 {!selectedElderly ? <EmptyHint colSpan={6} title="Chưa chọn người cao tuổi" description="Chọn người cao tuổi ở bộ lọc phía trên để xem đánh giá sức khỏe tâm thần" />
-                  : ml ? <TableRow><TableCell colSpan={6} align="center" sx={{ py: 7 }}><CircularProgress size={30} sx={{ color: '#0D9488' }} /></TableCell></TableRow>
+                  : ml ? <TableRow><TableCell colSpan={6} align="center" sx={{ py: 7 }}><CircularProgress size={30} sx={{ color: '#557C68' }} /></TableCell></TableRow>
                     : mentals.map((m) => (
-                      <TableRow key={m.id} sx={{ '& td': { borderBottom: '1px solid #EDF1F5', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(13,148,136,0.045)' } }}>
+                      <TableRow key={m.id} sx={{ '& td': { borderBottom: '1px solid #E5E7EB', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(13,148,136,0.045)' } }}>
                         <TableCell>{m.assessmentDate ? format(new Date(m.assessmentDate), 'dd/MM/yyyy') : '-'}</TableCell>
                         <TableCell><ScoreBar score={m.depressionScore} /></TableCell>
                         <TableCell><ScoreBar score={m.anxietyScore} /></TableCell>
@@ -127,8 +133,9 @@ export default function AssessmentsPage() {
 
       <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)}
         title={`Tạo đánh giá ${tab === 'functional' ? 'chức năng' : 'tâm thần'}`}
-        formId="assessment-form" submitLabel="Tạo">
+        formId="assessment-form" submitLabel="Tạo" isSubmitting={creatingFunctional || creatingMental}>
         <form id="assessment-form" onSubmit={handleSubmit(onSubmit)}>
+          {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
             <Grid container spacing={2}>
               <Grid item xs={12}><TextField fullWidth label="Ngày đánh giá" type="date" InputLabelProps={{ shrink: true }} {...register('assessmentDate')} /></Grid>
               {tab === 'functional' ? (

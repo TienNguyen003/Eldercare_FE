@@ -5,13 +5,13 @@
 }
 
 :root {
-  --brand: #0D9488;
-  --brand-2: #10B981;
-  --brand-dark: #0B7A70;
-  --ink: #0F172A;
+  --brand: #557C68;
+  --brand-2: #7FA38A;
+  --brand-dark: #446354;
+  --ink: #243B53;
   --ink-soft: #64748B;
-  --bg: #F4F7F9;
-  --border: #E8EEF3;
+  --bg: #F8F7F2;
+  --border: #E5E7EB;
   --radius: 16px;
 }
 
@@ -21,12 +21,12 @@ html {
 
 body {
   font-family: 'Be Vietnam Pro', 'Inter', 'Roboto', 'Helvetica', 'Arial', sans-serif;
-  background-color: #F4F7F9;
+  background-color: #F8F7F2;
   background-image:
-    radial-gradient(1100px 700px at 92% -8%, rgba(13, 148, 136, 0.07), transparent 60%),
-    radial-gradient(900px 600px at -8% 108%, rgba(16, 185, 129, 0.06), transparent 55%);
+    radial-gradient(1100px 700px at 92% -8%, rgba(85, 124, 104, 0.07), transparent 60%),
+    radial-gradient(900px 600px at -8% 108%, rgba(127, 163, 138, 0.06), transparent 55%);
   background-attachment: fixed;
-  color: #0F172A;
+  color: #243B53;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -34,13 +34,13 @@ body {
 
 /* Accessible keyboard focus ring for custom Box elements */
 :focus-visible {
-  outline: 2px solid rgba(13, 148, 136, 0.55);
+  outline: 2px solid rgba(85, 124, 104, 0.55);
   outline-offset: 2px;
 }
 
 ::selection {
-  background: rgba(13, 148, 136, 0.2);
-  color: #0B7A70;
+  background: rgba(85, 124, 104, 0.2);
+  color: #446354;
 }
 
 ::-webkit-scrollbar {
@@ -58,7 +58,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #0D9488;
+  background: #557C68;
 }
 
 /* ---------- Animations ---------- */
@@ -162,7 +162,7 @@ body {
 }
 .card-hover:hover {
   transform: translateY(-6px);
-  box-shadow: 0 22px 48px rgba(13, 148, 136, 0.14);
+  box-shadow: 0 22px 48px rgba(85, 124, 104, 0.14);
 }
 
 .no-scrollbar {
@@ -174,7 +174,7 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #0D9488 0%, #10B981 50%, #34D399 100%);
+  background: linear-gradient(135deg, #557C68 0%, #7FA38A 50%, #9BC4A6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -182,7 +182,7 @@ body {
 }
 
 .text-gradient-light {
-  background: linear-gradient(135deg, #5EEAD4 0%, #6EE7B7 100%);
+  background: linear-gradient(135deg, #A8C5B5 0%, #6EE7B7 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

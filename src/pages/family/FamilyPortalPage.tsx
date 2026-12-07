@@ -14,11 +14,12 @@ import {
 import type { Elderly, VitalSign, CareSchedule, MedicationSchedule, IncidentReport, Payment } from '../../types';
 import StatusChip from '../../components/common/StatusChip';
 import EmptyState from '../../components/common/EmptyState';
+import ErrorState from '../../components/common/ErrorState';
 
 const fmtVnd = (n: number) => new Intl.NumberFormat('vi-VN').format(n) + 'đ';
 
 export default function FamilyPortalPage() {
-  const { data, isLoading } = useGetMyFamilyElderliesQuery();
+  const { data, isLoading, isError, refetch } = useGetMyFamilyElderliesQuery();
   const relatives: Elderly[] = data?.data ?? [];
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selected = relatives.find((r) => r.id === selectedId) ?? relatives[0];
@@ -26,9 +27,9 @@ export default function FamilyPortalPage() {
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'stretch', gap: 1.8, mb: 3 }}>
-        <Box sx={{ width: 4, borderRadius: '4px', background: 'linear-gradient(180deg, #0D9488, #10B981)', flexShrink: 0 }} />
+        <Box sx={{ width: 4, borderRadius: '4px', background: 'linear-gradient(180deg, #557C68, #7FA38A)', flexShrink: 0 }} />
         <Box>
-          <Typography variant="h5" fontWeight={800} color="#0F172A" sx={{ lineHeight: 1.3 }}>Người thân của tôi</Typography>
+          <Typography variant="h5" fontWeight={800} color="#243B53" sx={{ lineHeight: 1.3 }}>Người thân của tôi</Typography>
           <Typography variant="body2" color="text.secondary" mt={0.5}>
             Theo dõi tình hình sức khỏe và lịch chăm sóc của người thân
           </Typography>
@@ -36,7 +37,9 @@ export default function FamilyPortalPage() {
       </Box>
 
       {isLoading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}><CircularProgress size={32} sx={{ color: '#0D9488' }} /></Box>
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 10 }}><CircularProgress size={32} sx={{ color: '#557C68' }} /></Box>
+      ) : isError ? (
+        <ErrorState title="Không tải được người thân" description="Vui lòng thử lại." onRetry={refetch} minHeight={280} />
       ) : relatives.length === 0 ? (
         <EmptyState
           icon={<Person />}
@@ -50,14 +53,14 @@ export default function FamilyPortalPage() {
             {relatives.map((r) => (
               <Chip
                 key={r.id}
-                avatar={<Avatar sx={{ bgcolor: r.id === selected?.id ? '#0D9488' : '#E2E8F0', fontSize: 13, fontWeight: 700 }}>{r.fullName[0]}</Avatar>}
+                avatar={<Avatar sx={{ bgcolor: r.id === selected?.id ? '#557C68' : '#E5E7EB', fontSize: 13, fontWeight: 700 }}>{r.fullName[0]}</Avatar>}
                 label={r.fullName}
                 onClick={() => setSelectedId(r.id)}
                 sx={{
                   py: 2.2, px: 0.5, fontWeight: 700, borderRadius: '12px',
                   bgcolor: r.id === selected?.id ? 'rgba(13,148,136,0.12)' : '#fff',
-                  color: r.id === selected?.id ? '#0D9488' : '#475569',
-                  border: '1px solid #E2E8F0',
+                  color: r.id === selected?.id ? '#557C68' : '#475569',
+                  border: '1px solid #E5E7EB',
                 }}
               />
             ))}
@@ -115,8 +118,8 @@ function RelativeDetail({ elderly }: { elderly: Elderly }) {
 
   return (
     <Box>
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', mb: 3, overflow: 'hidden' }}>
-        <Box sx={{ background: 'linear-gradient(135deg,#0D9488,#10B981)', p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
+      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', mb: 3, overflow: 'hidden' }}>
+        <Box sx={{ background: 'linear-gradient(135deg,#557C68,#7FA38A)', p: 3, display: 'flex', alignItems: 'center', gap: 2.5 }}>
           <Avatar sx={{ width: 64, height: 64, bgcolor: 'rgba(255,255,255,0.25)', fontSize: 24, fontWeight: 800 }}>
             {elderly.fullName[0]}
           </Avatar>
@@ -134,7 +137,7 @@ function RelativeDetail({ elderly }: { elderly: Elderly }) {
 
       <Grid container spacing={3}>
         <Grid item xs={12} md={6}>
-          <SectionCard icon={<MonitorHeart sx={{ color: '#0D9488' }} />} title="Chỉ số sức khỏe gần nhất" loading={lVitals}>
+          <SectionCard icon={<MonitorHeart sx={{ color: '#557C68' }} />} title="Chỉ số sức khỏe gần nhất" loading={lVitals}>
             {!latestVital ? <Empty text="Chưa có chỉ số nào được ghi nhận" /> : (
               <Grid container spacing={1.5}>
                 <VitalItem label="Huyết áp" value={latestVital.bloodPressureSystolic && latestVital.bloodPressureDiastolic ? `${latestVital.bloodPressureSystolic}/${latestVital.bloodPressureDiastolic} mmHg` : '—'} />
@@ -208,14 +211,14 @@ function RelativeDetail({ elderly }: { elderly: Elderly }) {
 
 function SectionCard({ icon, title, children, loading }: { icon: ReactNode; title: string; children: ReactNode; loading?: boolean }) {
   return (
-    <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', height: '100%' }}>
+    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', height: '100%' }}>
       <CardContent sx={{ p: 2.5 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
           {icon}
           <Typography fontWeight={800} fontSize={15}>{title}</Typography>
         </Box>
         {loading ? (
-          <Box sx={{ py: 3, textAlign: 'center' }}><CircularProgress size={24} sx={{ color: '#0D9488' }} /></Box>
+          <Box sx={{ py: 3, textAlign: 'center' }}><CircularProgress size={24} sx={{ color: '#557C68' }} /></Box>
         ) : children}
       </CardContent>
     </Card>
@@ -225,7 +228,7 @@ function SectionCard({ icon, title, children, loading }: { icon: ReactNode; titl
 function VitalItem({ label, value }: { label: string; value: string }) {
   return (
     <Grid item xs={6} sm={4}>
-      <Box sx={{ p: 1.5, borderRadius: '12px', bgcolor: alpha('#0D9488', 0.05), border: '1px solid #E2E8F0' }}>
+      <Box sx={{ p: 1.5, borderRadius: '12px', bgcolor: alpha('#557C68', 0.05), border: '1px solid #E5E7EB' }}>
         <Typography fontSize={11} color="text.secondary" fontWeight={600}>{label}</Typography>
         <Typography fontSize={15} fontWeight={800} mt={0.3}>{value}</Typography>
       </Box>

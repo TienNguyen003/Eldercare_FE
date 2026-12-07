@@ -5,9 +5,9 @@ import SmartImage from '../../components/public/SmartImage';
 
 const values = [
   { icon: <FavoriteOutlined />, title: 'Tận tâm', desc: 'Chúng tôi chăm sóc người cao tuổi với tình yêu thương và sự tận tâm như chăm sóc chính người thân của mình.', color: '#DC2626' },
-  { icon: <VerifiedUser />, title: 'Chuyên nghiệp', desc: 'Đội ngũ được đào tạo bài bản, có chứng chỉ chuyên môn và kinh nghiệm thực tế trong lĩnh vực chăm sóc y tế.', color: '#0D9488' },
+  { icon: <VerifiedUser />, title: 'Chuyên nghiệp', desc: 'Đội ngũ được đào tạo bài bản, có chứng chỉ chuyên môn và kinh nghiệm thực tế trong lĩnh vực chăm sóc y tế.', color: '#557C68' },
   { icon: <EmojiPeople />, title: 'Cá nhân hóa', desc: 'Mỗi người cao tuổi có nhu cầu riêng. Chúng tôi xây dựng kế hoạch chăm sóc phù hợp với từng cá nhân.', color: '#059669' },
-  { icon: <Lightbulb />, title: 'Đổi mới', desc: 'Ứng dụng công nghệ tiên tiến để nâng cao chất lượng chăm sóc và kết nối gia đình thuận tiện hơn.', color: '#10B981' },
+  { icon: <Lightbulb />, title: 'Đổi mới', desc: 'Ứng dụng công nghệ tiên tiến để nâng cao chất lượng chăm sóc và kết nối gia đình thuận tiện hơn.', color: '#7FA38A' },
 ];
 
 const team = [
@@ -34,7 +34,7 @@ export default function AboutPage() {
         <Container maxWidth="lg">
           <Grid container spacing={6} alignItems="center">
             <Grid item xs={12} md={6}>
-              <Chip label="Câu chuyện của chúng tôi" sx={{ bgcolor: 'rgba(13,148,136,0.1)', color: '#0D9488', fontWeight: 600, mb: 2 }} />
+              <Chip label="Câu chuyện của chúng tôi" sx={{ bgcolor: 'rgba(13,148,136,0.1)', color: '#557C68', fontWeight: 600, mb: 2 }} />
               <Typography variant="h3" fontWeight={800} mb={3}>Bắt đầu từ tình yêu với người thân</Typography>
               <Typography color="text.secondary" fontSize={15} lineHeight={1.9} mb={2}>
                 ElderCare được thành lập năm 2020 bởi nhóm chuyên gia y tế và công nghệ, những người đã trải qua khó khăn khi chăm sóc người thân cao tuổi và nhận ra sự cần thiết của một giải pháp toàn diện.
@@ -59,9 +59,9 @@ export default function AboutPage() {
                   { value: '10+', label: 'Tỉnh thành phục vụ' },
                 ].map((item) => (
                   <Grid item xs={6} key={item.label}>
-                    <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', textAlign: 'center', p: 1 }}>
+                    <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', textAlign: 'center', p: 1 }}>
                       <CardContent>
-                        <Typography variant="h3" fontWeight={800} sx={{ background: 'linear-gradient(135deg, #0D9488, #10B981)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{item.value}</Typography>
+                        <Typography variant="h3" fontWeight={800} sx={{ background: 'linear-gradient(135deg, #557C68, #7FA38A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{item.value}</Typography>
                         <Typography color="text.secondary" fontSize={13} mt={0.5}>{item.label}</Typography>
                       </CardContent>
                     </Card>
@@ -83,7 +83,7 @@ export default function AboutPage() {
           <Grid container spacing={3}>
             {values.map((v) => (
               <Grid item xs={12} sm={6} md={3} key={v.title}>
-                <Card sx={{ height: '100%', borderRadius: '20px', border: '1px solid #E2E8F0', textAlign: 'center', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 16px 40px rgba(0,0,0,0.1)' }, transition: 'all 0.3s' }}>
+                <Card sx={{ height: '100%', borderRadius: '20px', border: '1px solid #E5E7EB', textAlign: 'center', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 16px 40px rgba(0,0,0,0.1)' }, transition: 'all 0.3s' }}>
                   <CardContent sx={{ p: 3 }}>
                     <Avatar sx={{ bgcolor: `${v.color}15`, width: 60, height: 60, mx: 'auto', mb: 2 }}>
                       <Box sx={{ color: v.color, '& svg': { fontSize: 28 } }}>{v.icon}</Box>
@@ -108,13 +108,13 @@ export default function AboutPage() {
           <Grid container spacing={3}>
             {team.map((member) => (
               <Grid item xs={12} sm={6} md={3} key={member.name}>
-                <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', textAlign: 'center', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 16px 40px rgba(0,0,0,0.1)' }, transition: 'all 0.3s' }}>
+                <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', textAlign: 'center', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 16px 40px rgba(0,0,0,0.1)' }, transition: 'all 0.3s' }}>
                   <CardContent sx={{ p: 3 }}>
-                    <Avatar src={member.photo} sx={{ width: 72, height: 72, mx: 'auto', mb: 2, background: 'linear-gradient(135deg, #0D9488, #10B981)', fontSize: 24, fontWeight: 700 }}>
+                    <Avatar src={member.photo} sx={{ width: 72, height: 72, mx: 'auto', mb: 2, background: 'linear-gradient(135deg, #557C68, #7FA38A)', fontSize: 24, fontWeight: 700 }}>
                       {member.name.split(' ').pop()?.[0]}
                     </Avatar>
                     <Typography fontWeight={700} fontSize={15} mb={0.5}>{member.name}</Typography>
-                    <Typography sx={{ color: '#0D9488', fontSize: 13, fontWeight: 600, mb: 0.5 }}>{member.role}</Typography>
+                    <Typography sx={{ color: '#557C68', fontSize: 13, fontWeight: 600, mb: 0.5 }}>{member.role}</Typography>
                     <Typography color="text.secondary" fontSize={12}>{member.dept}</Typography>
                   </CardContent>
                 </Card>

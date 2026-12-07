@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, IconButton, Tooltip, Typography, Grid, TextField, Avatar, Chip, Autocomplete } from '@mui/material';
+import { Box, IconButton, Tooltip, Typography, Grid, TextField, Avatar, Chip, Autocomplete, Alert } from '@mui/material';
 import { Edit, Delete, AdminPanelSettings } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { useGetUsersQuery, useGetRolesQuery, useCreateUserMutation, useUpdateUserMutation, useDeleteUserMutation } from '../../store/api/apiSlice';
@@ -8,6 +8,7 @@ import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
 import FormDialog from '../../components/common/FormDialog';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import ErrorState from '../../components/common/ErrorState';
 
 const COLUMNS = [
   { key: 'username', label: 'Người dùng' },
@@ -17,7 +18,7 @@ const COLUMNS = [
   { key: 'actions', label: 'Thao tác', align: 'center' as const, width: 100 },
 ];
 
-const COLORS = ['#0D9488', '#10B981', '#059669', '#DC2626', '#D97706'];
+const COLORS = ['#557C68', '#7FA38A', '#059669', '#DC2626', '#D97706'];
 
 export default function UsersPage() {
   const [page, setPage] = useState(0);
@@ -26,14 +27,15 @@ export default function UsersPage() {
   const [editing, setEditing] = useState<User | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
-  const { data, isLoading } = useGetUsersQuery({ page, size: 10 });
+  const { data, isLoading, isError, refetch } = useGetUsersQuery({ page, size: 10 });
   const { data: rolesData } = useGetRolesQuery();
   const roles = rolesData?.data?.content ?? [];
   const [selectedRoles, setSelectedRoles] = useState<Role[]>([]);
-  const [create] = useCreateUserMutation();
-  const [update] = useUpdateUserMutation();
+  const [create, { isLoading: isCreating }] = useCreateUserMutation();
+  const [update, { isLoading: isUpdating }] = useUpdateUserMutation();
   const [remove] = useDeleteUserMutation();
   const { register, handleSubmit, control, reset, formState: { isSubmitting } } = useForm();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const users = data?.data?.content ?? [];
   const total = data?.data?.totalElements ?? 0;
@@ -41,12 +43,17 @@ export default function UsersPage() {
     u.username?.toLowerCase().includes(search.toLowerCase()) || u.email?.includes(search)
   );
 
-  const openCreate = () => { setEditing(null); reset({}); setDialogOpen(true); };
-  const openEdit = (u: User) => { setEditing(u); reset(u); setDialogOpen(true); };
+  const openCreate = () => { setEditing(null); reset({}); setSubmitError(null); setDialogOpen(true); };
+  const openEdit = (u: User) => { setEditing(u); reset(u); setSubmitError(null); setDialogOpen(true); };
   const onSubmit = async (values: any) => {
-    if (editing) await update({ id: editing.id, body: values });
-    else await create(values);
-    setDialogOpen(false);
+    setSubmitError(null);
+    try {
+      if (editing) await update({ id: editing.id, body: values }).unwrap();
+      else await create(values).unwrap();
+      setDialogOpen(false);
+    } catch (err: any) {
+      setSubmitError(err?.data?.message || 'Không thể lưu dữ liệu. Vui lòng thử lại.');
+    }
   };
 
   const renderCell = (row: User, key: string) => {
@@ -65,7 +72,7 @@ export default function UsersPage() {
           <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
             {row.roles?.map((r) => (
               <Chip key={r.id} label={r.name} size="small" icon={<AdminPanelSettings sx={{ fontSize: '12px !important' }} />}
-                sx={{ bgcolor: '#F5F3FF', color: '#10B981', fontWeight: 600, fontSize: 11, borderRadius: '8px', height: 22 }} />
+                sx={{ bgcolor: '#F5F3FF', color: '#7FA38A', fontWeight: 600, fontSize: 11, borderRadius: '8px', height: 22 }} />
             )) ?? '—'}
           </Box>
         );
@@ -90,13 +97,18 @@ export default function UsersPage() {
 
   return (
     <PageHeader title="Quản lý người dùng" subtitle={`${total} tài khoản trong hệ thống`} action={{ label: 'Thêm người dùng', onClick: openCreate }}>
-      <DataTable columns={COLUMNS} rows={filtered} total={total} page={page} onPageChange={setPage}
-        isLoading={isLoading} search={search} onSearchChange={setSearch}
-        searchPlaceholder="Tìm theo tên, email..." renderCell={renderCell} />
+      {isError ? (
+        <ErrorState title="Không tải được danh sách" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
+      ) : (
+        <DataTable columns={COLUMNS} rows={users} total={total} page={page} onPageChange={setPage}
+          isLoading={isLoading} search={search} onSearchChange={(v) => { setSearch(v); setPage(0); }}
+          searchPlaceholder="Tìm theo tên, email..." renderCell={renderCell} />
+      )}
 
       <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} formId="user-form"
-        title={editing ? 'Cập nhật người dùng' : 'Thêm người dùng'} submitLabel={editing ? 'Cập nhật' : 'Thêm'} isSubmitting={isSubmitting}>
+        title={editing ? 'Cập nhật người dùng' : 'Thêm người dùng'} submitLabel={editing ? 'Cập nhật' : 'Thêm'} isSubmitting={isSubmitting || isCreating || isUpdating}>
         <form id="user-form" onSubmit={handleSubmit(onSubmit)}>
+          {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
           <Grid container spacing={2}>
             <Grid item xs={12}><TextField fullWidth label="Tên đăng nhập *" {...register('username')} /></Grid>
             <Grid item xs={6}><TextField fullWidth label="Email" {...register('email')} /></Grid>

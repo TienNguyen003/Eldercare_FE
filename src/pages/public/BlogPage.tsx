@@ -22,7 +22,7 @@ const posts = [
     gradient: 'linear-gradient(135deg, #FFFBEB, #FEF3C7)',
   },
   {
-    tag: 'Chăm sóc', tagColor: '#0D9488', tagBg: '#EFF6FF',
+    tag: 'Chăm sóc', tagColor: '#557C68', tagBg: '#EFF6FF',
     title: 'Hướng dẫn chăm sóc người cao tuổi bị sa sút trí tuệ tại nhà',
     excerpt: 'Sa sút trí tuệ là thách thức lớn với gia đình. Những kỹ năng và phương pháp đúng đắn sẽ giúp cải thiện chất lượng cuộc sống...',
     author: 'ThS. Trần Thị Lan', date: '05/01/2024', readTime: '8 phút',
@@ -30,7 +30,7 @@ const posts = [
     gradient: 'linear-gradient(135deg, #EFF6FF, #DBEAFE)',
   },
   {
-    tag: 'Công nghệ', tagColor: '#10B981', tagBg: '#F5F3FF',
+    tag: 'Công nghệ', tagColor: '#7FA38A', tagBg: '#F5F3FF',
     title: 'Ứng dụng công nghệ trong quản lý và chăm sóc người cao tuổi',
     excerpt: 'Các giải pháp công nghệ hiện đại đang thay đổi cách chúng ta chăm sóc người thân cao tuổi, mang lại nhiều lợi ích thiết thực...',
     author: 'Lê Văn Hùng', date: '01/01/2024', readTime: '6 phút',
@@ -73,14 +73,14 @@ export default function BlogPage() {
       <Box sx={{ py: 8, bgcolor: '#F8FAFC' }}>
         <Container maxWidth="lg">
           {/* Featured */}
-          <Card sx={{ borderRadius: '24px', border: '1px solid #E2E8F0', mb: 5, overflow: 'hidden', boxShadow: 'none', cursor: 'pointer', transition: 'all 0.3s', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 20px 40px rgba(0,0,0,0.1)' } }}>
+          <Card sx={{ borderRadius: '24px', border: '1px solid #E5E7EB', mb: 5, overflow: 'hidden', boxShadow: 'none', cursor: 'pointer', transition: 'all 0.3s', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 20px 40px rgba(0,0,0,0.1)' } }}>
             <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
               <Box sx={{ width: { xs: '100%', md: '42%' }, minHeight: 280, overflow: 'hidden', background: featured.gradient }}>
                 <SmartImage src={featured.image} alt={featured.title} fallback={featured.gradient} loading="eager" />
               </Box>
               <CardContent sx={{ flex: 1, p: { xs: 3, md: 4 }, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                 <Chip label={featured.tag} size="small" sx={{ bgcolor: featured.tagBg, color: featured.tagColor, fontWeight: 700, mb: 2, width: 'fit-content' }} />
-                <Typography variant="h4" fontWeight={800} mb={1.5} color="#0F172A" lineHeight={1.3}>{featured.title}</Typography>
+                <Typography variant="h4" fontWeight={800} mb={1.5} color="#243B53" lineHeight={1.3}>{featured.title}</Typography>
                 <Typography color="text.secondary" fontSize={15} lineHeight={1.8} mb={3}>{featured.excerpt}</Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
@@ -102,7 +102,7 @@ export default function BlogPage() {
           <Grid container spacing={3}>
             {rest.map((post) => (
               <Grid item xs={12} sm={6} md={4} key={post.title}>
-                <Card sx={{ height: '100%', borderRadius: '20px', border: '1px solid #E2E8F0', boxShadow: 'none', cursor: 'pointer', transition: 'all 0.3s', overflow: 'hidden', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 16px 40px rgba(0,0,0,0.1)', '& img': { transform: 'scale(1.06)' } } }}>
+                <Card sx={{ height: '100%', borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: 'none', cursor: 'pointer', transition: 'all 0.3s', overflow: 'hidden', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 16px 40px rgba(0,0,0,0.1)', '& img': { transform: 'scale(1.06)' } } }}>
                   <Box sx={{ height: 160, overflow: 'hidden', background: post.gradient }}>
                     <SmartImage
                       src={post.image}
@@ -113,7 +113,7 @@ export default function BlogPage() {
                   </Box>
                   <CardContent sx={{ p: 3 }}>
                     <Chip label={post.tag} size="small" sx={{ bgcolor: post.tagBg, color: post.tagColor, fontWeight: 700, mb: 1.5, fontSize: 11 }} />
-                    <Typography fontWeight={700} fontSize={15} mb={1} color="#0F172A" lineHeight={1.4}>{post.title}</Typography>
+                    <Typography fontWeight={700} fontSize={15} mb={1} color="#243B53" lineHeight={1.4}>{post.title}</Typography>
                     <Typography color="text.secondary" fontSize={13} lineHeight={1.7} mb={2}
                       sx={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                       {post.excerpt}

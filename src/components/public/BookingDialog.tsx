@@ -53,10 +53,10 @@ export default function BookingDialog({ open, onClose, preselectedPackageId }: P
 
   return (
     <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth
-      PaperProps={{ sx: { borderRadius: '22px', overflow: 'hidden', border: '1px solid #EDF1F5', boxShadow: '0 30px 70px rgba(15,23,42,0.22)', backgroundImage: 'none' } }}>
-      <DialogTitle sx={{ p: 0, borderBottom: '1px solid #E8EEF3' }}>
+      PaperProps={{ sx: { borderRadius: '22px', overflow: 'hidden', border: '1px solid #E5E7EB', boxShadow: '0 30px 70px rgba(15,23,42,0.22)', backgroundImage: 'none' } }}>
+      <DialogTitle sx={{ p: 0, borderBottom: '1px solid #E5E7EB' }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 3, py: 2.4, bgcolor: '#F8FAFC' }}>
-          <Box sx={{ width: 38, height: 38, borderRadius: '12px', background: 'linear-gradient(135deg,#0D9488,#10B981)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 16px rgba(13,148,136,0.32)', flexShrink: 0 }}>
+          <Box sx={{ width: 38, height: 38, borderRadius: '12px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 16px rgba(13,148,136,0.32)', flexShrink: 0 }}>
             <EventAvailable sx={{ color: '#fff', fontSize: 20 }} />
           </Box>
           <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -71,7 +71,7 @@ export default function BookingDialog({ open, onClose, preselectedPackageId }: P
       <DialogContent sx={{ px: 3, pt: '22px !important', pb: 2.5 }}>
         {success ? (
           <Box sx={{ textAlign: 'center', py: 2 }}>
-            <Box sx={{ width: 68, height: 68, borderRadius: '50%', bgcolor: alpha('#10B981', 0.1), border: '1px solid rgba(16,185,129,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2.2 }}>
+            <Box sx={{ width: 68, height: 68, borderRadius: '50%', bgcolor: alpha('#7FA38A', 0.1), border: '1px solid rgba(16,185,129,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto', mb: 2.2 }}>
               <CheckCircle sx={{ color: '#059669', fontSize: 34 }} />
             </Box>
             <Typography fontWeight={800} fontSize={17} mb={0.8}>Gửi yêu cầu thành công!</Typography>
@@ -116,12 +116,12 @@ export default function BookingDialog({ open, onClose, preselectedPackageId }: P
           </form>
         )}
       </DialogContent>
-      <Divider sx={{ borderColor: '#E8EEF3' }} />
+      <Divider sx={{ borderColor: '#E5E7EB' }} />
       <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
-        <Button onClick={handleClose} variant="outlined" sx={{ borderRadius: '11px', borderColor: '#E2E8F0', color: '#64748B', fontWeight: 600, px: 3 }}>{success ? 'Đóng' : 'Hủy'}</Button>
+        <Button onClick={handleClose} variant="outlined" sx={{ borderRadius: '11px', borderColor: '#E5E7EB', color: '#64748B', fontWeight: 600, px: 3 }}>{success ? 'Đóng' : 'Hủy'}</Button>
         {!success && (
           <Button variant="contained" type="submit" form="booking-form" disabled={isLoading}
-            sx={{ background: 'linear-gradient(135deg,#0D9488,#10B981)', borderRadius: '11px', fontWeight: 700, px: 3.5, boxShadow: '0 6px 18px rgba(13,148,136,0.3)', '&:hover': { background: 'linear-gradient(135deg,#0B7A70,#059669)' } }}>
+            sx={{ background: 'linear-gradient(135deg,#557C68,#7FA38A)', borderRadius: '11px', fontWeight: 700, px: 3.5, boxShadow: '0 6px 18px rgba(13,148,136,0.3)', '&:hover': { background: 'linear-gradient(135deg,#446354,#059669)' } }}>
             {isLoading ? <CircularProgress size={20} color="inherit" /> : 'Gửi yêu cầu'}
           </Button>
         )}

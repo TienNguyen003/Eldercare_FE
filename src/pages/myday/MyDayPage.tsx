@@ -103,7 +103,7 @@ export default function MyDayPage() {
             onClick={() => setFilter(f)}
             sx={{
               bgcolor: filter === f ? 'rgba(13,148,136,0.12)' : '#F1F5F9',
-              color: filter === f ? '#0D9488' : '#475569',
+              color: filter === f ? '#557C68' : '#475569',
               fontWeight: 600, height: 28, borderRadius: '9px',
             }}
           />
@@ -114,7 +114,7 @@ export default function MyDayPage() {
 
       {isLoadingSchedules ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-          <CircularProgress size={30} sx={{ color: '#0D9488' }} />
+          <CircularProgress size={30} sx={{ color: '#557C68' }} />
         </Box>
       ) : filteredSchedules.length === 0 ? (
         <EmptyState
@@ -143,7 +143,7 @@ export default function MyDayPage() {
   );
 }
 
-const COLORS = ['#0D9488', '#10B981', '#059669', '#D97706', '#0EA5E9'];
+const COLORS = ['#557C68', '#7FA38A', '#059669', '#D97706', '#0EA5E9'];
 
 function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOut, onMedTaken, onMedMissed }: {
   schedule: CareSchedule;
@@ -163,7 +163,7 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
 
   return (
     <Grid item xs={12} md={6} lg={4}>
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', display: 'flex', flexDirection: 'column', height: '100%' }}>
+      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', display: 'flex', flexDirection: 'column', height: '100%' }}>
         <CardContent sx={{ p: 2.5 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Avatar sx={{ width: 40, height: 40, bgcolor: `${color}22`, fontSize: 14, fontWeight: 700 }}>
@@ -187,8 +187,8 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
 
           {/* Progress */}
           <Box sx={{ mt: 1.8, mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ flex: 1, height: 8, borderRadius: '5px', bgcolor: alpha('#E8EEF3', 0.7) }}>
-              <Box sx={{ width: tasks.length ? `${(done / tasks.length) * 100}%` : '0%', height: 8, borderRadius: '5px', background: done === tasks.length && tasks.length ? '#10B981' : '#0D9488' }} />
+            <Box sx={{ flex: 1, height: 8, borderRadius: '5px', bgcolor: alpha('#E5E7EB', 0.7) }}>
+              <Box sx={{ width: tasks.length ? `${(done / tasks.length) * 100}%` : '0%', height: 8, borderRadius: '5px', background: done === tasks.length && tasks.length ? '#7FA38A' : '#557C68' }} />
             </Box>
             <Typography fontSize={11.5} fontWeight={700}>{done}/{tasks.length}</Typography>
           </Box>
@@ -204,12 +204,12 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.1 }}>
               {tasks.map((t) => (
                 <Box key={t.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: '10px', bgcolor: t.status === 'DONE' ? 'rgba(16,185,129,0.08)' : 'transparent' }}>
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: t.status === 'DONE' ? '#10B981' : '#F59E0B', flexShrink: 0 }} />
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: t.status === 'DONE' ? '#7FA38A' : '#F59E0B', flexShrink: 0 }} />
                   <Typography fontSize={13} sx={{ flex: 1, fontWeight: 500, textDecoration: t.status === 'DONE' ? 'line-through' : 'none', color: t.status === 'DONE' ? '#94A3B8' : '#334155' }}>
                     {TASK_LABELS[t.taskType] ?? t.taskType}
                   </Typography>
                   {t.status === 'DONE' ? (
-                    <CheckCircle sx={{ color: '#10B981', fontSize: 17 }} />
+                    <CheckCircle sx={{ color: '#7FA38A', fontSize: 17 }} />
                   ) : (
                     <Box sx={{ display: 'flex', gap: 0.4 }}>
                       <Tooltip title="Hoàn thành">
@@ -270,7 +270,7 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
             {!checkedIn && !checkedOut && (
               <Button fullWidth size="small" variant="contained" startIcon={<LoginIcon />}
                 onClick={onCheckIn}
-                sx={{ background: 'linear-gradient(135deg,#0D9488,#10B981)', borderRadius: '10px', fontWeight: 700 }}>
+                sx={{ background: 'linear-gradient(135deg,#557C68,#7FA38A)', borderRadius: '10px', fontWeight: 700 }}>
                 Bắt đầu ca
               </Button>
             )}

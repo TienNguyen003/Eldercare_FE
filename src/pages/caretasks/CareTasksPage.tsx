@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Box, IconButton, Tooltip, Typography, Grid, TextField, MenuItem
+  Box, IconButton, Tooltip, Typography, Grid, TextField, MenuItem, Alert
 } from '@mui/material';
 import { Edit, Delete } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
@@ -14,6 +14,7 @@ import StatusChip, { statusLabel } from '../../components/common/StatusChip';
 import DataTable from '../../components/common/DataTable';
 import FormDialog from '../../components/common/FormDialog';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import ErrorState from '../../components/common/ErrorState';
 
 const COLUMNS = [
   { key: 'taskType', label: 'Loại công việc' },
@@ -40,12 +41,13 @@ export default function CareTasksPage() {
   const [editing, setEditing] = useState<CareTask | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
-  const { data, isLoading } = useGetCareTasksQuery({ page, size: 10 });
+  const { data, isLoading, isError, refetch } = useGetCareTasksQuery({ page, size: 10 });
   const { data: schedulesData } = useGetCareSchedulesQuery({ page: 0, size: 100 });
-  const [create] = useCreateCareTaskMutation();
-  const [update] = useUpdateCareTaskMutation();
+  const [create, { isLoading: isCreating }] = useCreateCareTaskMutation();
+  const [update, { isLoading: isUpdating }] = useUpdateCareTaskMutation();
   const [remove] = useDeleteCareTaskMutation();
   const { register, handleSubmit, control, reset, formState: { isSubmitting } } = useForm();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const tasks = data?.data?.content ?? [];
   const total = data?.data?.totalElements ?? 0;
@@ -55,12 +57,17 @@ export default function CareTasksPage() {
     String(t.scheduleId).includes(search)
   );
 
-  const openCreate = () => { setEditing(null); reset({}); setDialogOpen(true); };
-  const openEdit = (t: CareTask) => { setEditing(t); reset(t); setDialogOpen(true); };
+  const openCreate = () => { setEditing(null); reset({}); setSubmitError(null); setDialogOpen(true); };
+  const openEdit = (t: CareTask) => { setEditing(t); reset(t); setSubmitError(null); setDialogOpen(true); };
   const onSubmit = async (values: any) => {
-    if (editing) await update({ id: editing.id, body: values });
-    else await create(values);
-    setDialogOpen(false);
+    setSubmitError(null);
+    try {
+      if (editing) await update({ id: editing.id, body: values }).unwrap();
+      else await create(values).unwrap();
+      setDialogOpen(false);
+    } catch (err: any) {
+      setSubmitError(err?.data?.message || 'Không thể lưu dữ liệu. Vui lòng thử lại.');
+    }
   };
 
   const renderCell = (row: CareTask, key: string) => {
@@ -95,13 +102,18 @@ export default function CareTasksPage() {
     return (
     <PageHeader title="Công việc trong ca" subtitle={total + ' công việc trong hệ thống'}
       action={{ label: 'Tạo công việc', onClick: openCreate }}>
-      <DataTable columns={COLUMNS} rows={filtered} total={total} page={page} onPageChange={setPage}
-        isLoading={isLoading} search={search} onSearchChange={setSearch}
-        searchPlaceholder="Tìm theo loại công việc..." renderCell={renderCell} />
+      {isError ? (
+        <ErrorState title="Không tải được danh sách" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
+      ) : (
+        <DataTable columns={COLUMNS} rows={tasks} total={total} page={page} onPageChange={setPage}
+          isLoading={isLoading} search={search} onSearchChange={(v) => { setSearch(v); setPage(0); }}
+          searchPlaceholder="Tìm theo loại công việc..." renderCell={renderCell} />
+      )}
 
       <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} formId="task-form"
-        title={editing ? 'Cập nhật' : 'Tạo mới'} submitLabel={editing ? 'Cập nhật' : 'Tạo'} isSubmitting={isSubmitting}>
+        title={editing ? 'Cập nhật' : 'Tạo mới'} submitLabel={editing ? 'Cập nhật' : 'Tạo'} isSubmitting={isSubmitting || isCreating || isUpdating}>
         <form id="task-form" onSubmit={handleSubmit(onSubmit)}>
+          {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
           <Grid container spacing={2}>
             <Grid item xs={6}>
               <Controller name="scheduleId" control={control} render={({ field }) => (

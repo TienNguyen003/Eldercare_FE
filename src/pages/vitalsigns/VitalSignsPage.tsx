@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Card, CardContent, Grid, IconButton, Tooltip, Typography, TextField, MenuItem, LinearProgress } from '@mui/material';
+import { Box, Card, CardContent, Grid, IconButton, Tooltip, Typography, TextField, MenuItem, LinearProgress, Alert } from '@mui/material';
 import { Edit, Delete, MonitorHeart, Favorite, DeviceThermostat, Air } from '@mui/icons-material';
 import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
@@ -9,6 +9,7 @@ import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
 import FormDialog from '../../components/common/FormDialog';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import ErrorState from '../../components/common/ErrorState';
 import { AreaChart, Area, XAxis, YAxis, Tooltip as RTooltip, CartesianGrid, ResponsiveContainer, Legend } from 'recharts';
 
 const COLUMNS = [
@@ -23,7 +24,7 @@ const COLUMNS = [
 ];
 
 const Metric = ({ icon, label, value, unit, color, bg }: any) => (
-  <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
+  <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
     <CardContent sx={{ p: 2, '&:last-child': { pb: 2 } }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
         <Box sx={{ width: 32, height: 32, borderRadius: '8px', bgcolor: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -44,22 +45,28 @@ export default function VitalSignsPage() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   const { data: elderliesData } = useGetElderliesQuery({ page: 0, size: 100 });
-  const { data, isLoading } = useGetVitalSignsQuery(selectedElderly, { skip: !selectedElderly });
-  const [create] = useCreateVitalSignMutation();
-  const [update] = useUpdateVitalSignMutation();
+  const { data, isLoading, isError, refetch } = useGetVitalSignsQuery(selectedElderly, { skip: !selectedElderly });
+  const [create, { isLoading: isCreating }] = useCreateVitalSignMutation();
+  const [update, { isLoading: isUpdating }] = useUpdateVitalSignMutation();
   const [remove] = useDeleteVitalSignMutation();
   const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const vitalSigns = data?.data ?? [];
   const elderlies = elderliesData?.data?.content ?? [];
   const latest = vitalSigns[vitalSigns.length - 1];
 
-  const openCreate = () => { setEditing(null); reset({ elderlyId: selectedElderly, recordedAt: new Date().toISOString().slice(0, 16) }); setDialogOpen(true); };
-  const openEdit = (v: VitalSign) => { setEditing(v); reset(v); setDialogOpen(true); };
+  const openCreate = () => { setEditing(null); reset({ elderlyId: selectedElderly, recordedAt: new Date().toISOString().slice(0, 16) }); setSubmitError(null); setDialogOpen(true); };
+  const openEdit = (v: VitalSign) => { setEditing(v); reset(v); setSubmitError(null); setDialogOpen(true); };
   const onSubmit = async (values: any) => {
-    if (editing) await update({ id: editing.id, body: values });
-    else await create(values);
-    setDialogOpen(false);
+    setSubmitError(null);
+    try {
+      if (editing) await update({ id: editing.id, body: values }).unwrap();
+      else await create(values).unwrap();
+      setDialogOpen(false);
+    } catch (err: any) {
+      setSubmitError(err?.data?.message || 'Không thể lưu dữ liệu. Vui lòng thử lại.');
+    }
   };
 
   const chartData = vitalSigns.slice(-15).map((v) => ({
@@ -92,9 +99,9 @@ export default function VitalSignsPage() {
   return (
     <PageHeader title="Chỉ số sức khỏe" subtitle="Theo dõi và ghi nhận chỉ số sinh tồn" action={{ label: 'Thêm chỉ số', onClick: openCreate }}>
       {/* Filter */}
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', mb: 3 }}>
+      <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', mb: 3 }}>
         <CardContent sx={{ p: 2.5, '&:last-child': { pb: 2.5 }, display: 'flex', alignItems: 'center', gap: 2 }}>
-          <MonitorHeart sx={{ color: '#0D9488', fontSize: 20 }} />
+          <MonitorHeart sx={{ color: '#557C68', fontSize: 20 }} />
           <TextField select label="Chọn người cao tuổi" value={selectedElderly} onChange={(e) => setSelectedElderly(Number(e.target.value))} size="small" sx={{ minWidth: 260 }}>
             <MenuItem value={0}>— Chọn người cao tuổi —</MenuItem>
             {elderlies.map((e) => <MenuItem key={e.id} value={e.id}>{e.fullName}</MenuItem>)}
@@ -106,7 +113,7 @@ export default function VitalSignsPage() {
       {latest && (
         <Grid container spacing={2} mb={3}>
           <Grid item xs={6} sm={3}><Metric icon={<Favorite />} label="Huyết áp" value={`${latest.bloodPressureSystolic}/${latest.bloodPressureDiastolic}`} unit="mmHg" color="#DC2626" bg="#FEF2F2" /></Grid>
-          <Grid item xs={6} sm={3}><Metric icon={<MonitorHeart />} label="Nhịp tim" value={latest.heartRate} unit="bpm" color="#0D9488" bg="#EFF6FF" /></Grid>
+          <Grid item xs={6} sm={3}><Metric icon={<MonitorHeart />} label="Nhịp tim" value={latest.heartRate} unit="bpm" color="#557C68" bg="#EFF6FF" /></Grid>
           <Grid item xs={6} sm={3}><Metric icon={<Air />} label="SpO2" value={latest.oxygenSaturation} unit="%" color="#059669" bg="#ECFDF5" /></Grid>
           <Grid item xs={6} sm={3}><Metric icon={<DeviceThermostat />} label="Nhiệt độ" value={latest.temperature} unit="°C" color="#D97706" bg="#FFFBEB" /></Grid>
         </Grid>
@@ -114,13 +121,13 @@ export default function VitalSignsPage() {
 
       {/* Chart */}
       {chartData.length > 0 && (
-        <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', mb: 3 }}>
+        <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', mb: 3 }}>
           <CardContent sx={{ p: 3 }}>
             <Typography fontWeight={700} fontSize={15} mb={2}>Biểu đồ theo dõi</Typography>
             <ResponsiveContainer width="100%" height={220}>
               <AreaChart data={chartData}>
                 <defs>
-                  {[['bp','#DC2626'],['hr','#0D9488'],['spo2','#059669']].map(([k,c]) => (
+                  {[['bp','#DC2626'],['hr','#557C68'],['spo2','#059669']].map(([k,c]) => (
                     <linearGradient key={k} id={`g-${k}`} x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor={c} stopOpacity={0.12} /><stop offset="95%" stopColor={c} stopOpacity={0} />
                     </linearGradient>
@@ -129,10 +136,10 @@ export default function VitalSignsPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
                 <XAxis dataKey="date" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                <RTooltip contentStyle={{ borderRadius: 12, border: '1px solid #E2E8F0', fontSize: 12 }} />
+                <RTooltip contentStyle={{ borderRadius: 12, border: '1px solid #E5E7EB', fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Area type="monotone" dataKey="Huyết áp" stroke="#DC2626" fill="url(#g-bp)" strokeWidth={2} dot={false} />
-                <Area type="monotone" dataKey="Nhịp tim" stroke="#0D9488" fill="url(#g-hr)" strokeWidth={2} dot={false} />
+                <Area type="monotone" dataKey="Nhịp tim" stroke="#557C68" fill="url(#g-hr)" strokeWidth={2} dot={false} />
                 <Area type="monotone" dataKey="SpO2" stroke="#059669" fill="url(#g-spo2)" strokeWidth={2} dot={false} />
               </AreaChart>
             </ResponsiveContainer>
@@ -140,12 +147,17 @@ export default function VitalSignsPage() {
         </Card>
       )}
 
-      <DataTable columns={COLUMNS} rows={vitalSigns} total={vitalSigns.length} page={0} onPageChange={() => {}}
-        isLoading={isLoading && !!selectedElderly} renderCell={renderCell} />
+      {isError && selectedElderly ? (
+        <ErrorState title="Không tải được chỉ số" description="Vui lòng thử lại." onRetry={refetch} minHeight={220} />
+      ) : (
+        <DataTable columns={COLUMNS} rows={vitalSigns} total={vitalSigns.length} page={0} onPageChange={() => {}}
+          isLoading={isLoading && !!selectedElderly} renderCell={renderCell} />
+      )}
 
       <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} formId="vital-form"
-        title={editing ? 'Cập nhật chỉ số' : 'Thêm chỉ số sức khỏe'} submitLabel={editing ? 'Cập nhật' : 'Thêm'} isSubmitting={isSubmitting}>
+        title={editing ? 'Cập nhật chỉ số' : 'Thêm chỉ số sức khỏe'} submitLabel={editing ? 'Cập nhật' : 'Thêm'} isSubmitting={isSubmitting || isCreating || isUpdating}>
         <form id="vital-form" onSubmit={handleSubmit(onSubmit)}>
+          {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
           <Grid container spacing={2}>
             <Grid item xs={12}><TextField fullWidth label="Thời gian đo" type="datetime-local" InputLabelProps={{ shrink: true }} {...register('recordedAt')} /></Grid>
             <Grid item xs={6}><TextField fullWidth label="Huyết áp tâm thu" type="number" {...register('bloodPressureSystolic')} /></Grid>

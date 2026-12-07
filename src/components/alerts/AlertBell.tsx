@@ -1,0 +1,170 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { MouseEvent } from 'react';
+import {
+  Alert as MuiAlert, Badge, Box, Button, Divider, IconButton, Menu, MenuItem, Snackbar, Tooltip, Typography, alpha,
+} from '@mui/material';
+import { NotificationsActive, OpenInNew, DoneAll } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
+import { listAlerts, markAlertRead, unreadCount } from '../../api/alerts';
+import { useAlertStream } from '../../hooks/useAlertStream';
+import { useAppSelector } from '../../hooks/redux';
+import { formatVnDateTime } from '../../utils/datetime';
+import type { Alert } from '../../types/eldercare';
+import { SeverityChip } from '../v1/ui';
+
+export default function AlertBell() {
+  const user = useAppSelector((s) => s.auth.user);
+  const navigate = useNavigate();
+  const [unread, setUnread] = useState(0);
+  const [recent, setRecent] = useState<Alert[]>([]);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [toast, setToast] = useState<Alert | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const [count, page] = await Promise.all([
+        unreadCount(),
+        listAlerts({ page: 0, size: 5, sort: 'createdAt,desc' }),
+      ]);
+      setUnread(count ?? 0);
+      setRecent(page.content ?? []);
+    } catch {
+      // Không làm hỏng layout nếu API cảnh báo tạm lỗi.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user?.id) load();
+  }, [user?.id, load]);
+
+  const onIncoming = useCallback((alert: Alert) => {
+    setRecent((prev) => [alert, ...prev.filter((a) => a.id !== alert.id)].slice(0, 6));
+    if (alert.status === 'UNREAD') setUnread((c) => c + 1);
+    setToast(alert);
+  }, []);
+
+  const { connected } = useAlertStream(onIncoming, Boolean(user?.id));
+
+  const handleOpen = (e: MouseEvent<HTMLElement>) => {
+    setAnchorEl(e.currentTarget);
+    load();
+  };
+
+  const handleClickAlert = async (alert: Alert) => {
+    setAnchorEl(null);
+    if (alert.status === 'UNREAD') {
+      try {
+        const updated = await markAlertRead(alert.id);
+        setRecent((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
+        setUnread((c) => Math.max(0, c - 1));
+      } catch {
+        // ignore
+      }
+    }
+    navigate('/alerts');
+  };
+
+  const handleMarkAllVisible = async () => {
+    const unreadAlerts = recent.filter((a) => a.status === 'UNREAD');
+    await Promise.allSettled(unreadAlerts.map((a) => markAlertRead(a.id)));
+    setRecent((prev) => prev.map((a) => (a.status === 'UNREAD' ? { ...a, status: 'READ' } : a)));
+    setUnread((c) => Math.max(0, c - unreadAlerts.length));
+  };
+
+  const toastSeverity = toast?.severity === 'HIGH' ? 'error' : toast?.severity === 'MEDIUM' ? 'warning' : 'info';
+
+  return (
+    <>
+      <Tooltip title={connected ? 'Cảnh báo (realtime đang kết nối)' : 'Cảnh báo'}>
+        <IconButton
+          size="small"
+          aria-label="Mở trung tâm cảnh báo"
+          onClick={handleOpen}
+          sx={{
+            width: 38, height: 38, bgcolor: '#F1F5F9', border: '1px solid #E5E7EB', borderRadius: '11px',
+            '&:hover': { bgcolor: '#FEF2F2', borderColor: '#EF4444' },
+          }}
+        >
+          <Badge badgeContent={unread || 0} color="error" max={99}>
+            <NotificationsActive sx={{ fontSize: 18, color: unread > 0 ? '#DC2626' : '#64748B' }} />
+          </Badge>
+        </IconButton>
+      </Tooltip>
+
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={() => setAnchorEl(null)}
+        transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+        anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+        PaperProps={{ sx: { mt: 1, minWidth: 360, maxWidth: 420 } }}
+      >
+        <Box sx={{ px: 2.5, py: 2, borderBottom: '1px solid #E5E7EB', display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box sx={{ flex: 1 }}>
+            <Typography fontWeight={800} fontSize={14}>Trung tâm cảnh báo</Typography>
+            <Typography fontSize={11.5} color="text.secondary">
+              {connected ? 'Realtime đang kết nối' : 'Đang kết nối lại…'}
+            </Typography>
+          </Box>
+          {unread > 0 && (
+            <Button size="small" startIcon={<DoneAll sx={{ fontSize: 15 }} />} onClick={handleMarkAllVisible} sx={{ fontSize: 11.5, textTransform: 'none' }}>
+              Đọc hết
+            </Button>
+          )}
+        </Box>
+
+        {recent.length === 0 ? (
+          <Box sx={{ px: 2.5, py: 4, textAlign: 'center' }}>
+            <Typography fontSize={13} color="text.secondary">Không có cảnh báo mới</Typography>
+          </Box>
+        ) : (
+          recent.map((a) => (
+            <MenuItem
+              key={a.id}
+              onClick={() => handleClickAlert(a)}
+              sx={{ alignItems: 'flex-start', py: 1.3, px: 2, gap: 1.2, borderBottom: '1px solid #F1F5F9', bgcolor: a.status === 'UNREAD' ? alpha('#EF4444', 0.025) : 'transparent' }}
+            >
+              <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: a.status === 'UNREAD' ? '#DC2626' : '#CBD5E1', mt: 0.8, flexShrink: 0 }} />
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, mb: 0.3 }}>
+                  <SeverityChip severity={a.severity} label={a.severityLabel} />
+                  <Typography fontSize={10.5} color="text.disabled" noWrap>{formatVnDateTime(a.createdAt)}</Typography>
+                </Box>
+                <Typography fontSize={13} fontWeight={a.status === 'UNREAD' ? 700 : 600} noWrap>{a.title}</Typography>
+                <Typography fontSize={12} color="text.secondary" noWrap>{a.message}</Typography>
+                {a.elderlyName && <Typography fontSize={11} color="text.disabled" noWrap>{a.elderlyName}</Typography>}
+              </Box>
+            </MenuItem>
+          ))
+        )}
+
+        <Divider />
+        <MenuItem
+          onClick={() => { setAnchorEl(null); navigate('/alerts'); }}
+          sx={{ justifyContent: 'center', py: 1.2, gap: 0.8 }}
+        >
+          <OpenInNew sx={{ fontSize: 15, color: '#557C68' }} />
+          <Typography fontSize={13} color="primary.main" fontWeight={700}>Xem tất cả cảnh báo</Typography>
+        </MenuItem>
+      </Menu>
+
+      <Snackbar
+        open={Boolean(toast)}
+        autoHideDuration={5000}
+        onClose={() => setToast(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        <MuiAlert
+          severity={toastSeverity}
+          variant="filled"
+          onClose={() => setToast(null)}
+          sx={{ borderRadius: '12px', boxShadow: '0 12px 32px rgba(15,23,42,0.25)', cursor: 'pointer' }}
+          onClick={() => { if (toast) handleClickAlert(toast); }}
+        >
+          <Typography fontWeight={700} fontSize={13}>{toast?.title}</Typography>
+          <Typography fontSize={12}>{toast?.message}</Typography>
+        </MuiAlert>
+      </Snackbar>
+    </>
+  );
+}

@@ -35,19 +35,19 @@ export default function PublicLayout() {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: '#F4F7F9' }}>
-      <AppBar position="fixed" elevation={0} sx={{ bgcolor: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(226,232,240,0.7)', color: '#0F172A' }}>
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: '#F8F7F2' }}>
+      <AppBar position="fixed" elevation={0} sx={{ bgcolor: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', borderBottom: '1px solid rgba(226,232,240,0.7)', color: '#243B53' }}>
         <Container maxWidth="lg">
           <Toolbar sx={{ px: '0 !important', gap: 2, minHeight: '72px !important' }}>
             <Box onClick={() => navigate('/home')} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, cursor: 'pointer', flexGrow: { xs: 1, md: 0 } }}>
-              <Box sx={{ width: 38, height: 38, borderRadius: '12px', background: 'linear-gradient(135deg,#0D9488,#10B981)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 16px rgba(13,148,136,0.35)' }}>
+              <Box sx={{ width: 38, height: 38, borderRadius: '12px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 16px rgba(13,148,136,0.35)' }}>
                 <Favorite sx={{ color: '#fff', fontSize: 19 }} />
               </Box>
-              <Typography sx={{ fontWeight: 800, fontSize: 19, background: 'linear-gradient(135deg,#0D9488,#10B981)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ElderCare</Typography>
+              <Typography sx={{ fontWeight: 800, fontSize: 19, background: 'linear-gradient(135deg,#557C68,#7FA38A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ElderCare</Typography>
             </Box>
             <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 0.5, flex: 1, justifyContent: 'center' }}>
               {navLinks.map((link) => (
-                <Button key={link.path} onClick={() => navigate(link.path)} sx={{ color: location.pathname === link.path ? '#0D9488' : '#475569', fontWeight: location.pathname === link.path ? 700 : 500, fontSize: 13.5, borderRadius: '10px', px: 1.8, bgcolor: location.pathname === link.path ? alpha('#0D9488', 0.08) : 'transparent', '&:hover': { bgcolor: alpha('#0D9488', 0.06), color: '#0D9488' } }}>
+                <Button key={link.path} onClick={() => navigate(link.path)} sx={{ color: location.pathname === link.path ? '#557C68' : '#475569', fontWeight: location.pathname === link.path ? 700 : 500, fontSize: 13.5, borderRadius: '10px', px: 1.8, bgcolor: location.pathname === link.path ? alpha('#557C68', 0.08) : 'transparent', '&:hover': { bgcolor: alpha('#557C68', 0.06), color: '#557C68' } }}>
                   {link.label}
                 </Button>
               ))}
@@ -55,19 +55,19 @@ export default function PublicLayout() {
             <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, alignItems: 'center' }}>
               {isAuthenticated ? (
                 <>
-                  <Button variant="text" startIcon={<Dashboard fontSize="small" />} onClick={() => navigate('/')} sx={{ color: '#475569', fontSize: 13, '&:hover': { color: '#0D9488' } }}>Dashboard</Button>
+                  <Button variant="text" startIcon={<Dashboard fontSize="small" />} onClick={() => navigate('/')} sx={{ color: '#475569', fontSize: 13, '&:hover': { color: '#557C68' } }}>Dashboard</Button>
                   <Box onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', p: 0.5, borderRadius: '10px', '&:hover': { bgcolor: '#F1F5F9' } }}>
-                    <Avatar sx={{ width: 32, height: 32, background: 'linear-gradient(135deg,#0D9488,#10B981)', fontSize: 12, fontWeight: 700 }}>
+                    <Avatar sx={{ width: 32, height: 32, background: 'linear-gradient(135deg,#557C68,#7FA38A)', fontSize: 12, fontWeight: 700 }}>
                       {user?.username?.[0]?.toUpperCase()}
                     </Avatar>
-                    <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#0F172A' }}>{user?.username}</Typography>
+                    <Typography sx={{ fontSize: 13, fontWeight: 600, color: '#243B53' }}>{user?.username}</Typography>
                   </Box>
                 </>
               ) : (
                 <>
-                  <Button variant="text" startIcon={<AdminPanelSettings fontSize="small" />} onClick={() => navigate('/login')} sx={{ color: '#475569', fontSize: 13, '&:hover': { color: '#0D9488' } }}>Quản trị</Button>
-                  <Button variant="outlined" onClick={() => navigate('/login')} sx={{ borderColor: '#D9E2EC', color: '#334155', borderRadius: '10px', px: 2.2, '&:hover': { borderColor: '#0D9488', color: '#0D9488', bgcolor: 'transparent' } }}>Đăng nhập</Button>
-                  <Button variant="contained" onClick={() => navigate('/register')} sx={{ background: 'linear-gradient(135deg,#0D9488,#10B981)', borderRadius: '10px', px: 2.5, boxShadow: '0 6px 18px rgba(13,148,136,0.3)', '&:hover': { background: 'linear-gradient(135deg,#0B7A70,#059669)', boxShadow: '0 8px 24px rgba(13,148,136,0.42)' } }}>Bắt đầu ngay</Button>
+                  <Button variant="text" startIcon={<AdminPanelSettings fontSize="small" />} onClick={() => navigate('/login')} sx={{ color: '#475569', fontSize: 13, '&:hover': { color: '#557C68' } }}>Quản trị</Button>
+                  <Button variant="outlined" onClick={() => navigate('/login')} sx={{ borderColor: '#D9E2EC', color: '#334155', borderRadius: '10px', px: 2.2, '&:hover': { borderColor: '#557C68', color: '#557C68', bgcolor: 'transparent' } }}>Đăng nhập</Button>
+                  <Button variant="contained" onClick={() => navigate('/register')} sx={{ background: 'linear-gradient(135deg,#557C68,#7FA38A)', borderRadius: '10px', px: 2.5, boxShadow: '0 6px 18px rgba(13,148,136,0.3)', '&:hover': { background: 'linear-gradient(135deg,#446354,#059669)', boxShadow: '0 8px 24px rgba(13,148,136,0.42)' } }}>Bắt đầu ngay</Button>
                 </>
               )}
             </Box>
@@ -79,7 +79,7 @@ export default function PublicLayout() {
       <Drawer anchor="right" open={mobileOpen} onClose={() => setMobileOpen(false)} PaperProps={{ sx: { width: 290, p: 2, backgroundImage: 'none' } }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ width: 32, height: 32, borderRadius: '10px', background: 'linear-gradient(135deg,#0D9488,#10B981)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Box sx={{ width: 32, height: 32, borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Favorite sx={{ color: '#fff', fontSize: 16 }} />
             </Box>
             <Typography fontWeight={800} fontSize={16}>ElderCare</Typography>
@@ -88,8 +88,8 @@ export default function PublicLayout() {
         </Box>
         <List>
           {navLinks.map((link) => (
-            <ListItemButton key={link.path} onClick={() => { navigate(link.path); setMobileOpen(false); }} sx={{ borderRadius: '12px', mb: 0.6, py: 1, bgcolor: location.pathname === link.path ? alpha('#0D9488', 0.1) : 'transparent' }}>
-              <ListItemText primary={link.label} primaryTypographyProps={{ fontWeight: location.pathname === link.path ? 700 : 500, color: location.pathname === link.path ? '#0D9488' : '#0F172A', fontSize: 14 }} />
+            <ListItemButton key={link.path} onClick={() => { navigate(link.path); setMobileOpen(false); }} sx={{ borderRadius: '12px', mb: 0.6, py: 1, bgcolor: location.pathname === link.path ? alpha('#557C68', 0.1) : 'transparent' }}>
+              <ListItemText primary={link.label} primaryTypographyProps={{ fontWeight: location.pathname === link.path ? 700 : 500, color: location.pathname === link.path ? '#557C68' : '#243B53', fontSize: 14 }} />
             </ListItemButton>
           ))}
         </List>
@@ -103,7 +103,7 @@ export default function PublicLayout() {
           ) : (
             <>
               <Button fullWidth variant="outlined" onClick={() => { navigate('/login'); setMobileOpen(false); }} sx={{ borderRadius: '11px', py: 1.2 }}>Đăng nhập</Button>
-              <Button fullWidth variant="contained" onClick={() => { navigate('/register'); setMobileOpen(false); }} sx={{ borderRadius: '11px', py: 1.2, background: 'linear-gradient(135deg,#0D9488,#10B981)' }}>Bắt đầu ngay</Button>
+              <Button fullWidth variant="contained" onClick={() => { navigate('/register'); setMobileOpen(false); }} sx={{ borderRadius: '11px', py: 1.2, background: 'linear-gradient(135deg,#557C68,#7FA38A)' }}>Bắt đầu ngay</Button>
             </>
           )}
         </Box>
@@ -125,7 +125,7 @@ export default function PublicLayout() {
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
         PaperProps={{ sx: { mt: 1, minWidth: 200, borderRadius: '12px', boxShadow: '0 4px 20px rgba(0,0,0,0.1)' } }}
       >
-        <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid #EDF1F5' }}>
+        <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid #E5E7EB' }}>
           <Typography fontWeight={700} fontSize={14}>{user?.username}</Typography>
           <Typography fontSize={12} color="text.secondary">{user?.email}</Typography>
         </Box>

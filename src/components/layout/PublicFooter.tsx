@@ -22,7 +22,7 @@ const serviceLinks = [
 function NavButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <Box onClick={onClick} sx={{ display: 'flex', alignItems: 'center', gap: 0.8, py:  0.45, cursor: 'pointer', transition: 'all 0.18s', '&:hover': { color: '#2CE5C7', transform: 'translateX(3px)' } }}>
-      <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: '#0D9488', opacity: 0.7, flexShrink: 0 }} />
+      <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: '#557C68', opacity: 0.7, flexShrink: 0 }} />
       <Typography fontSize={13.5}>{label}</Typography>
     </Box>
   );
@@ -39,7 +39,7 @@ export default function PublicFooter() {
           {/* Brand */}
           <Box sx={{ mb: { xs: 2, md: 0 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb:  2 }}>
-              <Box sx={{ width: 40, height: 40, borderRadius: '12px', background: 'linear-gradient(135deg, #0D9488, #10B981)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 24px rgba(13,148,136,0.4)' }}>
+              <Box sx={{ width: 40, height: 40, borderRadius: '12px', background: 'linear-gradient(135deg, #557C68, #7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 24px rgba(13,148,136,0.4)' }}>
                 <Favorite sx={{ color: '#fff', fontSize: 20 }} />
               </Box>
               <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: 19 }}>ElderCare</Typography>
@@ -69,15 +69,15 @@ export default function PublicFooter() {
           <Box>
             <Typography sx={{ color: '#fff', fontWeight: 700, fontSize: 14.5, mb:  2 }}>Liên hệ</Typography>
             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.2, mb:  1.4 }}>
-              <LocationOn sx={{ fontSize: 17, color: '#0D9488', mt:  0.3 }} />
+              <LocationOn sx={{ fontSize: 17, color: '#557C68', mt:  0.3 }} />
               <Typography fontSize={13.5} lineHeight={1.6}>Số 123 Đường Lê Lợi, Quận 1, TP. HCM</Typography>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, mb:  1.4 }}>
-              <Phone sx={{ fontSize: 16, color: '#0D9488' }} />
+              <Phone sx={{ fontSize: 16, color: '#557C68' }} />
               <Typography fontSize={13.5}>(028) 3822 3456</Typography>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-              <Email sx={{ fontSize: 16, color: '#0D9488' }} />
+              <Email sx={{ fontSize: 16, color: '#557C68' }} />
               <Typography fontSize={13.5}>hello@eldercare.vn</Typography>
             </Box>
           </Box>

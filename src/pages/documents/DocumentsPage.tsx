@@ -6,6 +6,7 @@ import type { Document } from '../../types';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import ErrorState from '../../components/common/ErrorState';
 import { docTypeLabel } from '../../utils/labels';
 
 const COLUMNS = [
@@ -21,7 +22,7 @@ const TYPE_COLORS: Record<string, string> = {
   LAB_RESULT: '#DC2626',
   PRESCRIPTION: '#D97706',
   REPORT: '#0EA5E9',
-  ID_DOCUMENT: '#0D9488',
+  ID_DOCUMENT: '#557C68',
   OTHER: '#64748B',
 };
 
@@ -33,7 +34,7 @@ export default function DocumentsPage() {
   const [search, setSearch] = useState('');
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
-  const { data, isLoading } = useGetDocumentsQuery({ page, size: 10, title: search || undefined });
+  const { data, isLoading, isError, refetch } = useGetDocumentsQuery({ page, size: 10, title: search || undefined });
   const { data: elderlyData } = useGetElderliesQuery({ page: 0, size: 500 });
   const [remove] = useDeleteDocumentMutation();
 
@@ -53,7 +54,7 @@ export default function DocumentsPage() {
             {row.fileUrl && (
               <Tooltip title="Mở tệp">
                 <IconButton size="small" component="a" href={row.fileUrl} target="_blank" rel="noreferrer"
-                  sx={{ width: 28, height: 28, bgcolor: alpha('#0D9488', 0.1), color: '#0D9488' }}>
+                  sx={{ width: 28, height: 28, bgcolor: alpha('#557C68', 0.1), color: '#557C68' }}>
                   <OpenInNew fontSize="small" />
                 </IconButton>
               </Tooltip>
@@ -66,7 +67,7 @@ export default function DocumentsPage() {
         );
       case 'type':
         return (
-          <Chip size="small" label={docTypeLabel(row.type || 'OTHER')} sx={{ bgcolor: `${(TYPE_COLORS[row.type] ?? '#E2E8F0')}22`, color: TYPE_COLORS[row.type] ?? '#475569', fontWeight: 600, fontSize: 11, height: 22 }} />
+          <Chip size="small" label={docTypeLabel(row.type || 'OTHER')} sx={{ bgcolor: `${(TYPE_COLORS[row.type] ?? '#E5E7EB')}22`, color: TYPE_COLORS[row.type] ?? '#475569', fontWeight: 600, fontSize: 11, height: 22 }} />
         );
       case 'fileSize':
         return <Typography fontSize={12.5}>{fmtSize(row.fileSize)}</Typography>;
@@ -90,9 +91,13 @@ export default function DocumentsPage() {
 
   return (
     <PageHeader title="Quản lý tài liệu" subtitle={`${total} bản ghi trong hệ thống`} badge="FILES">
-      <DataTable columns={COLUMNS} rows={docs} total={total} page={page} onPageChange={setPage}
-        isLoading={isLoading} search={search} onSearchChange={setSearch}
-        searchPlaceholder="Tìm theo tên file..." renderCell={renderCell} />
+      {isError ? (
+        <ErrorState title="Không tải được tài liệu" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
+      ) : (
+        <DataTable columns={COLUMNS} rows={docs} total={total} page={page} onPageChange={setPage}
+          isLoading={isLoading} search={search} onSearchChange={(v) => { setSearch(v); setPage(0); }}
+          searchPlaceholder="Tìm theo tên file..." renderCell={renderCell} />
+      )}
 
       <ConfirmDialog open={!!deleteId} onClose={() => setDeleteId(null)}
         onConfirm={async () => { await remove(deleteId!); setDeleteId(null); }} />

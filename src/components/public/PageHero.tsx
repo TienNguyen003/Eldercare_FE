@@ -33,7 +33,7 @@ export default function PageHero({ chip, title, subtitle, image, fallback, fade 
         <Chip
           label={chip}
           sx={{
-            bgcolor: 'rgba(13,148,136,0.25)', color: '#99F6E4', fontWeight: 700,
+            bgcolor: 'rgba(13,148,136,0.25)', color: '#DCEADE', fontWeight: 700,
             border: '1px solid rgba(94,234,212,0.3)', mb: 3,
           }}
         />

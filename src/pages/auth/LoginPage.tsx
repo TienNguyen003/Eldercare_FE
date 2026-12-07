@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Box, Card, TextField, Button, Typography, Alert, InputAdornment,
@@ -11,7 +12,9 @@ import {
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
-import { useLoginMutation } from '../../store/api/apiSlice';
+import { login, verifyTwoFactor } from '../../api/auth';
+import { errorMessage } from '../../api/client';
+import type { AuthResponse } from '../../types/eldercare';
 import { setCredentials } from '../../store/slices/authSlice';
 import { useAppDispatch } from '../../hooks/redux';
 
@@ -21,7 +24,7 @@ const schema = yup.object({
 });
 
 const features = [
-  { icon: <MonitorHeart />, text: 'Theo dõi sức khỏe 24/7', color: '#5EEAD4', bg: 'rgba(13,148,136,0.18)' },
+  { icon: <MonitorHeart />, text: 'Theo dõi sức khỏe 24/7', color: '#A8C5B5', bg: 'rgba(13,148,136,0.18)' },
   { icon: <LocalPharmacy />, text: 'Quản lý thuốc thông minh', color: '#FBBF24', bg: 'rgba(245,158,11,0.16)' },
   { icon: <Assignment />, text: 'Kế hoạch chăm sóc cá nhân hóa', color: '#6EE7B7', bg: 'rgba(16,185,129,0.16)' },
   { icon: <Groups />, text: 'Kết nối gia đình dễ dàng', color: '#38BDF8', bg: 'rgba(14,165,233,0.16)' },
@@ -35,8 +38,8 @@ const communityAvatars = [
 ];
 
 const socialButtonSx = {
-  borderColor: '#E2E8F0',
-  color: '#0F172A',
+  borderColor: '#E5E7EB',
+  color: '#243B53',
   fontWeight: 600,
   fontSize: 13.5,
   py: 1.3,
@@ -48,23 +51,63 @@ const socialButtonSx = {
 export default function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [challengeToken, setChallengeToken] = useState<string | null>(null);
+  const [otp, setOtp] = useState('');
+  const [isVerifying, setIsVerifying] = useState(false);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const [login, { isLoading }] = useLoginMutation();
   const { register, handleSubmit, formState: { errors } } = useForm({ resolver: yupResolver(schema) });
+
+  const finishLogin = (auth: AuthResponse) => {
+    if (!auth.accessToken || !auth.refreshToken) {
+      setError('Không nhận được token đăng nhập. Vui lòng thử lại.');
+      return;
+    }
+    dispatch(setCredentials({
+      user: auth.user,
+      accessToken: auth.accessToken,
+      refreshToken: auth.refreshToken,
+    }));
+    // Điều hướng theo vai trò: ADMIN → Dashboard, CAREGIVER → Ngày làm việc, FAMILY → Cổng gia đình
+    const roles = auth.user.roles?.map((r) => r.name) ?? [];
+    if (roles.includes('ADMIN') || roles.includes('SUPER_ADMIN')) navigate('/');
+    else if (roles.includes('CAREGIVER') || roles.includes('DOCTOR') || roles.includes('STAFF')) navigate('/my-day');
+    else navigate('/my-family');
+  };
 
   const onSubmit = async (values: { username: string; password: string }) => {
     setError('');
+    setIsLoading(true);
     try {
-      const res = await login(values).unwrap();
-      dispatch(setCredentials({ user: res.data.user, accessToken: res.data.accessToken, refreshToken: res.data.refreshToken }));
-      // Điều hướng theo vai trò: ADMIN → Dashboard, CAREGIVER → Ngày làm việc, FAMILY → Người thân của tôi
-      const roles = res.data.user.roles?.map((r) => r.name) ?? [];
-      if (roles.includes('ADMIN')) navigate('/');
-      else if (roles.includes('CAREGIVER')) navigate('/my-day');
-      else navigate('/my-family');
-    } catch {
-      setError('Tên đăng nhập hoặc mật khẩu không đúng');
+      const auth = await login(values);
+      if (auth.requiresTwoFactor && auth.twoFactorChallengeToken) {
+        // Không lưu token khi còn bước 2FA.
+        setChallengeToken(auth.twoFactorChallengeToken);
+        setOtp('');
+        return;
+      }
+      finishLogin(auth);
+    } catch (err) {
+      setError(errorMessage(err) || 'Tên đăng nhập hoặc mật khẩu không đúng');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const onVerifyOtp = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!challengeToken) return;
+    setError('');
+    setIsVerifying(true);
+    try {
+      const auth = await verifyTwoFactor({ challengeToken, otp: otp.trim() });
+      setChallengeToken(null);
+      finishLogin(auth);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setIsVerifying(false);
     }
   };
 
@@ -81,19 +124,19 @@ export default function LoginPage() {
       {/* Left brand panel */}
       <Box sx={{ display: { xs: 'none', md: 'flex' }, flex: 1, flexDirection: 'column', justifyContent: 'center', px: { md: 6, lg: 8 }, position: 'relative', zIndex: 1, maxWidth: 600 }}>
         <Stack direction="row" spacing={1.5} alignItems="center" mb={5}>
-          <Box sx={{ width: 46, height: 46, borderRadius: '14px', background: 'linear-gradient(135deg,#0D9488,#10B981)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 30px rgba(13,148,136,0.5)' }}>
+          <Box sx={{ width: 46, height: 46, borderRadius: '14px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 30px rgba(13,148,136,0.5)' }}>
             <Favorite sx={{ color: '#fff', fontSize: 23 }} />
           </Box>
           <Box>
             <Typography sx={{ color: '#fff', fontWeight: 800, fontSize: 21, lineHeight: 1.1 }}>ElderCare</Typography>
-            <Typography sx={{ color: '#5EEAD4', fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 600 }}>Chăm sóc tận tâm</Typography>
+            <Typography sx={{ color: '#A8C5B5', fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 600 }}>Chăm sóc tận tâm</Typography>
           </Box>
         </Stack>
 
-        <Chip label="Chào mừng trở lại" sx={{ bgcolor: 'rgba(13,148,136,0.2)', color: '#5EEAD4', fontWeight: 600, alignSelf: 'flex-start', mb: 2, border: '1px solid rgba(94,234,212,0.25)' }} />
+        <Chip label="Chào mừng trở lại" sx={{ bgcolor: 'rgba(13,148,136,0.2)', color: '#A8C5B5', fontWeight: 600, alignSelf: 'flex-start', mb: 2, border: '1px solid rgba(94,234,212,0.25)' }} />
         <Typography variant="h2" fontWeight={800} sx={{ color: '#fff', lineHeight: 1.2, mb: 2, fontSize: 36 }}>
           Chăm sóc tốt hơn,{' '}
-          <Box component="span" sx={{ background: 'linear-gradient(135deg,#5EEAD4,#6EE7B7)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>quản lý thông minh hơn</Box>
+          <Box component="span" sx={{ background: 'linear-gradient(135deg,#A8C5B5,#6EE7B7)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>quản lý thông minh hơn</Box>
         </Typography>
         <Typography sx={{ color: '#94A3B8', fontSize: 16, lineHeight: 1.8, maxWidth: 420, mb: 4 }}>
           Đăng nhập để quản lý hệ thống chăm sóc người cao tuổi một cách toàn diện và hiệu quả.
@@ -104,7 +147,7 @@ export default function LoginPage() {
             <Stack key={f.text} direction="row" spacing={1.5} alignItems="center">
               <Box sx={{ width: 38, height: 38, borderRadius: '11px', background: `${f.bg}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: `${f.color}` }}>{f.icon}</Box>
               <Typography sx={{ color: '#CBD5E1', fontSize: 14 }}>{f.text}</Typography>
-              <CheckCircle sx={{ color: '#10B981', fontSize: 17, ml: 'auto' }} />
+              <CheckCircle sx={{ color: '#7FA38A', fontSize: 17, ml: 'auto' }} />
             </Stack>
           ))}
         </Stack>
@@ -112,10 +155,10 @@ export default function LoginPage() {
         <Box sx={{ mt: 5, p: 2, borderRadius: '16px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', gap: 2 }}>
           <Box sx={{ display: 'flex' }}>
             {communityAvatars.map((a, i) => (
-              <Avatar key={a.src} src={a.src} sx={{ width: 30, height: 30, ml: i > 0 ? -1 : 0, border: '2px solid #0B1220', bgcolor: '#0D9488', fontSize: 12 }}>{a.fallback}</Avatar>
+              <Avatar key={a.src} src={a.src} sx={{ width: 30, height: 30, ml: i > 0 ? -1 : 0, border: '2px solid #0B1220', bgcolor: '#557C68', fontSize: 12 }}>{a.fallback}</Avatar>
             ))}
           </Box>
-          <Typography sx={{ color: '#E2E8F0', fontSize: 12.5, fontWeight: 600 }}>500+ người cao tuổi đang được chăm sóc mỗi ngày</Typography>
+          <Typography sx={{ color: '#E5E7EB', fontSize: 12.5, fontWeight: 600 }}>500+ người cao tuổi đang được chăm sóc mỗi ngày</Typography>
         </Box>
       </Box>
 
@@ -133,34 +176,74 @@ export default function LoginPage() {
           </Box>
 
           <Box sx={{ display: { xs: 'flex', md: 'none' }, alignItems: 'center', gap: 1, mb: 2 }}>
-            <Box sx={{ width: 38, height: 38, borderRadius: '11px', background: 'linear-gradient(135deg,#0D9488,#10B981)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Box sx={{ width: 38, height: 38, borderRadius: '11px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Favorite sx={{ color: '#fff', fontSize: 19 }} />
             </Box>
-            <Typography sx={{ fontWeight: 800, fontSize: 17, background: 'linear-gradient(135deg,#0D9488,#10B981)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ElderCare</Typography>
+            <Typography sx={{ fontWeight: 800, fontSize: 17, background: 'linear-gradient(135deg,#557C68,#7FA38A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ElderCare</Typography>
           </Box>
 
-          <Typography variant="h5" fontWeight={800} mb={0.5}>Đăng nhập</Typography>
-          <Typography color="text.secondary" fontSize={13.5} mb={3}>Nhập thông tin tài khoản của bạn để tiếp tục</Typography>
+          {challengeToken ? (
+            <>
+              <Typography variant="h5" fontWeight={800} mb={0.5}>Xác thực 2 lớp</Typography>
+              <Typography color="text.secondary" fontSize={13.5} mb={3}>
+                Nhập mã OTP 6 số đã gửi tới email hoặc mã từ ứng dụng Authenticator.
+              </Typography>
 
-          {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>{error}</Alert>}
+              {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>{error}</Alert>}
 
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <TextField fullWidth label="Tên đăng nhập" margin="normal" {...register('username')}
-              error={!!errors.username} helperText={errors.username?.message}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }} />
-            <TextField fullWidth label="Mật khẩu" margin="normal" type={showPass ? 'text' : 'password'}
-              {...register('password')} error={!!errors.password} helperText={errors.password?.message}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
-              InputProps={{ endAdornment: <InputAdornment position="end"><IconButton onClick={() => setShowPass(!showPass)} size="small">{showPass ? <VisibilityOff /> : <Visibility />}</IconButton></InputAdornment> }} />
-            <Button fullWidth variant="contained" type="submit" size="large" disabled={isLoading}
-              sx={{ mt: 2.5, py: 1.6, fontWeight: 700, fontSize: 15, borderRadius: '13px', background: 'linear-gradient(135deg,#0D9488,#10B981)', boxShadow: '0 8px 24px rgba(13,148,136,0.35)', '&:hover': { transform: 'translateY(-1px)', background: 'linear-gradient(135deg,#0B7A70,#059669)' } }}>
-              {isLoading ? <CircularProgress size={22} color="inherit" /> : 'Đăng nhập'}
-            </Button>
-          </form>
+              <form onSubmit={onVerifyOtp}>
+                <TextField
+                  fullWidth
+                  label="Mã xác thực"
+                  margin="normal"
+                  autoFocus
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  inputProps={{ inputMode: 'numeric', maxLength: 6, style: { letterSpacing: 6, fontSize: 20, textAlign: 'center' } }}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+                />
+                <Button fullWidth variant="contained" type="submit" size="large" disabled={isVerifying || otp.trim().length < 6}
+                  sx={{ mt: 2.5, py: 1.6, fontWeight: 700, fontSize: 15, borderRadius: '13px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', boxShadow: '0 8px 24px rgba(13,148,136,0.35)' }}>
+                  {isVerifying ? <CircularProgress size={22} color="inherit" /> : 'Xác nhận'}
+                </Button>
+                <Button fullWidth onClick={() => { setChallengeToken(null); setOtp(''); setError(''); }} sx={{ mt: 1.2, color: '#64748B', textTransform: 'none' }}>
+                  Quay lại đăng nhập
+                </Button>
+              </form>
+            </>
+          ) : (
+            <>
+              <Typography variant="h5" fontWeight={800} mb={0.5}>Đăng nhập</Typography>
+              <Typography color="text.secondary" fontSize={13.5} mb={3}>Nhập thông tin tài khoản của bạn để tiếp tục</Typography>
 
-          <Divider sx={{ my: 2.5 }}>
-            <Typography fontSize={12} color="text.secondary">hoặc</Typography>
-          </Divider>
+              {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '12px' }}>{error}</Alert>}
+
+              <form onSubmit={handleSubmit(onSubmit)}>
+                <TextField fullWidth label="Tên đăng nhập" margin="normal" {...register('username')}
+                  error={!!errors.username} helperText={errors.username?.message}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }} />
+                <TextField fullWidth label="Mật khẩu" margin="normal" type={showPass ? 'text' : 'password'}
+                  {...register('password')} error={!!errors.password} helperText={errors.password?.message}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+                  InputProps={{ endAdornment: <InputAdornment position="end"><IconButton onClick={() => setShowPass(!showPass)} size="small">{showPass ? <VisibilityOff /> : <Visibility />}</IconButton></InputAdornment> }} />
+                <Box sx={{ textAlign: 'right', mt: 0.5 }}>
+                  <Link to="/forgot-password" style={{ color: '#557C68', fontWeight: 600, textDecoration: 'none', fontSize: 13 }}>
+                    Quên mật khẩu?
+                  </Link>
+                </Box>
+                <Button fullWidth variant="contained" type="submit" size="large" disabled={isLoading}
+                  sx={{ mt: 2.5, py: 1.6, fontWeight: 700, fontSize: 15, borderRadius: '13px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', boxShadow: '0 8px 24px rgba(13,148,136,0.35)', '&:hover': { transform: 'translateY(-1px)', background: 'linear-gradient(135deg,#446354,#059669)' } }}>
+                  {isLoading ? <CircularProgress size={22} color="inherit" /> : 'Đăng nhập'}
+                </Button>
+              </form>
+            </>
+          )}
+
+          {!challengeToken && (
+            <>
+              <Divider sx={{ my: 2.5 }}>
+                <Typography fontSize={12} color="text.secondary">hoặc</Typography>
+              </Divider>
 
           {/* Đăng nhập nhanh — logo thật của Google / Facebook / Apple */}
           <Stack spacing={1.5} my={2.5}>
@@ -210,12 +293,14 @@ export default function LoginPage() {
             </Button>
           </Stack>
 
-          <Box sx={{ textAlign: 'center' }}>
-            <Typography variant="body2" color="text.secondary">
-              Chưa có tài khoản?{' '}
-              <Link to="/register" style={{ color: '#0D9488', fontWeight: 700, textDecoration: 'none' }}>Đăng ký ngay</Link>
-            </Typography>
-          </Box>
+              <Box sx={{ textAlign: 'center' }}>
+                <Typography variant="body2" color="text.secondary">
+                  Chưa có tài khoản?{' '}
+                  <Link to="/register" style={{ color: '#557C68', fontWeight: 700, textDecoration: 'none' }}>Đăng ký ngay</Link>
+                </Typography>
+              </Box>
+            </>
+          )}
 
           <Box sx={{ textAlign: 'center', mt: 2 }}>
             <Button startIcon={<ArrowBack fontSize="small" />} onClick={() => navigate('/home')}

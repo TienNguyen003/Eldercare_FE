@@ -46,7 +46,7 @@ export default function GlobalSearch() {
           startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 17, color: '#94A3B8' }} /></InputAdornment>,
           endAdornment: q ? (
             <InputAdornment position="end">
-              <IconButton size="small" onClick={() => setQ('')} sx={{ width: 26, height: 26, color: '#94A3B8', '&:hover': { color: '#0D9488' } }}>
+              <IconButton size="small" onClick={() => setQ('')} sx={{ width: 26, height: 26, color: '#94A3B8', '&:hover': { color: '#557C68' } }}>
                 <Close sx={{ fontSize: 15 }} />
               </IconButton>
             </InputAdornment>
@@ -64,12 +64,12 @@ export default function GlobalSearch() {
       {open && canSearch && (
         <Box sx={{
           position: 'absolute', top: '100%', left: 0, right: 0, mt: 0.6, zIndex: 1300,
-          borderRadius: '14px', bgcolor: '#fff', border: '1px solid #E2E8F0',
+          borderRadius: '14px', bgcolor: '#fff', border: '1px solid #E5E7EB',
           boxShadow: '0 16px 40px rgba(15,23,42,0.18)', maxHeight: 430, overflowY: 'auto',
         }}>
           {loading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 3 }}>
-              <CircularProgress size={22} sx={{ color: '#0D9488' }} />
+              <CircularProgress size={22} sx={{ color: '#557C68' }} />
             </Box>
           ) : !anyResult ? (
             <Box sx={{ textAlign: 'center', py: 3 }}>
@@ -86,7 +86,7 @@ export default function GlobalSearch() {
                   </Box>
                   {elders.map((e) => (
                     <Box key={`e${e.id}`} onClick={() => go(`/elderly/${e.id}`)} sx={{ display: 'flex', alignItems: 'center', gap: 1.2, px: 1.8, py: 1, cursor: 'pointer', borderRadius: '8px', mx: 0.4, '&:hover': { bgcolor: alpha('#0EA5E9', 0.08) } }}>
-                      <People fontSize="small" sx={{ color: '#0D9488' }} />
+                      <People fontSize="small" sx={{ color: '#557C68' }} />
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography fontSize={13} fontWeight={600} noWrap>{e.fullName}</Typography>
                         <Typography fontSize={11} color="text.secondary" noWrap>{e.code ?? ''} · {e.gender ?? ''}</Typography>
@@ -118,7 +118,7 @@ export default function GlobalSearch() {
                   </Box>
                   {meds.map((m) => (
                     <Box key={`m${m.id}`} onClick={() => go('/medications')} sx={{ display: 'flex', alignItems: 'center', gap: 1.2, px: 1.8, py: 1, cursor: 'pointer', borderRadius: '8px', mx: 0.4, '&:hover': { bgcolor: alpha('#0EA5E9', 0.08) } }}>
-                      <LocalPharmacy fontSize="small" sx={{ color: '#10B981' }} />
+                      <LocalPharmacy fontSize="small" sx={{ color: '#7FA38A' }} />
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography fontSize={13} fontWeight={600} noWrap>{m.name}</Typography>
                         <Typography fontSize={11} color="text.secondary" noWrap>{m.category ?? ''} · {m.isActive ? 'Đang dùng' : 'Ngừng'}</Typography>

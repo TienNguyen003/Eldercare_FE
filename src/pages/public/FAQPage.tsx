@@ -56,17 +56,17 @@ export default function FAQPage() {
           {faqs.map((section) => (
             <Box key={section.category} mb={4}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
-                <Box sx={{ width: 4, height: 24, borderRadius: '2px', background: 'linear-gradient(135deg,#0D9488,#10B981)' }} />
-                <Typography fontWeight={800} fontSize={18} color="#0F172A">{section.category}</Typography>
+                <Box sx={{ width: 4, height: 24, borderRadius: '2px', background: 'linear-gradient(135deg,#557C68,#7FA38A)' }} />
+                <Typography fontWeight={800} fontSize={18} color="#243B53">{section.category}</Typography>
               </Box>
               {section.questions.map((item, i) => (
                 <Accordion key={i} expanded={expanded === `${section.category}-${i}`}
                   onChange={(_, v) => setExpanded(v ? `${section.category}-${i}` : false)}
-                  sx={{ mb: 1.5, border: '1px solid #E2E8F0', boxShadow: '0 1px 2px rgba(15,23,42,0.04)', '&.Mui-expanded': { boxShadow: '0 6px 24px rgba(13,148,136,0.12)', borderColor: '#99F6E4' } }}>
+                  sx={{ mb: 1.5, border: '1px solid #E5E7EB', boxShadow: '0 1px 2px rgba(15,23,42,0.04)', '&.Mui-expanded': { boxShadow: '0 6px 24px rgba(13,148,136,0.12)', borderColor: '#DCEADE' } }}>
                   <AccordionSummary expandIcon={<ExpandMore sx={{ color: '#64748B' }} />} sx={{ px: 3, py: 0.5, '& .MuiAccordionSummary-content': { my: 1.5 } }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <HelpOutline sx={{ fontSize: 18, color: '#0D9488', flexShrink: 0 }} />
-                      <Typography fontWeight={600} fontSize={14.5} color="#0F172A">{item.q}</Typography>
+                      <HelpOutline sx={{ fontSize: 18, color: '#557C68', flexShrink: 0 }} />
+                      <Typography fontWeight={600} fontSize={14.5} color="#243B53">{item.q}</Typography>
                     </Box>
                   </AccordionSummary>
                   <AccordionDetails sx={{ px: 3, pt: 0, pb: 2.5 }}>
@@ -80,14 +80,14 @@ export default function FAQPage() {
           ))}
 
           {/* Still have questions */}
-          <Card sx={{ borderRadius: '20px', background: 'linear-gradient(135deg, #0F172A, #123E3C)', mt: 4, border: 'none', boxShadow: '0 20px 45px rgba(15,23,42,0.25)' }}>
+          <Card sx={{ borderRadius: '20px', background: 'linear-gradient(135deg, #243B53, #123E3C)', mt: 4, border: 'none', boxShadow: '0 20px 45px rgba(15,23,42,0.25)' }}>
             <CardContent sx={{ p: 4, textAlign: 'center' }}>
               <Typography variant="h5" fontWeight={800} color="#fff" mb={1}>Vẫn còn thắc mắc?</Typography>
               <Typography color="#94A3B8" fontSize={15} mb={3}>Đội ngũ hỗ trợ của chúng tôi luôn sẵn sàng giải đáp</Typography>
               <Grid container spacing={2} justifyContent="center">
                 <Grid item xs={12} sm="auto">
                   <Button variant="contained" startIcon={<Phone />} onClick={() => navigate('/contact')}
-                    sx={{ background: 'linear-gradient(135deg,#0D9488,#10B981)', fontWeight: 700, px: 3, py: 1.5, borderRadius: '12px' }}>
+                    sx={{ background: 'linear-gradient(135deg,#557C68,#7FA38A)', fontWeight: 700, px: 3, py: 1.5, borderRadius: '12px' }}>
                     Gọi 1800 1234
                   </Button>
                 </Grid>

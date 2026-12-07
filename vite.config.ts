@@ -6,6 +6,6 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 3000,
-    host: '127.1.1.1'
+    host: 'localhost'
   }
 })

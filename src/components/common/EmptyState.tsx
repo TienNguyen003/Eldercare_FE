@@ -21,9 +21,9 @@ export default function EmptyState({ icon, title, description, action, minHeight
         sx={{
           width: 78, height: 78, borderRadius: '50%',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          bgcolor: alpha('#0D9488', 0.08),
-          border: `1px dashed ${alpha('#0D9488', 0.3)}`,
-          color: '#0D9488',
+          bgcolor: alpha('#557C68', 0.08),
+          border: `1px dashed ${alpha('#557C68', 0.3)}`,
+          color: '#557C68',
           '& svg': { fontSize: 34 },
         }}
       >

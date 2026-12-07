@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, IconButton, Tooltip, Avatar, Typography, Grid, TextField, MenuItem } from '@mui/material';
+import { Box, IconButton, Tooltip, Avatar, Typography, Grid, TextField, MenuItem, Alert } from '@mui/material';
 import { Edit, Delete, Visibility } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -13,6 +13,7 @@ import StatusChip from '../../components/common/StatusChip';
 import DataTable from '../../components/common/DataTable';
 import FormDialog from '../../components/common/FormDialog';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import ErrorState from '../../components/common/ErrorState';
 
 const schema = yup.object({
   fullName: yup.string().required('Bắt buộc'),
@@ -41,24 +42,27 @@ export default function ElderlyListPage() {
   const [editing, setEditing] = useState<Elderly | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
-  const { data, isLoading } = useGetElderliesQuery({ page, size: 10 });
-  const [createElderly] = useCreateElderlyMutation();
-  const [updateElderly] = useUpdateElderlyMutation();
+  const { data, isLoading, isError, refetch } = useGetElderliesQuery({ page, size: 10, q: search || undefined });
+  const [createElderly, { isLoading: isCreating }] = useCreateElderlyMutation();
+  const [updateElderly, { isLoading: isUpdating }] = useUpdateElderlyMutation();
   const [deleteElderly] = useDeleteElderlyMutation();
   const { register, handleSubmit, control, reset, formState: { errors, isSubmitting } } = useForm({ resolver: yupResolver(schema) });
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const elderlies = data?.data?.content ?? [];
   const total = data?.data?.totalElements ?? 0;
-  const filtered = elderlies.filter((e) =>
-    e.fullName?.toLowerCase().includes(search.toLowerCase()) || e.code?.includes(search)
-  );
 
-  const openCreate = () => { setEditing(null); reset({}); setDialogOpen(true); };
-  const openEdit = (e: Elderly) => { setEditing(e); reset(e as any); setDialogOpen(true); };
+  const openCreate = () => { setEditing(null); reset({}); setSubmitError(null); setDialogOpen(true); };
+  const openEdit = (e: Elderly) => { setEditing(e); reset(e as any); setSubmitError(null); setDialogOpen(true); };
   const onSubmit = async (values: any) => {
-    if (editing) await updateElderly({ id: editing.id, body: values });
-    else await createElderly(values);
-    setDialogOpen(false);
+    setSubmitError(null);
+    try {
+      if (editing) await updateElderly({ id: editing.id, body: values }).unwrap();
+      else await createElderly(values).unwrap();
+      setDialogOpen(false);
+    } catch (err: any) {
+      setSubmitError(err?.data?.message || 'Không thể lưu dữ liệu. Vui lòng thử lại.');
+    }
   };
 
   const renderCell = (row: Elderly, key: string) => {
@@ -66,7 +70,7 @@ export default function ElderlyListPage() {
       case 'fullName':
         return (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Avatar sx={{ width: 34, height: 34, background: 'linear-gradient(135deg, #0D9488, #10B981)', fontSize: 13, fontWeight: 700 }}>
+            <Avatar sx={{ width: 34, height: 34, background: 'linear-gradient(135deg, #557C68, #7FA38A)', fontSize: 13, fontWeight: 700 }}>
               {row.fullName?.[0]}
             </Avatar>
             <Typography fontWeight={600} fontSize={13.5}>{row.fullName}</Typography>
@@ -85,7 +89,7 @@ export default function ElderlyListPage() {
           <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
             <Tooltip title="Chi tiết">
               <IconButton size="small" onClick={() => navigate(`/elderly/${row.id}`)}
-                sx={{ bgcolor: '#EFF6FF', color: '#0D9488', '&:hover': { bgcolor: '#DBEAFE' } }}>
+                sx={{ bgcolor: '#EFF6FF', color: '#557C68', '&:hover': { bgcolor: '#DBEAFE' } }}>
                 <Visibility fontSize="small" />
               </IconButton>
             </Tooltip>
@@ -110,18 +114,23 @@ export default function ElderlyListPage() {
 
   return (
     <PageHeader title="Quản lý Người cao tuổi" subtitle={`Tổng cộng ${total} người đang quản lý`} action={{ label: 'Thêm mới', onClick: openCreate }}>
-      <DataTable
-        columns={COLUMNS} rows={filtered} total={total} page={page}
-        onPageChange={setPage} isLoading={isLoading}
-        search={search} onSearchChange={setSearch}
-        searchPlaceholder="Tìm theo tên, mã..."
-        renderCell={renderCell}
-      />
+      {isError ? (
+        <ErrorState title="Không tải được danh sách" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
+      ) : (
+        <DataTable
+          columns={COLUMNS} rows={elderlies} total={total} page={page}
+          onPageChange={setPage} isLoading={isLoading}
+          search={search} onSearchChange={(v) => { setSearch(v); setPage(0); }}
+          searchPlaceholder="Tìm theo tên, mã..."
+          renderCell={renderCell}
+        />
+      )}
 
       <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} formId="elderly-form"
         title={editing ? 'Cập nhật thông tin' : 'Thêm người cao tuổi mới'}
-        submitLabel={editing ? 'Cập nhật' : 'Thêm mới'} isSubmitting={isSubmitting}>
+        submitLabel={editing ? 'Cập nhật' : 'Thêm mới'} isSubmitting={isSubmitting || isCreating || isUpdating}>
         <form id="elderly-form" onSubmit={handleSubmit(onSubmit)}>
+          {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
           <Grid container spacing={2}>
             <Grid item xs={12}>
               <TextField fullWidth label="Họ và tên *" {...register('fullName')} error={!!errors.fullName} helperText={errors.fullName?.message} />

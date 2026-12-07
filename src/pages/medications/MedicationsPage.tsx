@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, IconButton, Tooltip, Typography, Grid, TextField, MenuItem, Chip } from '@mui/material';
+import { Box, IconButton, Tooltip, Typography, Grid, TextField, MenuItem, Chip, Alert } from '@mui/material';
 import { Edit, Delete, LocalPharmacy } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { useGetMedicationsQuery, useCreateMedicationMutation, useUpdateMedicationMutation, useDeleteMedicationMutation } from '../../store/api/apiSlice';
@@ -9,6 +9,7 @@ import StatusChip from '../../components/common/StatusChip';
 import DataTable from '../../components/common/DataTable';
 import FormDialog from '../../components/common/FormDialog';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import ErrorState from '../../components/common/ErrorState';
 
 const COLUMNS = [
   { key: 'name', label: 'Tên thuốc' },
@@ -26,11 +27,12 @@ export default function MedicationsPage() {
   const [editing, setEditing] = useState<Medication | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
-  const { data, isLoading } = useGetMedicationsQuery({ page, size: 10 });
-  const [create] = useCreateMedicationMutation();
-  const [update] = useUpdateMedicationMutation();
+  const { data, isLoading, isError, refetch } = useGetMedicationsQuery({ page, size: 10, q: search || undefined });
+  const [create, { isLoading: isCreating }] = useCreateMedicationMutation();
+  const [update, { isLoading: isUpdating }] = useUpdateMedicationMutation();
   const [remove] = useDeleteMedicationMutation();
   const { register, handleSubmit, control, reset, formState: { isSubmitting } } = useForm();
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const medications = data?.data?.content ?? [];
   const total = data?.data?.totalElements ?? 0;
@@ -38,12 +40,17 @@ export default function MedicationsPage() {
     m.name?.toLowerCase().includes(search.toLowerCase()) || m.genericName?.toLowerCase().includes(search.toLowerCase())
   );
 
-  const openCreate = () => { setEditing(null); reset({}); setDialogOpen(true); };
-  const openEdit = (m: Medication) => { setEditing(m); reset(m); setDialogOpen(true); };
+  const openCreate = () => { setEditing(null); reset({}); setSubmitError(null); setDialogOpen(true); };
+  const openEdit = (m: Medication) => { setEditing(m); reset(m); setSubmitError(null); setDialogOpen(true); };
   const onSubmit = async (values: any) => {
-    if (editing) await update({ id: editing.id, body: values });
-    else await create(values);
-    setDialogOpen(false);
+    setSubmitError(null);
+    try {
+      if (editing) await update({ id: editing.id, body: values }).unwrap();
+      else await create(values).unwrap();
+      setDialogOpen(false);
+    } catch (err: any) {
+      setSubmitError(err?.data?.message || 'Không thể lưu dữ liệu. Vui lòng thử lại.');
+    }
   };
 
   const renderCell = (row: Medication, key: string) => {
@@ -52,14 +59,14 @@ export default function MedicationsPage() {
         return (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Box sx={{ width: 34, height: 34, borderRadius: '10px', bgcolor: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <LocalPharmacy sx={{ fontSize: 16, color: '#0D9488' }} />
+              <LocalPharmacy sx={{ fontSize: 16, color: '#557C68' }} />
             </Box>
             <Typography fontWeight={600} fontSize={13.5}>{row.name}</Typography>
           </Box>
         );
       case 'category':
         return row.category ? (
-          <Chip label={row.category} size="small" sx={{ bgcolor: '#F5F3FF', color: '#10B981', fontWeight: 600, fontSize: 11, borderRadius: '8px' }} />
+          <Chip label={row.category} size="small" sx={{ bgcolor: '#F5F3FF', color: '#7FA38A', fontWeight: 600, fontSize: 11, borderRadius: '8px' }} />
         ) : '-';
       case 'unit':
         return row.unit ? (
@@ -91,18 +98,23 @@ export default function MedicationsPage() {
 
   return (
     <PageHeader title="Danh mục thuốc" subtitle={`${total} loại thuốc trong hệ thống`} action={{ label: 'Thêm thuốc', onClick: openCreate }}>
-      <DataTable
-        columns={COLUMNS} rows={filtered} total={total} page={page}
-        onPageChange={setPage} isLoading={isLoading}
-        search={search} onSearchChange={setSearch}
-        searchPlaceholder="Tìm theo tên thuốc..."
-        renderCell={renderCell}
-      />
+      {isError ? (
+        <ErrorState title="Không tải được danh sách" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
+      ) : (
+        <DataTable
+          columns={COLUMNS} rows={medications} total={total} page={page}
+          onPageChange={setPage} isLoading={isLoading}
+          search={search} onSearchChange={(v) => { setSearch(v); setPage(0); }}
+          searchPlaceholder="Tìm theo tên thuốc..."
+          renderCell={renderCell}
+        />
+      )}
 
       <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} formId="med-form"
         title={editing ? 'Cập nhật thuốc' : 'Thêm thuốc mới'}
-        submitLabel={editing ? 'Cập nhật' : 'Thêm'} isSubmitting={isSubmitting}>
+        submitLabel={editing ? 'Cập nhật' : 'Thêm'} isSubmitting={isSubmitting || isCreating || isUpdating}>
         <form id="med-form" onSubmit={handleSubmit(onSubmit)}>
+          {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
           <Grid container spacing={2}>
             <Grid item xs={12}><TextField fullWidth label="Tên thuốc *" {...register('name')} /></Grid>
             <Grid item xs={6}><TextField fullWidth label="Tên generic" {...register('genericName')} /></Grid>

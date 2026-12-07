@@ -1,0 +1,29 @@
+import { Box, CircularProgress, Typography } from '@mui/material';
+
+interface Props {
+  message?: string;
+  minHeight?: number;
+}
+
+export default function LoadingState({ message = 'Đang tải dữ liệu...', minHeight = 220 }: Props) {
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 1.5,
+        minHeight,
+        py: 4,
+      }}
+      role="status"
+      aria-live="polite"
+    >
+      <CircularProgress size={34} sx={{ color: 'primary.main' }} />
+      <Typography fontSize={14} color="text.secondary" fontWeight={500}>
+        {message}
+      </Typography>
+    </Box>
+  );
+}

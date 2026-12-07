@@ -7,10 +7,10 @@ import PublicLayout from '../components/layout/PublicLayout';
 import ProtectedRoute from '../components/layout/ProtectedRoute';
 const Loading = () => (
   <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh', flexDirection: 'column', gap: 2 }}>
-    <Box sx={{ width: 44, height: 44, borderRadius: '14px', background: 'linear-gradient(135deg,#0D9488,#10B981)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 30px rgba(13,148,136,0.4)', mb: 1 }}>
+    <Box sx={{ width: 44, height: 44, borderRadius: '14px', background: 'linear-gradient(135deg,#557C68,#7FA38A)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 30px rgba(13,148,136,0.4)', mb: 1 }}>
       <Favorite sx={{ color: '#fff', fontSize: 20 }} />
     </Box>
-    <CircularProgress size={26} sx={{ color: '#0D9488' }} />
+    <CircularProgress size={26} sx={{ color: '#557C68' }} />
   </Box>
 );
 
@@ -35,6 +35,28 @@ const CaregiverSchedulePage = () => wrap(() => import('../pages/public/Caregiver
 // Auth
 const LoginPage    = () => wrap(() => import('../pages/auth/LoginPage'));
 const RegisterPage = () => wrap(() => import('../pages/auth/RegisterPage'));
+const ForgotPasswordPage = () => wrap(() => import('../pages/auth/ForgotPasswordPage'));
+const ResetPasswordPage  = () => wrap(() => import('../pages/auth/ResetPasswordPage'));
+
+// v1 features
+const AlertsPage               = () => wrap(() => import('../pages/alerts/AlertsPage'));
+const SecuritySettingsPage     = () => wrap(() => import('../pages/settings/SecuritySettingsPage'));
+const AdherencePage            = () => wrap(() => import('../pages/medications/AdherencePage'));
+const AdherenceReportPage      = () => wrap(() => import('../pages/medications/AdherenceReportPage'));
+const VitalSignsMonitorPage    = () => wrap(() => import('../pages/vitalsigns/VitalSignsMonitorPage'));
+const ThresholdsPage           = () => wrap(() => import('../pages/vitalsigns/ThresholdsPage'));
+const CalendarPage             = () => wrap(() => import('../pages/calendar/CalendarPage'));
+const PaymentsV1Page           = () => wrap(() => import('../pages/billing/PaymentsV1Page'));
+const InvoicesPage             = () => wrap(() => import('../pages/billing/InvoicesPage'));
+const DebtPage                 = () => wrap(() => import('../pages/billing/DebtPage'));
+const CarePlanProposalsPage    = () => wrap(() => import('../pages/careplans/CarePlanProposalsPage'));
+const FamilyHubPage            = () => wrap(() => import('../pages/family/FamilyHubPage'));
+const FamilyRequestsAdminPage  = () => wrap(() => import('../pages/family/FamilyRequestsAdminPage'));
+const ConsentsPage             = () => wrap(() => import('../pages/family/ConsentsPage'));
+const AdvancedReportsPage      = () => wrap(() => import('../pages/reports/AdvancedReportsPage'));
+const ReportHistoryPage        = () => wrap(() => import('../pages/reports/ReportHistoryPage'));
+const ReportSchedulesPage      = () => wrap(() => import('../pages/reports/ReportSchedulesPage'));
+const DrugInteractionsPage     = () => wrap(() => import('../pages/druginteractions/DrugInteractionsPage'));
 
 // Admin
 const DashboardPage           = () => wrap(() => import('../pages/DashboardPage'));
@@ -83,6 +105,8 @@ const router = createBrowserRouter([
   // Auth
   { path: '/login',    element: <LoginPage /> },
   { path: '/register', element: <RegisterPage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/reset-password',  element: <ResetPasswordPage /> },
 
   // Admin (protected)
   {
@@ -119,6 +143,27 @@ const router = createBrowserRouter([
           { path: '/my-family',                 element: <FamilyPortalPage /> },
           { path: '/feedbacks',                 element: <FeedbacksPage /> },
           { path: '/profile',                   element: <ProfilePage /> },
+
+          // v1 features
+          { path: '/alerts',                    element: <AlertsPage /> },
+          { path: '/settings/security',         element: <SecuritySettingsPage /> },
+          { path: '/medications/adherence',     element: <AdherencePage /> },
+          { path: '/medications/adherence/report', element: <AdherenceReportPage /> },
+          { path: '/vital-signs/monitor',       element: <VitalSignsMonitorPage /> },
+          { path: '/vital-signs/thresholds',    element: <ThresholdsPage /> },
+          { path: '/calendar',                  element: <CalendarPage /> },
+          { path: '/billing/payments',          element: <PaymentsV1Page /> },
+          { path: '/billing/invoices',          element: <InvoicesPage /> },
+          { path: '/billing/debt',              element: <DebtPage /> },
+          { path: '/care-plans/proposals',      element: <CarePlanProposalsPage /> },
+          { path: '/family',                    element: <FamilyHubPage /> },
+          { path: '/family/requests',           element: <FamilyRequestsAdminPage /> },
+          { path: '/consents',                  element: <ConsentsPage /> },
+          { path: '/reports/advanced',          element: <AdvancedReportsPage /> },
+          { path: '/reports/history',           element: <ReportHistoryPage /> },
+          { path: '/reports/schedules',         element: <ReportSchedulesPage /> },
+          { path: '/drug-interactions',         element: <DrugInteractionsPage /> },
+
           { path: '*',                          element: <Navigate to="/" replace /> },
         ],
       },

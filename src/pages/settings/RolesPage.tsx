@@ -4,14 +4,18 @@ import {
 } from '@mui/material';
 import { useGetRolesQuery } from '../../store/api/apiSlice';
 import PageHeader from '../../components/common/PageHeader';
+import ErrorState from '../../components/common/ErrorState';
 
 export default function RolesPage() {
-  const { data, isLoading } = useGetRolesQuery();
+  const { data, isLoading, isError, refetch } = useGetRolesQuery();
   const roles = data?.data?.content ?? [];
 
   return (
     <PageHeader title="Phân quyền">
-      <Card sx={{ borderRadius: '20px', border: '1px solid #E2E8F0', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
+      {isError ? (
+        <ErrorState title="Không tải được vai trò" description="Vui lòng thử lại." onRetry={refetch} minHeight={220} />
+      ) : (
+        <Card sx={{ borderRadius: '20px', border: '1px solid #E5E7EB', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
         <TableContainer>
           <Table>
             <TableHead>
@@ -22,9 +26,9 @@ export default function RolesPage() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {isLoading ? <TableRow><TableCell colSpan={3} align="center" sx={{ py: 7 }}><CircularProgress size={30} sx={{ color: '#0D9488' }} /></TableCell></TableRow>
+              {isLoading ? <TableRow><TableCell colSpan={3} align="center" sx={{ py: 7 }}><CircularProgress size={30} sx={{ color: '#557C68' }} /></TableCell></TableRow>
                 : roles.map((r) => (
-                  <TableRow key={r.id} sx={{ '& td': { borderBottom: '1px solid #EDF1F5', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(13,148,136,0.045)' } }}>
+                  <TableRow key={r.id} sx={{ '& td': { borderBottom: '1px solid #E5E7EB', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(13,148,136,0.045)' } }}>
                     <TableCell>{r.id}</TableCell>
                     <TableCell><Chip label={r.name} color="primary" size="small" /></TableCell>
                     <TableCell>{r.description || '-'}</TableCell>
@@ -34,6 +38,7 @@ export default function RolesPage() {
           </Table>
         </TableContainer>
       </Card>
+      )}
     </PageHeader>
   );
 }
