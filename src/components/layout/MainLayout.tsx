@@ -19,184 +19,190 @@ import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { logout } from '../../store/slices/authSlice';
 import { logout as logoutV1 } from '../../api/auth';
 import { useGetUnreadCountQuery, useGetNotificationsQuery, useMarkNotificationReadMutation } from '../../store/api/apiSlice';
+import { useI18n } from '../../i18n';
 import GlobalSearch from './GlobalSearch';
 import AlertBell from '../alerts/AlertBell';
+import LanguageSwitcher from '../common/LanguageSwitcher';
 
 const DRAWER_WIDTH = 272;
 const SIDEBAR_BG = '#1F332C';
-const SIDEBAR_BG_2 = '#1A2D27';
 const BRAND = '#557C68';
 const BRAND_ACTIVE = '#8BB39D';
 
-type NavChild = { label: string; path: string; icon?: any };
-type NavItem = { label: string; icon: any; path?: string; children?: NavChild[] };
-type NavGroup = { group: string; items: NavItem[] };
+type NavChild = { key: string; label: string; path: string; icon?: any };
+type NavItem = { key: string; label: string; icon: any; path?: string; children?: NavChild[] };
+type NavGroup = { key: string; group: string; items: NavItem[] };
 
-const navGroups: NavGroup[] = [
-  { group: 'Tổng quan', items: [
-    { label: 'Tổng quan', icon: Dashboard, path: '/' },
-    { label: 'Trung tâm cảnh báo', icon: WarningAmber, path: '/alerts' },
-  ]},
-  { group: 'Chăm sóc', items: [
-    { label: 'Người cao tuổi', icon: People, children: [
-      { label: 'Danh sách người cao tuổi', path: '/elderly', icon: GroupOutlined },
-      { label: 'Hồ sơ bệnh lý', path: '/elderly/diseases', icon: Description },
+/** Menu dùng key i18n; nhãn được dịch tại render để đổi ngôn ngữ không ảnh hưởng state. */
+function buildNavGroups(t: (key: string) => string): NavGroup[] {
+  const L = (key: string) => t(key);
+  return [
+    { key: 'overview', group: L('nav.overview'), items: [
+      { key: 'overview', label: L('nav.overview'), icon: Dashboard, path: '/' },
+      { key: 'alerts', label: L('nav.alertCenter'), icon: WarningAmber, path: '/alerts' },
     ]},
-    { label: 'Kế hoạch chăm sóc', icon: Assignment, children: [
-      { label: 'Danh sách kế hoạch', path: '/care-plans', icon: Assignment },
-      { label: 'Đề xuất kế hoạch', path: '/care-plans/proposals', icon: AssignmentTurnedIn },
+    { key: 'care', group: L('nav.care'), items: [
+      { key: 'elderly', label: L('nav.elderly'), icon: People, children: [
+        { key: 'elderlyList', label: L('nav.elderlyList'), path: '/elderly', icon: GroupOutlined },
+        { key: 'medicalRecords', label: L('nav.medicalRecords'), path: '/elderly/diseases', icon: Description },
+      ]},
+      { key: 'carePlans', label: L('nav.carePlans'), icon: Assignment, children: [
+        { key: 'carePlanList', label: L('nav.carePlanList'), path: '/care-plans', icon: Assignment },
+        { key: 'carePlanProposals', label: L('nav.carePlanProposals'), path: '/care-plans/proposals', icon: AssignmentTurnedIn },
+      ]},
+      { key: 'careSchedules', label: L('nav.careSchedules'), icon: CalendarMonth, path: '/care-schedules' },
+      { key: 'careTasks', label: L('nav.careTasks'), icon: FactCheck, path: '/care-tasks' },
     ]},
-    { label: 'Lịch chăm sóc', icon: CalendarMonth, path: '/care-schedules' },
-    { label: 'Công việc trong ca', icon: FactCheck, path: '/care-tasks' },
-  ]},
-  { group: 'Sức khỏe', items: [
-    { label: 'Chỉ số sức khỏe', icon: MonitorHeart, children: [
-      { label: 'Tổng quan chỉ số', path: '/vital-signs', icon: MonitorHeart },
-      { label: 'Theo dõi & nhập liệu', path: '/vital-signs/monitor', icon: HealthAndSafety },
-      { label: 'Ngưỡng cảnh báo', path: '/vital-signs/thresholds', icon: Tune },
+    { key: 'health', group: L('nav.health'), items: [
+      { key: 'vitalSigns', label: L('nav.vitalSigns'), icon: MonitorHeart, children: [
+        { key: 'vitalSignsOverview', label: L('nav.vitalSignsOverview'), path: '/vital-signs', icon: MonitorHeart },
+        { key: 'vitalSignsMonitor', label: L('nav.vitalSignsMonitor'), path: '/vital-signs/monitor', icon: HealthAndSafety },
+        { key: 'thresholds', label: L('nav.thresholds'), path: '/vital-signs/thresholds', icon: Tune },
+      ]},
+      { key: 'medication', label: L('nav.medication'), icon: Medication, children: [
+        { key: 'medications', label: L('nav.medications'), path: '/medications', icon: LocalPharmacy },
+        { key: 'prescriptions', label: L('nav.prescriptions'), path: '/prescriptions', icon: Description },
+        { key: 'drugInteractions', label: L('nav.drugInteractions'), path: '/drug-interactions', icon: Science },
+      ]},
+      { key: 'medicationSchedules', label: L('nav.medicationSchedules'), icon: EventNote, path: '/medication-schedules' },
+      { key: 'adherence', label: L('nav.adherence'), icon: AssignmentTurnedIn, children: [
+        { key: 'adherenceTracking', label: L('nav.adherenceTracking'), path: '/medications/adherence', icon: AssignmentTurnedIn },
+        { key: 'adherenceReport', label: L('nav.adherenceReport'), path: '/medications/adherence/report', icon: Assessment },
+      ]},
+      { key: 'assessments', label: L('nav.assessments'), icon: HealthAndSafety, path: '/assessments' },
+      { key: 'incidents', label: L('nav.incidents'), icon: WarningAmber, path: '/incidents' },
     ]},
-    { label: 'Quản lý thuốc', icon: Medication, children: [
-      { label: 'Danh mục thuốc', path: '/medications', icon: LocalPharmacy },
-      { label: 'Đơn thuốc', path: '/prescriptions', icon: Description },
-      { label: 'Tương tác thuốc', path: '/drug-interactions', icon: Science },
+    { key: 'staff', group: L('nav.staff'), items: [
+      { key: 'caregivers', label: L('nav.caregivers'), icon: PersonOutlined, path: '/caregivers' },
+      { key: 'caregiverSchedules', label: L('nav.caregiverSchedules'), icon: CalendarMonth, path: '/calendar' },
     ]},
-    { label: 'Lịch uống thuốc', icon: EventNote, path: '/medication-schedules' },
-    { label: 'Tuân thủ điều trị', icon: AssignmentTurnedIn, children: [
-      { label: 'Theo dõi tuân thủ', path: '/medications/adherence', icon: AssignmentTurnedIn },
-      { label: 'Báo cáo tuân thủ', path: '/medications/adherence/report', icon: Assessment },
+    { key: 'family', group: L('nav.family'), items: [
+      { key: 'familyPortal', label: L('nav.familyPortal'), icon: FamilyRestroom, path: '/family' },
+      { key: 'familyRequests', label: L('nav.familyRequests'), icon: RateReview, path: '/family/requests' },
+      { key: 'consents', label: L('nav.consents'), icon: Gavel, path: '/consents' },
     ]},
-    { label: 'Đánh giá sức khỏe', icon: HealthAndSafety, path: '/assessments' },
-    { label: 'Sự cố', icon: WarningAmber, path: '/incidents' },
-  ]},
-  { group: 'Nhân sự', items: [
-    { label: 'Nhân viên', icon: PersonOutlined, path: '/caregivers' },
-    { label: 'Lịch trực nhân viên', icon: CalendarMonth, path: '/calendar' },
-  ]},
-  { group: 'Gia đình', items: [
-    { label: 'Cổng gia đình', icon: FamilyRestroom, path: '/family' },
-    { label: 'Yêu cầu gia đình', icon: RateReview, path: '/family/requests' },
-    { label: 'Văn bản đồng ý', icon: Gavel, path: '/consents' },
-  ]},
-  { group: 'Tài chính', items: [
-    { label: 'Gói dịch vụ', icon: Inventory, path: '/service-packages' },
-    { label: 'Đặt dịch vụ', icon: ReceiptLong, path: '/service-bookings' },
-    { label: 'Thanh toán & hóa đơn', icon: Payment, children: [
-      { label: 'Thanh toán', path: '/billing/payments', icon: Payment },
-      { label: 'Hóa đơn', path: '/billing/invoices', icon: ReceiptLong },
-      { label: 'Lịch sử thanh toán', path: '/payments', icon: History },
+    { key: 'finance', group: L('nav.finance'), items: [
+      { key: 'servicePackages', label: L('nav.servicePackages'), icon: Inventory, path: '/service-packages' },
+      { key: 'bookings', label: L('nav.bookings'), icon: ReceiptLong, path: '/service-bookings' },
+      { key: 'paymentsAndInvoices', label: L('nav.paymentsAndInvoices'), icon: Payment, children: [
+        { key: 'payments', label: L('nav.payments'), path: '/billing/payments', icon: Payment },
+        { key: 'invoices', label: L('nav.invoices'), path: '/billing/invoices', icon: ReceiptLong },
+        { key: 'paymentHistory', label: L('nav.paymentHistory'), path: '/payments', icon: History },
+      ]},
+      { key: 'debts', label: L('nav.debts'), icon: AccountBalance, path: '/billing/debt' },
     ]},
-    { label: 'Công nợ', icon: AccountBalance, path: '/billing/debt' },
-  ]},
-  { group: 'Báo cáo', items: [
-    { label: 'Phân tích & thống kê', icon: Assessment, path: '/reports' },
-    { label: 'Báo cáo chăm sóc', icon: Description, children: [
-      { label: 'Báo cáo nâng cao', path: '/reports/advanced', icon: Assessment },
-      { label: 'Lịch gửi báo cáo', path: '/reports/schedules', icon: CalendarMonth },
+    { key: 'reports', group: L('nav.reports'), items: [
+      { key: 'analytics', label: L('nav.analytics'), icon: Assessment, path: '/reports' },
+      { key: 'careReports', label: L('nav.careReports'), icon: Description, children: [
+        { key: 'advancedReports', label: L('nav.advancedReports'), path: '/reports/advanced', icon: Assessment },
+        { key: 'reportSchedules', label: L('nav.reportSchedules'), path: '/reports/schedules', icon: CalendarMonth },
+      ]},
+      { key: 'reportHistory', label: L('nav.reportHistory'), icon: History, path: '/reports/history' },
     ]},
-    { label: 'Lịch sử báo cáo', icon: History, path: '/reports/history' },
-  ]},
-  { group: 'Hệ thống', items: [
-    { label: 'Tài liệu', icon: Description, path: '/documents' },
-    { label: 'Thông báo', icon: Notifications, path: '/notifications' },
-    { label: 'Đánh giá dịch vụ', icon: RateReview, path: '/feedbacks' },
-    { label: 'Quản lý người dùng', icon: BadgeOutlined, path: '/users' },
-    { label: 'Phân quyền', icon: AdminPanelSettings, path: '/roles' },
-    { label: 'Nhật ký hoạt động', icon: Policy, path: '/audit-logs' },
-    { label: 'Bảo mật', icon: Security, path: '/settings/security' },
-  ]},
-];
+    { key: 'system', group: L('nav.system'), items: [
+      { key: 'documents', label: L('nav.documents'), icon: Description, path: '/documents' },
+      { key: 'notifications', label: L('nav.notifications'), icon: Notifications, path: '/notifications' },
+      { key: 'feedbacks', label: L('nav.feedbacks'), icon: RateReview, path: '/feedbacks' },
+      { key: 'users', label: L('nav.users'), icon: BadgeOutlined, path: '/users' },
+      { key: 'roles', label: L('nav.roles'), icon: AdminPanelSettings, path: '/roles' },
+      { key: 'auditLogs', label: L('nav.auditLogs'), icon: Policy, path: '/audit-logs' },
+      { key: 'security', label: L('nav.security'), icon: Security, path: '/settings/security' },
+    ]},
+  ];
+}
 
-const familyNavGroups: NavGroup[] = [
-  { group: 'Tổng quan', items: [
-    { label: 'Người thân của tôi', icon: FamilyRestroom, path: '/my-family' },
-    { label: 'Trung tâm cảnh báo', icon: WarningAmber, path: '/alerts' },
-    { label: 'Thông báo', icon: Notifications, path: '/notifications' },
-    { label: 'Đánh giá dịch vụ', icon: RateReview, path: '/feedbacks' },
-  ]},
-  { group: 'Chăm sóc', items: [
-    { label: 'Tình trạng sức khỏe', icon: MonitorHeart, path: '/vital-signs/monitor' },
-    { label: 'Tuân thủ điều trị', icon: AssignmentTurnedIn, children: [
-      { label: 'Theo dõi tuân thủ', path: '/medications/adherence', icon: AssignmentTurnedIn },
-      { label: 'Báo cáo tuân thủ', path: '/medications/adherence/report', icon: Assessment },
+function buildFamilyNavGroups(t: (key: string) => string): NavGroup[] {
+  const L = (key: string) => t(key);
+  return [
+    { key: 'overview', group: L('nav.overview'), items: [
+      { key: 'myRelatives', label: L('nav.myRelatives'), icon: FamilyRestroom, path: '/my-family' },
+      { key: 'alerts', label: L('nav.alertCenter'), icon: WarningAmber, path: '/alerts' },
+      { key: 'notifications', label: L('nav.notifications'), icon: Notifications, path: '/notifications' },
+      { key: 'feedbacks', label: L('nav.feedbacks'), icon: RateReview, path: '/feedbacks' },
     ]},
-  ]},
-  { group: 'Gia đình & tài chính', items: [
-    { label: 'Yêu cầu hỗ trợ', icon: RateReview, path: '/family/requests' },
-    { label: 'Văn bản đồng ý', icon: Gavel, path: '/consents' },
-    { label: 'Thanh toán', icon: Payment, path: '/billing/payments' },
-    { label: 'Hóa đơn', icon: ReceiptLong, path: '/billing/invoices' },
-    { label: 'Công nợ', icon: AccountBalance, path: '/billing/debt' },
-  ]},
-  { group: 'Tài khoản', items: [
-    { label: 'Bảo mật', icon: Security, path: '/settings/security' },
-    { label: 'Thông tin cá nhân', icon: Person, path: '/profile' },
-  ]},
-];
+    { key: 'care', group: L('nav.care'), items: [
+      { key: 'healthStatus', label: L('nav.healthStatus'), icon: MonitorHeart, path: '/vital-signs/monitor' },
+      { key: 'adherence', label: L('nav.adherence'), icon: AssignmentTurnedIn, children: [
+        { key: 'adherenceTracking', label: L('nav.adherenceTracking'), path: '/medications/adherence', icon: AssignmentTurnedIn },
+        { key: 'adherenceReport', label: L('nav.adherenceReport'), path: '/medications/adherence/report', icon: Assessment },
+      ]},
+    ]},
+    { key: 'familyAndFinance', group: L('nav.familyAndFinance'), items: [
+      { key: 'supportRequests', label: L('nav.supportRequests'), icon: RateReview, path: '/family/requests' },
+      { key: 'consents', label: L('nav.consents'), icon: Gavel, path: '/consents' },
+      { key: 'payments', label: L('nav.payments'), icon: Payment, path: '/billing/payments' },
+      { key: 'invoices', label: L('nav.invoices'), icon: ReceiptLong, path: '/billing/invoices' },
+      { key: 'debts', label: L('nav.debts'), icon: AccountBalance, path: '/billing/debt' },
+    ]},
+    { key: 'account', group: L('nav.account'), items: [
+      { key: 'security', label: L('nav.security'), icon: Security, path: '/settings/security' },
+      { key: 'profile', label: L('nav.profile'), icon: Person, path: '/profile' },
+    ]},
+  ];
+}
 
-const caregiverExtraGroup: NavGroup = {
-  group: 'Công việc của tôi',
-  items: [
-    { label: 'Ngày làm việc của tôi', icon: Assignment, path: '/my-day' },
-  ],
-};
+function buildCaregiverExtraGroup(t: (key: string) => string): NavGroup {
+  return {
+    key: 'myTasks', group: t('nav.myTasks'), items: [
+      { key: 'myDay', label: t('nav.myDay'), icon: Assignment, path: '/my-day' },
+    ],
+  };
+}
 
-const routeTitleMap: Record<string, string> = {
-  '/': 'Tổng quan',
-  '/elderly': 'Người cao tuổi',
-  '/elderly/diseases': 'Hồ sơ bệnh lý',
-  '/caregivers': 'Nhân viên',
-  '/documents': 'Tài liệu',
-  '/care-plans': 'Kế hoạch chăm sóc',
-  '/care-plans/proposals': 'Đề xuất kế hoạch chăm sóc',
-  '/care-schedules': 'Lịch chăm sóc',
-  '/calendar': 'Lịch trực nhân viên',
-  '/care-tasks': 'Công việc trong ca',
-  '/vital-signs': 'Chỉ số sức khỏe',
-  '/vital-signs/monitor': 'Theo dõi & nhập liệu sinh hiệu',
-  '/vital-signs/thresholds': 'Ngưỡng cảnh báo sinh hiệu',
-  '/medications': 'Quản lý thuốc',
-  '/medications/adherence': 'Tuân thủ điều trị',
-  '/medications/adherence/report': 'Báo cáo tuân thủ điều trị',
-  '/drug-interactions': 'Tương tác thuốc',
-  '/prescriptions': 'Đơn thuốc',
-  '/medication-schedules': 'Lịch uống thuốc',
-  '/alerts': 'Trung tâm cảnh báo',
-  '/billing/payments': 'Thanh toán',
-  '/billing/invoices': 'Hóa đơn',
-  '/billing/debt': 'Công nợ',
-  '/family': 'Cổng gia đình',
-  '/family/requests': 'Yêu cầu gia đình',
-  '/consents': 'Văn bản đồng ý',
-  '/settings/security': 'Bảo mật tài khoản',
-  '/reports/advanced': 'Báo cáo nâng cao',
-  '/reports/history': 'Lịch sử báo cáo',
-  '/reports/schedules': 'Lịch gửi báo cáo',
-  '/assessments': 'Đánh giá sức khỏe',
-  '/incidents': 'Sự cố',
-  '/service-packages': 'Gói dịch vụ',
-  '/service-bookings': 'Đặt dịch vụ',
-  '/payments': 'Lịch sử thanh toán',
-  '/notifications': 'Thông báo',
-  '/feedbacks': 'Đánh giá dịch vụ',
-  '/users': 'Quản lý người dùng',
-  '/roles': 'Phân quyền',
-  '/audit-logs': 'Nhật ký hoạt động',
-  '/reports': 'Phân tích & thống kê',
-  '/my-day': 'Ngày làm việc của tôi',
-  '/my-family': 'Người thân của tôi',
-  '/profile': 'Thông tin cá nhân',
-};
-
-const routeTitle = (path: string): string => {
-  if (path.startsWith('/elderly/')) return 'Chi tiết người cao tuổi';
-  return routeTitleMap[path] ?? 'ElderCare';
+const ROUTE_TITLE_KEYS: Record<string, string> = {
+  '/': 'nav.overview',
+  '/elderly': 'nav.elderly',
+  '/elderly/diseases': 'nav.medicalRecords',
+  '/caregivers': 'nav.caregivers',
+  '/documents': 'nav.documents',
+  '/care-plans': 'nav.carePlans',
+  '/care-plans/proposals': 'nav.carePlanProposalsLong',
+  '/care-schedules': 'nav.careSchedules',
+  '/calendar': 'nav.caregiverSchedules',
+  '/care-tasks': 'nav.careTasks',
+  '/vital-signs': 'nav.vitalSigns',
+  '/vital-signs/monitor': 'nav.vitalSignsMonitorLong',
+  '/vital-signs/thresholds': 'nav.thresholdsLong',
+  '/medications': 'nav.medication',
+  '/medications/adherence': 'nav.adherence',
+  '/medications/adherence/report': 'nav.adherenceReportLong',
+  '/drug-interactions': 'nav.drugInteractions',
+  '/prescriptions': 'nav.prescriptions',
+  '/medication-schedules': 'nav.medicationSchedules',
+  '/alerts': 'nav.alertCenter',
+  '/billing/payments': 'nav.payments',
+  '/billing/invoices': 'nav.invoices',
+  '/billing/debt': 'nav.debts',
+  '/family': 'nav.familyPortal',
+  '/family/requests': 'nav.familyRequests',
+  '/consents': 'nav.consents',
+  '/settings/security': 'nav.securityAccount',
+  '/reports/advanced': 'nav.advancedReports',
+  '/reports/history': 'nav.reportHistory',
+  '/reports/schedules': 'nav.reportSchedules',
+  '/assessments': 'nav.assessments',
+  '/incidents': 'nav.incidents',
+  '/service-packages': 'nav.servicePackages',
+  '/service-bookings': 'nav.bookings',
+  '/payments': 'nav.paymentHistory',
+  '/notifications': 'nav.notifications',
+  '/feedbacks': 'nav.feedbacks',
+  '/users': 'nav.users',
+  '/roles': 'nav.roles',
+  '/audit-logs': 'nav.auditLogs',
+  '/reports': 'nav.analytics',
+  '/my-day': 'nav.myDay',
+  '/my-family': 'nav.myRelatives',
+  '/profile': 'nav.profile',
 };
 
 export default function MainLayout() {
+  const { t, language } = useI18n();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [openMenus, setOpenMenus] = useState<string[]>(['Người cao tuổi', 'Kế hoạch chăm sóc']);
+  // Lưu theo key i18n, không theo nhãn — đổi ngôn ngữ không làm lệch menu đang mở.
+  const [openMenus, setOpenMenus] = useState<string[]>(['elderly', 'carePlans']);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [notifAnchor, setNotifAnchor] = useState<null | HTMLElement>(null);
   const navigate = useNavigate();
@@ -217,29 +223,38 @@ export default function MainLayout() {
   const isCareStaff = roleNames.some((r) => ['CAREGIVER', 'DOCTOR', 'NURSE', 'STAFF'].includes(r));
   const isFamily = !isAdmin && !isCareStaff;
 
+  const navGroups = buildNavGroups(t);
+  const familyNavGroups = buildFamilyNavGroups(t);
+  const caregiverExtraGroup = buildCaregiverExtraGroup(t);
   let visibleGroups: NavGroup[] = isFamily ? familyNavGroups : navGroups;
   if (!isFamily && isCareStaff) visibleGroups = [caregiverExtraGroup, ...visibleGroups];
 
-  useEffect(() => {
-    document.title = `${routeTitle(location.pathname)} | ElderCare`;
-  }, [location.pathname]);
+  const routeTitle = (path: string): string =>
+    path.startsWith('/elderly/')
+      ? t('nav.elderlyDetail')
+      : t(ROUTE_TITLE_KEYS[path] ?? 'common.brand');
 
   useEffect(() => {
-    // auto-open group containing active route
-    visibleGroups.forEach((g) => {
-      g.items.forEach((item) => {
-        if (item.children?.some((c) => c.path === location.pathname)) {
-          setOpenMenus((p) => (p.includes(item.label) ? p : [...p, item.label]));
+    document.title = `${routeTitle(location.pathname)} | ElderCare`;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, language]);
+
+  useEffect(() => {
+    visibleGroups.forEach((group) => {
+      group.items.forEach((item) => {
+        if (item.children?.some((child) => child.path === location.pathname)) {
+          setOpenMenus((prev) => (prev.includes(item.key) ? prev : [...prev, item.key]));
         }
       });
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 
-  const toggleMenu = (label: string) =>
-    setOpenMenus((p) => p.includes(label) ? p.filter((x) => x !== label) : [...p, label]);
+  const toggleMenu = (key: string) =>
+    setOpenMenus((prev) => prev.includes(key) ? prev.filter((x) => x !== key) : [...prev, key]);
   const handleNav = (path: string) => { navigate(path); if (isMobile) setMobileOpen(false); };
   const isActive = (path: string) => location.pathname === path;
-  const isGroupActive = (children: NavChild[]) => children.some((c) => isActive(c.path));
+  const isGroupActive = (children: NavChild[]) => children.some((child) => isActive(child.path));
 
   const handleLogout = async () => {
     setAnchorEl(null);
@@ -253,12 +268,13 @@ export default function MainLayout() {
     }
   };
 
-  const displayName = user?.username || 'Người dùng';
-  const roleLabel = user?.roles?.[0]?.name === 'SUPER_ADMIN' ? 'Quản trị cấp cao'
-    : user?.roles?.[0]?.name === 'ADMIN' ? 'Quản trị viên'
-    : isCareStaff ? 'Nhân viên chăm sóc'
-    : isFamily ? 'Người thân gia đình'
-    : (user?.roles?.[0]?.name ?? 'Người dùng');
+  const displayName = user?.username || t('common.users');
+  const firstRole = user?.roles?.[0]?.name;
+  const roleLabel = firstRole === 'SUPER_ADMIN' ? t('nav.role.superAdmin')
+    : firstRole === 'ADMIN' ? t('nav.role.admin')
+    : isCareStaff ? t('nav.role.careStaff')
+    : isFamily ? t('nav.role.family')
+    : t('nav.role.user');
 
   const drawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: SIDEBAR_BG, color: '#D7E2DC' }}>
@@ -268,25 +284,25 @@ export default function MainLayout() {
         </Box>
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={{ color: '#F4F7F5', fontWeight: 800, fontSize: 17, lineHeight: 1.1, letterSpacing: '-0.01em' }}>ElderCare</Typography>
-          <Typography sx={{ color: '#93A8A0', fontSize: 11, mt: 0.35, fontWeight: 500 }}>Nền tảng chăm sóc người cao tuổi</Typography>
+          <Typography sx={{ color: '#93A8A0', fontSize: 11, mt: 0.35, fontWeight: 500 }}>{t('nav.platform')}</Typography>
         </Box>
       </Box>
       <Divider sx={{ borderColor: 'rgba(255,255,255,0.08)' }} />
 
       <Box sx={{ flex: 1, overflowY: 'auto', px: 1.5, py: 1.25, '&::-webkit-scrollbar': { width: 4 }, '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(255,255,255,0.14)', borderRadius: 2 } }}>
         {visibleGroups.map((group) => (
-          <Box key={group.group} sx={{ mb: 0.5 }}>
+          <Box key={group.key} sx={{ mb: 0.5 }}>
             <Typography sx={{ color: '#9AAEA5', fontSize: 10.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', px: 1.25, pt: 1.75, pb: 0.75 }}>
               {group.group}
             </Typography>
             {group.items.map((item) => {
               const IconComp = item.icon;
               if (item.children) {
-                const open = openMenus.includes(item.label);
+                const open = openMenus.includes(item.key);
                 const active = isGroupActive(item.children);
                 return (
-                  <Box key={item.label}>
-                    <ListItemButton onClick={() => toggleMenu(item.label)} sx={{ borderRadius: '10px', mb: 0.35, py: 0.9, px: 1.25, gap: 1.1, color: active ? '#F2F7F4' : '#AAB7B1', bgcolor: active ? 'rgba(139,179,157,0.10)' : 'transparent', '&:hover': { bgcolor: 'rgba(255,255,255,0.06)', color: '#EDF5F2' } }}>
+                  <Box key={item.key}>
+                    <ListItemButton onClick={() => toggleMenu(item.key)} sx={{ borderRadius: '10px', mb: 0.35, py: 0.9, px: 1.25, gap: 1.1, color: active ? '#F2F7F4' : '#AAB7B1', bgcolor: active ? 'rgba(139,179,157,0.10)' : 'transparent', '&:hover': { bgcolor: 'rgba(255,255,255,0.06)', color: '#EDF5F2' } }}>
                       <Box sx={{ width: 30, height: 30, borderRadius: '8px', bgcolor: active ? 'rgba(139,179,157,0.16)' : 'rgba(255,255,255,0.04)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         <IconComp sx={{ fontSize: 18, color: active ? BRAND_ACTIVE : 'inherit' }} />
                       </Box>
@@ -311,7 +327,7 @@ export default function MainLayout() {
               }
               const active = item.path ? isActive(item.path) : false;
               return (
-                <ListItemButton key={item.path || item.label} onClick={() => item.path && handleNav(item.path)} sx={{ borderRadius: '10px', mb: 0.35, py: 0.9, px: 1.25, gap: 1.1, color: active ? '#F4FAF7' : '#AAB7B1', bgcolor: active ? 'rgba(139,179,157,0.16)' : 'transparent', position: 'relative', '&:hover': { bgcolor: 'rgba(255,255,255,0.06)', color: '#EDF5F2' }, ...(active && { '&::before': { content: '""', position: 'absolute', left: 0, top: '22%', bottom: '22%', width: 3, borderRadius: 2, bgcolor: BRAND_ACTIVE } }) }}>
+                <ListItemButton key={item.path || item.key} onClick={() => item.path && handleNav(item.path)} sx={{ borderRadius: '10px', mb: 0.35, py: 0.9, px: 1.25, gap: 1.1, color: active ? '#F4FAF7' : '#AAB7B1', bgcolor: active ? 'rgba(139,179,157,0.16)' : 'transparent', position: 'relative', '&:hover': { bgcolor: 'rgba(255,255,255,0.06)', color: '#EDF5F2' }, ...(active && { '&::before': { content: '""', position: 'absolute', left: 0, top: '22%', bottom: '22%', width: 3, borderRadius: 2, bgcolor: BRAND_ACTIVE } }) }}>
                   <Box sx={{ width: 30, height: 30, borderRadius: '8px', bgcolor: active ? 'rgba(139,179,157,0.20)' : 'rgba(255,255,255,0.04)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <IconComp sx={{ fontSize: 18, color: active ? BRAND_ACTIVE : 'inherit' }} />
                   </Box>
@@ -333,7 +349,7 @@ export default function MainLayout() {
             <Typography sx={{ color: '#EDF5F2', fontSize: 13, fontWeight: 600 }} noWrap>{displayName}</Typography>
             <Typography sx={{ color: '#8EA39A', fontSize: 11 }} noWrap>{roleLabel}</Typography>
           </Box>
-          <Tooltip title="Đăng xuất">
+          <Tooltip title={t('common.logout')}>
             <IconButton size="small" onClick={(e) => { e.stopPropagation(); handleLogout(); }} sx={{ width: 30, height: 30, color: '#8EA39A', '&:hover': { color: '#F28B8B', bgcolor: 'rgba(214,92,92,0.14)' } }}>
               <Logout sx={{ fontSize: 16 }} />
             </IconButton>
@@ -346,10 +362,10 @@ export default function MainLayout() {
   return (
     <Box sx={{ display: 'flex', bgcolor: 'background.default', minHeight: '100vh' }}>
       <Box component="a" href="#main-content" sx={{ position: 'absolute', left: '-9999px', top: 0, zIndex: 9999, bgcolor: BRAND, color: '#fff', px: 2, py: 1, borderRadius: '0 0 8px 0', '&:focus': { left: 0 } }}>
-        Bỏ qua điều hướng
+        {t('common.skipToContent')}
       </Box>
       {isMobile ? (
-        <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }} sx={{ '& .MuiDrawer-paper': { width: DRAWER_WIDTH, border: 'none', bgcolor: '#1F332C', color: '#D7E2DC' } }}>
+        <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }} sx={{ '& .MuiDrawer-paper': { width: DRAWER_WIDTH, border: 'none', bgcolor: SIDEBAR_BG, color: '#D7E2DC' } }}>
           {drawerContent}
         </Drawer>
       ) : (
@@ -360,12 +376,13 @@ export default function MainLayout() {
 
       <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', minHeight: '100vh', minWidth: 0 }}>
         <Box sx={{ position: 'sticky', top: 0, zIndex: 100, bgcolor: 'rgba(247,248,245,0.88)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', borderBottom: '1px solid', borderColor: 'divider', display: 'flex', alignItems: 'center', gap: 1.5, px: { xs: 2, md: 3 }, height: 68, flexShrink: 0 }}>
-          {isMobile && <IconButton aria-label="Mở menu điều hướng" onClick={() => setMobileOpen(true)} sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}><MenuIcon /></IconButton>}
+          {isMobile && <IconButton aria-label={t('common.openMenu')} onClick={() => setMobileOpen(true)} sx={{ border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}><MenuIcon /></IconButton>}
           <GlobalSearch />
           <Box sx={{ flex: 1 }} />
+          <LanguageSwitcher />
           <AlertBell />
-          <Tooltip title="Thông báo">
-            <IconButton aria-label="Mở trung tâm thông báo" onClick={(e) => setNotifAnchor(e.currentTarget)} sx={{ width: 40, height: 40, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', '&:hover': { bgcolor: '#F4F7F5', borderColor: '#C9D9D0' } }}>
+          <Tooltip title={t('common.notifications')}>
+            <IconButton aria-label={t('nav.openNotifications')} onClick={(e) => setNotifAnchor(e.currentTarget)} sx={{ width: 40, height: 40, bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', '&:hover': { bgcolor: '#F4F7F5', borderColor: '#C9D9D0' } }}>
               <Badge badgeContent={unreadCount || 0} color="error" max={99}>
                 <Notifications sx={{ fontSize: 20, color: 'text.secondary' }} />
               </Badge>
@@ -386,7 +403,7 @@ export default function MainLayout() {
         <Box component="main" id="main-content" tabIndex={-1} sx={{ flexGrow: 1, p: { xs: 2, sm: 2.5, md: 3.5 }, overflow: 'auto', outline: 'none' }}>
           <Box key={location.pathname} className="fade-in" sx={{ animationDuration: '0.3s', maxWidth: 1560, mx: 'auto', width: '100%' }}>
             <Breadcrumbs sx={{ mb: 2, fontSize: 13 }} separator="›">
-              <Link underline="hover" color="inherit" sx={{ cursor: 'pointer', fontWeight: 500, color: 'text.secondary' }} onClick={() => navigate('/')}>Trang chủ</Link>
+              <Link underline="hover" color="inherit" sx={{ cursor: 'pointer', fontWeight: 500, color: 'text.secondary' }} onClick={() => navigate('/')}>{t('common.home')}</Link>
               {location.pathname !== '/' && (
                 <Typography color="text.primary" fontWeight={600} fontSize={13}>
                   {routeTitle(location.pathname)}
@@ -400,13 +417,13 @@ export default function MainLayout() {
 
       <Menu anchorEl={notifAnchor} open={Boolean(notifAnchor)} onClose={() => setNotifAnchor(null)} transformOrigin={{ horizontal: 'right', vertical: 'top' }} anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }} PaperProps={{ sx: { mt: 1, minWidth: 340, maxWidth: 400 } }}>
         <Box sx={{ px: 2, py: 1.5, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Typography fontWeight={700} fontSize={14}>Thông báo</Typography>
-          {unreadCount > 0 && <Typography fontSize={12} color="primary.main" fontWeight={600}>{unreadCount} chưa đọc</Typography>}
+          <Typography fontWeight={700} fontSize={14}>{t('common.notifications')}</Typography>
+          {unreadCount > 0 && <Typography fontSize={12} color="primary.main" fontWeight={600}>{t('common.unread', { count: unreadCount })}</Typography>}
         </Box>
         {recentNotifications.length === 0 ? (
           <Box sx={{ px: 2.5, py: 4, textAlign: 'center' }}>
             <NotificationsActive sx={{ fontSize: 28, color: '#B7C5BE', mb: 1 }} />
-            <Typography fontSize={13} color="text.secondary">Không có thông báo mới</Typography>
+            <Typography fontSize={13} color="text.secondary">{t('nav.noNotifications')}</Typography>
           </Box>
         ) : (
           recentNotifications.map((n) => (
@@ -420,7 +437,7 @@ export default function MainLayout() {
           ))
         )}
         <MenuItem onClick={() => { setNotifAnchor(null); navigate('/notifications'); }} sx={{ justifyContent: 'center', py: 1.2 }}>
-          <Typography fontSize={13} color="primary.main" fontWeight={600}>Xem tất cả thông báo</Typography>
+          <Typography fontSize={13} color="primary.main" fontWeight={600}>{t('nav.viewAllNotifications')}</Typography>
         </MenuItem>
       </Menu>
 
@@ -431,20 +448,19 @@ export default function MainLayout() {
         </Box>
         <MenuItem onClick={() => { navigate('/profile'); setAnchorEl(null); }} sx={{ gap: 1.2, py: 1.1 }}>
           <Person fontSize="small" sx={{ color: 'text.secondary' }} />
-          <Typography fontSize={13}>Thông tin cá nhân</Typography>
+          <Typography fontSize={13}>{t('common.profile')}</Typography>
         </MenuItem>
         <MenuItem onClick={() => { navigate('/notifications'); setAnchorEl(null); }} sx={{ gap: 1.2, py: 1.1 }}>
           <Notifications fontSize="small" sx={{ color: 'text.secondary' }} />
-          <Typography fontSize={13}>Thông báo</Typography>
+          <Typography fontSize={13}>{t('common.notifications')}</Typography>
           {unreadCount > 0 && <Badge badgeContent={unreadCount} color="error" sx={{ ml: 'auto' }} />}
         </MenuItem>
         <Divider sx={{ my: 0.5 }} />
         <MenuItem onClick={handleLogout} sx={{ gap: 1.2, py: 1.1, color: 'error.main' }}>
           <Logout fontSize="small" />
-          <Typography fontSize={13}>Đăng xuất</Typography>
+          <Typography fontSize={13}>{t('common.logout')}</Typography>
         </MenuItem>
       </Menu>
     </Box>
   );
 }
-

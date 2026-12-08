@@ -1,128 +1,114 @@
-import { Box, Container, Typography, Grid, Card, CardContent, Avatar, Chip } from '@mui/material';
-import { FavoriteOutlined, VerifiedUser, EmojiPeople, Lightbulb } from '@mui/icons-material';
+import { Box, Container, Typography, Grid, Card, CardContent, Avatar, Chip, Stack } from '@mui/material';
+import { Favorite, Verified, Groups, TrendingUp } from '@mui/icons-material';
+import { useI18n } from '../../i18n';
 import PageHero from '../../components/public/PageHero';
 import SmartImage from '../../components/public/SmartImage';
 
-const values = [
-  { icon: <FavoriteOutlined />, title: 'Tận tâm', desc: 'Chúng tôi chăm sóc người cao tuổi với tình yêu thương và sự tận tâm như chăm sóc chính người thân của mình.', color: '#D65C5C' },
-  { icon: <VerifiedUser />, title: 'Chuyên nghiệp', desc: 'Đội ngũ được đào tạo bài bản, có chứng chỉ chuyên môn và kinh nghiệm thực tế trong lĩnh vực chăm sóc y tế.', color: '#557C68' },
-  { icon: <EmojiPeople />, title: 'Cá nhân hóa', desc: 'Mỗi người cao tuổi có nhu cầu riêng. Chúng tôi xây dựng kế hoạch chăm sóc phù hợp với từng cá nhân.', color: '#378568' },
-  { icon: <Lightbulb />, title: 'Đổi mới', desc: 'Ứng dụng công nghệ tiên tiến để nâng cao chất lượng chăm sóc và kết nối gia đình thuận tiện hơn.', color: '#739886' },
-];
+function getValues(t: (k: string) => string) {
+  return [
+    { icon: <Favorite sx={{ fontSize: 32, color: '#D65C5C' }} />, title: t('pages.about.value.1.title'), desc: t('pages.about.value.1.desc') },
+    { icon: <Verified sx={{ fontSize: 32, color: '#5485B8' }} />, title: t('pages.about.value.2.title'), desc: t('pages.about.value.2.desc') },
+    { icon: <Groups sx={{ fontSize: 32, color: '#739886' }} />, title: t('pages.about.value.3.title'), desc: t('pages.about.value.3.desc') },
+    { icon: <TrendingUp sx={{ fontSize: 32, color: '#D99736' }} />, title: t('pages.about.value.4.title'), desc: t('pages.about.value.4.desc') },
+  ];
+}
 
 const team = [
-  { name: 'TS. Nguyễn Minh Khoa', role: 'Giám đốc Y tế', dept: 'Chuyên gia lão khoa 15 năm kinh nghiệm', photo: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=75' },
-  { name: 'ThS. Trần Thị Lan', role: 'Trưởng phòng Chăm sóc', dept: 'Điều dưỡng chuyên khoa cấp cao', photo: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=400&q=75' },
-  { name: 'Lê Văn Hùng', role: 'Giám đốc Công nghệ', dept: '10 năm phát triển hệ thống y tế', photo: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=400&q=75' },
-  { name: 'Phạm Thu Hà', role: 'Trưởng phòng Khách hàng', dept: 'Chuyên gia tư vấn dịch vụ chăm sóc', photo: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=75' },
+  { name: 'TS. Nguyễn Minh Khoa', role: 'Giám đốc Y tế', roleEn: 'Medical Director', desc: 'Chuyên gia lão khoa 15 năm kinh nghiệm', descEn: 'Geriatric specialist with 15 years of experience', photo: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=240&q=75' },
+  { name: 'ThS. Trần Thị Lan', role: 'Trưởng phòng Chăm sóc', roleEn: 'Head of Care', desc: 'Điều dưỡng chuyên khoa cấp cao', descEn: 'Senior specialist nurse', photo: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=240&q=75' },
+  { name: 'Lê Văn Hùng', role: 'Giám đốc Công nghệ', roleEn: 'Technology Director', desc: '10 năm phát triển hệ thống y tế', descEn: '10 years building healthcare systems', photo: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=240&q=75' },
+  { name: 'Phạm Thu Hà', role: 'Trưởng phòng Khách hàng', roleEn: 'Head of Customer Care', desc: 'Chuyên gia tư vấn dịch vụ chăm sóc', descEn: 'Care service consulting expert', photo: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=240&q=75' },
 ];
 
 export default function AboutPage() {
+  const { t, language } = useI18n();
+  const values = getValues(t);
   return (
     <Box>
-      {/* Hero */}
       <PageHero
-        chip="Về chúng tôi"
-        title="Sứ mệnh của chúng tôi"
-        subtitle="Mang lại cuộc sống chất lượng và an toàn cho người cao tuổi Việt Nam thông qua công nghệ và sự tận tâm"
-        image="https://images.unsplash.com/photo-1544027993-37dbfe43562a?auto=format&fit=crop&w=1600&q=75"
-        fade="#FFFFFF"
+        chip={t('pages.about.chip')}
+        title={t('pages.about.title')}
+        subtitle={t('pages.about.subtitle')}
+        image="https://images.unsplash.com/photo-1516307365426-bea591f05011?auto=format&fit=crop&w=1600&q=75"
+        fade="linear-gradient(to bottom, rgba(15,23,42,0.55) 0%, rgba(15,23,42,0.75) 100%)"
       />
 
-      {/* Story */}
-      <Box sx={{ py: 10, bgcolor: '#fff' }}>
-        <Container maxWidth="lg">
-          <Grid container spacing={6} alignItems="center">
-            <Grid item xs={12} md={6}>
-              <Chip label="Câu chuyện của chúng tôi" sx={{ bgcolor: 'rgba(79,122,103,0.1)', color: '#557C68', fontWeight: 600, mb: 2 }} />
-              <Typography variant="h3" fontWeight={800} mb={3}>Bắt đầu từ tình yêu với người thân</Typography>
-              <Typography color="text.secondary" fontSize={15} lineHeight={1.9} mb={2}>
-                ElderCare được thành lập năm 2020 bởi nhóm chuyên gia y tế và công nghệ, những người đã trải qua khó khăn khi chăm sóc người thân cao tuổi và nhận ra sự cần thiết của một giải pháp toàn diện.
-              </Typography>
-              <Typography color="text.secondary" fontSize={15} lineHeight={1.9}>
-                Từ một ý tưởng nhỏ, chúng tôi đã phát triển thành nền tảng chăm sóc người cao tuổi hàng đầu Việt Nam, phục vụ hơn 500 người dùng tại nhiều tỉnh thành.
-              </Typography>
-              <Box sx={{ mt: 4, borderRadius: '10px', overflow: 'hidden', boxShadow: '0 20px 50px rgba(11,18,32,0.14)' }}>
-                <SmartImage
-                  src="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=900&q=75"
-                  alt="Cặp vợ chồng cao tuổi vui sống cùng con cháu"
-                  sx={{ height: { xs: 220, md: 260 } }}
-                />
+      <Container maxWidth="lg" sx={{ py: 8 }}>
+        <Grid container spacing={5} alignItems="center">
+          <Grid item xs={12} md={6}>
+            <Chip label={t('pages.about.storyChip')} sx={{ bgcolor: '#EDF3EF', color: '#557C68', fontWeight: 700, mb: 2 }} />
+            <Typography variant="h4" fontWeight={800} mb={2}>{t('pages.about.storyTitle')}</Typography>
+            <Typography color="text.secondary" lineHeight={1.9} mb={2}>
+              {t('pages.about.storyP1')}
+            </Typography>
+            <Typography color="text.secondary" lineHeight={1.9}>
+              {t('pages.about.storyP2')}
+            </Typography>
+          </Grid>
+          <Grid item xs={12} md={6}>
+            <Box sx={{ borderRadius: '10px', overflow: 'hidden', boxShadow: '0 20px 50px rgba(15,23,42,0.15)' }}>
+              <SmartImage
+                src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=75"
+                alt={t('pages.home.alt.happy')}
+                sx={{ height: 340 }}
+              />
+            </Box>
+          </Grid>
+        </Grid>
+
+        <Grid container spacing={3} sx={{ mt: 6, mb: 8 }}>
+          {[
+            { value: '2020', label: t('pages.about.stats.founded') },
+            { value: '500+', label: t('pages.about.stats.cared') },
+            { value: '50+', label: t('pages.about.stats.staff') },
+            { value: '10+', label: t('pages.about.stats.provinces') },
+          ].map((s) => (
+            <Grid item xs={6} md={3} key={s.label}>
+              <Box textAlign="center" sx={{ p: 3, borderRadius: '10px', bgcolor: '#F7F8F5', border: '1px solid', borderColor: 'divider' }}>
+                <Typography variant="h3" fontWeight={800} color="primary.main">{s.value}</Typography>
+                <Typography color="text.secondary" fontSize={14} mt={0.5}>{s.label}</Typography>
               </Box>
             </Grid>
-            <Grid item xs={12} md={6}>
-              <Grid container spacing={2}>
-                {[
-                  { value: '2020', label: 'Năm thành lập' },
-                  { value: '500+', label: 'Người được chăm sóc' },
-                  { value: '50+', label: 'Nhân viên chuyên nghiệp' },
-                  { value: '10+', label: 'Tỉnh thành phục vụ' },
-                ].map((item) => (
-                  <Grid item xs={6} key={item.label}>
-                    <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', textAlign: 'center', p: 1 }}>
-                      <CardContent>
-                        <Typography variant="h3" fontWeight={800} sx={{ background: 'linear-gradient(135deg, #557C68, #739886)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{item.value}</Typography>
-                        <Typography color="text.secondary" fontSize={13} mt={0.5}>{item.label}</Typography>
-                      </CardContent>
-                    </Card>
-                  </Grid>
-                ))}
-              </Grid>
+          ))}
+        </Grid>
+
+        <Box textAlign="center" mb={5}>
+          <Typography variant="h4" fontWeight={800} mb={1}>{t('pages.about.valuesTitle')}</Typography>
+          <Typography color="text.secondary">{t('pages.about.valuesSubtitle')}</Typography>
+        </Box>
+        <Grid container spacing={3} mb={8}>
+          {values.map((v) => (
+            <Grid item xs={12} sm={6} md={3} key={v.title}>
+              <Card sx={{ height: '100%', borderRadius: '10px', textAlign: 'center', p: 2, border: '1px solid', borderColor: 'divider' }}>
+                <CardContent>
+                  <Box mb={2}>{v.icon}</Box>
+                  <Typography fontWeight={700} fontSize={16} mb={1}>{v.title}</Typography>
+                  <Typography color="text.secondary" fontSize={13.5} lineHeight={1.7}>{v.desc}</Typography>
+                </CardContent>
+              </Card>
             </Grid>
-          </Grid>
-        </Container>
-      </Box>
+          ))}
+        </Grid>
 
-      {/* Values */}
-      <Box sx={{ py: 10, bgcolor: '#F7F9F7' }}>
-        <Container maxWidth="lg">
-          <Box textAlign="center" mb={6}>
-            <Typography variant="h3" fontWeight={800} mb={1.5}>Giá trị cốt lõi</Typography>
-            <Typography color="text.secondary" fontSize={16}>Những giá trị định hướng mọi hoạt động của chúng tôi</Typography>
-          </Box>
-          <Grid container spacing={3}>
-            {values.map((v) => (
-              <Grid item xs={12} sm={6} md={3} key={v.title}>
-                <Card sx={{ height: '100%', borderRadius: '10px', border: '1px solid #E4EAE5', textAlign: 'center', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 16px 40px rgba(0,0,0,0.1)' }, transition: 'all 0.3s' }}>
-                  <CardContent sx={{ p: 3 }}>
-                    <Avatar sx={{ bgcolor: `${v.color}15`, width: 60, height: 60, mx: 'auto', mb: 2 }}>
-                      <Box sx={{ color: v.color, '& svg': { fontSize: 28 } }}>{v.icon}</Box>
-                    </Avatar>
-                    <Typography fontWeight={700} fontSize={17} mb={1.5}>{v.title}</Typography>
-                    <Typography color="text.secondary" fontSize={13.5} lineHeight={1.7}>{v.desc}</Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-        </Container>
-      </Box>
-
-      {/* Team */}
-      <Box sx={{ py: 10, bgcolor: '#fff' }}>
-        <Container maxWidth="lg">
-          <Box textAlign="center" mb={6}>
-            <Typography variant="h3" fontWeight={800} mb={1.5}>Đội ngũ lãnh đạo</Typography>
-            <Typography color="text.secondary" fontSize={16}>Những chuyên gia dẫn dắt ElderCare phát triển</Typography>
-          </Box>
-          <Grid container spacing={3}>
-            {team.map((member) => (
-              <Grid item xs={12} sm={6} md={3} key={member.name}>
-                <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', textAlign: 'center', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 16px 40px rgba(0,0,0,0.1)' }, transition: 'all 0.3s' }}>
-                  <CardContent sx={{ p: 3 }}>
-                    <Avatar src={member.photo} sx={{ width: 72, height: 72, mx: 'auto', mb: 2, background: 'linear-gradient(135deg, #557C68, #739886)', fontSize: 24, fontWeight: 700 }}>
-                      {member.name.split(' ').pop()?.[0]}
-                    </Avatar>
-                    <Typography fontWeight={700} fontSize={15} mb={0.5}>{member.name}</Typography>
-                    <Typography sx={{ color: '#557C68', fontSize: 13, fontWeight: 600, mb: 0.5 }}>{member.role}</Typography>
-                    <Typography color="text.secondary" fontSize={12}>{member.dept}</Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
-        </Container>
-      </Box>
+        <Box textAlign="center" mb={5}>
+          <Typography variant="h4" fontWeight={800} mb={1}>{t('pages.about.teamTitle')}</Typography>
+          <Typography color="text.secondary">{t('pages.about.teamSubtitle')}</Typography>
+        </Box>
+        <Grid container spacing={3}>
+          {team.map((m) => (
+            <Grid item xs={12} sm={6} md={3} key={m.name}>
+              <Card sx={{ borderRadius: '10px', textAlign: 'center', p: 2, border: '1px solid', borderColor: 'divider' }}>
+                <CardContent>
+                  <Avatar src={m.photo} sx={{ width: 84, height: 84, mx: 'auto', mb: 2, border: '3px solid #EDF3EF' }} />
+                  <Typography fontWeight={700} fontSize={15}>{m.name}</Typography>
+                  <Chip label={language === 'en' ? m.roleEn : m.role} size="small" sx={{ my: 1, bgcolor: '#EDF3EF', color: '#557C68', fontWeight: 600 }} />
+                  <Typography color="text.secondary" fontSize={12.5}>{language === 'en' ? m.descEn : m.desc}</Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+      </Container>
     </Box>
   );
 }

@@ -1,29 +1,30 @@
 import { Alert, Box, Card, CardContent, Chip, CircularProgress, Typography, alpha } from '@mui/material';
 import type { ReactNode } from 'react';
 import { errorMessage, fieldErrors } from '../../api/client';
+import { useI18n } from '../../i18n';
 
-const severityMap: Record<string, { label: string; color: string; bg: string }> = {
-  HIGH: { label: 'Cao', color: '#D65C5C', bg: '#FBF1F1' },
-  MEDIUM: { label: 'Trung bình', color: '#C4852A', bg: '#FBF7EE' },
-  LOW: { label: 'Thấp', color: '#557C68', bg: '#EDF3EF' },
-  MAJOR: { label: 'Nghiêm trọng', color: '#D65C5C', bg: '#FBF1F1' },
-  MODERATE: { label: 'Trung bình', color: '#C4852A', bg: '#FBF7EE' },
-  MINOR: { label: 'Nhẹ', color: '#5485B8', bg: '#EEF4F8' },
-  NONE: { label: 'An toàn', color: '#378568', bg: '#EEF7F2' },
+const severityColors: Record<string, { color: string; bg: string }> = {
+  HIGH: { color: '#D65C5C', bg: '#FBF1F1' },
+  MEDIUM: { color: '#C4852A', bg: '#FBF7EE' },
+  LOW: { color: '#557C68', bg: '#EDF3EF' },
+  MAJOR: { color: '#D65C5C', bg: '#FBF1F1' },
+  MODERATE: { color: '#C4852A', bg: '#FBF7EE' },
+  MINOR: { color: '#5485B8', bg: '#EEF4F8' },
+  NONE: { color: '#378568', bg: '#EEF7F2' },
 };
 
-export function severityConfig(severity?: string | null) {
-  return (
-    (severity && severityMap[severity]) || {
-      label: severity || '—',
-      color: '#68776F',
-      bg: '#F4F7F5',
-    }
-  );
+/** Hook lấy cấu hình màu + nhãn đã dịch cho mức độ. */
+export function useSeverityConfig(severity?: string | null) {
+  const { t } = useI18n();
+  const colors = (severity && severityColors[severity]) || { color: '#68776F', bg: '#F4F7F5' };
+  const key = `status.${severity}`;
+  const translated = t(key);
+  const label = translated !== key ? translated : (severity || '—');
+  return { label, ...colors };
 }
 
 export function SeverityChip({ severity, label }: { severity?: string | null; label?: string | null }) {
-  const cfg = severityConfig(severity);
+  const cfg = useSeverityConfig(severity);
   return (
     <Chip
       size="small"

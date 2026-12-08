@@ -9,20 +9,24 @@ import { Menu as MenuIcon, Favorite, Close, AdminPanelSettings, Logout, Dashboar
 import PublicFooter from './PublicFooter';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { logout } from '../../store/slices/authSlice';
+import { useI18n } from '../../i18n';
+import LanguageSwitcher from '../common/LanguageSwitcher';
 
 const BRAND = '#557C68';
 const BRAND_LIGHT = '#739886';
 
-const navLinks = [
-  { label: 'Trang chủ', path: '/home' },
-  { label: 'Dịch vụ', path: '/services' },
-  { label: 'Blog', path: '/blog' },
-  { label: 'FAQ', path: '/faq' },
-  { label: 'Về chúng tôi', path: '/about' },
-  { label: 'Liên hệ', path: '/contact' },
+const NAV_LINKS = [
+  { key: 'public.nav.home', path: '/home' },
+  { key: 'public.nav.services', path: '/services' },
+  { key: 'public.nav.blog', path: '/blog' },
+  { key: 'public.nav.faq', path: '/faq' },
+  { key: 'public.nav.about', path: '/about' },
+  { key: 'public.nav.contact', path: '/contact' },
 ];
 
 export default function PublicLayout() {
+  const { t } = useI18n();
+  const navLinks = NAV_LINKS.map((link) => ({ ...link, label: t(link.key) }));
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useAppDispatch();
@@ -58,7 +62,7 @@ export default function PublicLayout() {
               </Box>
               <Box>
                 <Typography sx={{ fontWeight: 800, fontSize: 19, lineHeight: 1, color: '#24352E', letterSpacing: '-0.01em' }}>ElderCare</Typography>
-                <Typography sx={{ display: { xs: 'none', sm: 'block' }, fontSize: 10.5, color: '#68776F', fontWeight: 600, mt: 0.3, letterSpacing: '0.04em' }}>Chăm sóc tận tâm</Typography>
+                <Typography sx={{ display: { xs: 'none', sm: 'block' }, fontSize: 10.5, color: '#68776F', fontWeight: 600, mt: 0.3, letterSpacing: '0.04em' }}>{t('public.brandTagline')}</Typography>
               </Box>
             </Box>
 
@@ -100,9 +104,10 @@ export default function PublicLayout() {
             </Box>
 
             <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, alignItems: 'center' }}>
+              <LanguageSwitcher color="primary" />
               {isAuthenticated ? (
                 <>
-                  <Button variant="text" startIcon={<Dashboard fontSize="small" />} onClick={() => navigate('/')} sx={{ color: '#68776F', fontSize: 13.5, '&:hover': { color: BRAND, bgcolor: '#F4F7F5' } }}>Tổng quan</Button>
+                  <Button variant="text" startIcon={<Dashboard fontSize="small" />} onClick={() => navigate('/')} sx={{ color: '#68776F', fontSize: 13.5, '&:hover': { color: BRAND, bgcolor: '#F4F7F5' } }}>{t('common.dashboard')}</Button>
                   <Box onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: 'pointer', pl: 0.5, pr: 1.2, py: 0.5, borderRadius: '10px', border: '1px solid #E4EAE5', bgcolor: '#fff', '&:hover': { bgcolor: '#F7F9F7' } }}>
                     <Avatar sx={{ width: 32, height: 32, background: `linear-gradient(135deg, ${BRAND}, ${BRAND_LIGHT})`, fontSize: 12, fontWeight: 700 }}>
                       {user?.username?.[0]?.toUpperCase()}
@@ -112,14 +117,14 @@ export default function PublicLayout() {
                 </>
               ) : (
                 <>
-                  <Button variant="text" startIcon={<AdminPanelSettings fontSize="small" />} onClick={() => navigate('/login')} sx={{ color: '#68776F', fontSize: 13.5, '&:hover': { color: BRAND, bgcolor: '#F4F7F5' } }}>Quản trị</Button>
-                  <Button variant="outlined" onClick={() => navigate('/login')} sx={{ borderColor: '#D5DED9', color: '#24352E', borderRadius: '10px', px: 2.2 }}>Đăng nhập</Button>
-                  <Button variant="contained" onClick={() => navigate('/register')} sx={{ borderRadius: '10px', px: 2.4, boxShadow: '0 8px 18px rgba(79,122,103,0.24)' }}>Bắt đầu ngay</Button>
+                  <Button variant="text" startIcon={<AdminPanelSettings fontSize="small" />} onClick={() => navigate('/login')} sx={{ color: '#68776F', fontSize: 13.5, '&:hover': { color: BRAND, bgcolor: '#F4F7F5' } }}>{t('public.adminPortal')}</Button>
+                  <Button variant="outlined" onClick={() => navigate('/login')} sx={{ borderColor: '#D5DED9', color: '#24352E', borderRadius: '10px', px: 2.2 }}>{t('common.login')}</Button>
+                  <Button variant="contained" onClick={() => navigate('/register')} sx={{ borderRadius: '10px', px: 2.4, boxShadow: '0 8px 18px rgba(79,122,103,0.24)' }}>{t('public.getStarted')}</Button>
                 </>
               )}
             </Box>
 
-            <IconButton sx={{ display: { xs: 'inline-flex', md: 'none' }, border: '1px solid #E4EAE5', bgcolor: '#fff' }} onClick={() => setMobileOpen(true)} aria-label="Mở menu">
+            <IconButton sx={{ display: { xs: 'inline-flex', md: 'none' }, border: '1px solid #E4EAE5', bgcolor: '#fff' }} onClick={() => setMobileOpen(true)} aria-label={t('public.openMenu')}>
               <MenuIcon />
             </IconButton>
           </Toolbar>
@@ -148,15 +153,16 @@ export default function PublicLayout() {
         </List>
         <Divider sx={{ my: 2 }} />
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'center' }}><LanguageSwitcher variant="full" color="primary" /></Box>
           {isAuthenticated ? (
             <>
-              <Button fullWidth variant="outlined" startIcon={<Dashboard fontSize="small" />} onClick={() => { navigate('/'); setMobileOpen(false); }}>Vào hệ thống quản lý</Button>
-              <Button fullWidth variant="text" color="error" startIcon={<Logout fontSize="small" />} onClick={() => { handleLogout(); setMobileOpen(false); }}>Đăng xuất</Button>
+              <Button fullWidth variant="outlined" startIcon={<Dashboard fontSize="small" />} onClick={() => { navigate('/'); setMobileOpen(false); }}>{t('public.enterSystem')}</Button>
+              <Button fullWidth variant="text" color="error" startIcon={<Logout fontSize="small" />} onClick={() => { handleLogout(); setMobileOpen(false); }}>{t('common.logout')}</Button>
             </>
           ) : (
             <>
-              <Button fullWidth variant="outlined" onClick={() => { navigate('/login'); setMobileOpen(false); }}>Đăng nhập</Button>
-              <Button fullWidth variant="contained" onClick={() => { navigate('/register'); setMobileOpen(false); }}>Bắt đầu ngay</Button>
+              <Button fullWidth variant="outlined" onClick={() => { navigate('/login'); setMobileOpen(false); }}>{t('common.login')}</Button>
+              <Button fullWidth variant="contained" onClick={() => { navigate('/register'); setMobileOpen(false); }}>{t('public.getStarted')}</Button>
             </>
           )}
         </Box>
@@ -183,16 +189,16 @@ export default function PublicLayout() {
         </Box>
         <MenuItem onClick={() => { navigate('/profile'); setAnchorEl(null); }} sx={{ gap: 1.2 }}>
           <Person fontSize="small" sx={{ color: '#68776F' }} />
-          <Typography fontSize={13}>Thông tin cá nhân</Typography>
+          <Typography fontSize={13}>{t('common.profile')}</Typography>
         </MenuItem>
         <MenuItem onClick={() => { navigate('/'); setAnchorEl(null); }} sx={{ gap: 1.2 }}>
           <Dashboard fontSize="small" sx={{ color: '#68776F' }} />
-          <Typography fontSize={13}>Tổng quan</Typography>
+          <Typography fontSize={13}>{t('common.dashboard')}</Typography>
         </MenuItem>
         <Divider sx={{ my: 0.5 }} />
         <MenuItem onClick={handleLogout} sx={{ gap: 1.2, color: '#D65C5C' }}>
           <Logout fontSize="small" />
-          <Typography fontSize={13}>Đăng xuất</Typography>
+          <Typography fontSize={13}>{t('common.logout')}</Typography>
         </MenuItem>
       </Menu>
     </Box>

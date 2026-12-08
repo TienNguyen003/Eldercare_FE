@@ -1,5 +1,6 @@
 import { Box, IconButton, Tooltip } from '@mui/material';
 import { Delete, Edit, Visibility } from '@mui/icons-material';
+import { useI18n } from '../../i18n';
 
 interface Props {
   onDetail?: () => void;
@@ -14,26 +15,27 @@ const buttonSx = {
   delete: { bgcolor: '#FBF1F1', color: '#D65C5C', '&:hover': { bgcolor: '#FEE2E2' } },
 };
 
-/** Cột "Thao tác" chuẩn của hệ thống: các IconButton có nền, tooltip tiếng Việt. */
+/** Cột "Thao tác" chuẩn của hệ thống: các IconButton có nền và tooltip đã dịch. */
 export default function ActionCell({ onDetail, onEdit, onDelete, extra }: Props) {
+  const { t } = useI18n();
   return (
     <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
       {onDetail && (
-        <Tooltip title="Chi tiết">
+        <Tooltip title={t('common.details')}>
           <IconButton size="small" onClick={onDetail} sx={buttonSx.detail}>
             <Visibility fontSize="small" />
           </IconButton>
         </Tooltip>
       )}
       {onEdit && (
-        <Tooltip title="Sửa">
+        <Tooltip title={t('common.edit')}>
           <IconButton size="small" onClick={onEdit} sx={buttonSx.edit}>
             <Edit fontSize="small" />
           </IconButton>
         </Tooltip>
       )}
       {onDelete && (
-        <Tooltip title="Xóa">
+        <Tooltip title={t('common.delete')}>
           <IconButton size="small" onClick={onDelete} sx={buttonSx.delete}>
             <Delete fontSize="small" />
           </IconButton>

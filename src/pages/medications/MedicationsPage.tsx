@@ -4,6 +4,7 @@ import { Edit, Delete, LocalPharmacy } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { useGetMedicationsQuery, useCreateMedicationMutation, useUpdateMedicationMutation, useDeleteMedicationMutation } from '../../store/api/apiSlice';
 import type { Medication } from '../../types';
+import { useI18n } from '../../i18n';
 import PageHeader from '../../components/common/PageHeader';
 import StatusChip from '../../components/common/StatusChip';
 import DataTable from '../../components/common/DataTable';
@@ -11,16 +12,8 @@ import FormDialog from '../../components/common/FormDialog';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import ErrorState from '../../components/common/ErrorState';
 
-const COLUMNS = [
-  { key: 'name', label: 'Tên thuốc' },
-  { key: 'genericName', label: 'Tên generic', width: 160 },
-  { key: 'category', label: 'Phân loại', width: 130 },
-  { key: 'unit', label: 'Đơn vị', width: 100, align: 'center' as const },
-  { key: 'status', label: 'Trạng thái', width: 130 },
-  { key: 'actions', label: 'Thao tác', align: 'center' as const, width: 100 },
-];
-
 export default function MedicationsPage() {
+  const { t } = useI18n();
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -36,9 +29,15 @@ export default function MedicationsPage() {
 
   const medications = data?.data?.content ?? [];
   const total = data?.data?.totalElements ?? 0;
-  const filtered = medications.filter((m) =>
-    m.name?.toLowerCase().includes(search.toLowerCase()) || m.genericName?.toLowerCase().includes(search.toLowerCase())
-  );
+
+  const COLUMNS = [
+    { key: 'name', label: t('pages.meds.col.name') },
+    { key: 'genericName', label: t('pages.meds.col.generic'), width: 160 },
+    { key: 'category', label: t('pages.meds.col.category'), width: 130 },
+    { key: 'unit', label: t('pages.meds.col.unit'), width: 100, align: 'center' as const },
+    { key: 'status', label: t('common.status'), width: 130 },
+    { key: 'actions', label: t('common.actions'), align: 'center' as const, width: 100 },
+  ];
 
   const openCreate = () => { setEditing(null); reset({}); setSubmitError(null); setDialogOpen(true); };
   const openEdit = (m: Medication) => { setEditing(m); reset(m); setSubmitError(null); setDialogOpen(true); };
@@ -49,7 +48,7 @@ export default function MedicationsPage() {
       else await create(values).unwrap();
       setDialogOpen(false);
     } catch (err: any) {
-      setSubmitError(err?.data?.message || 'Không thể lưu dữ liệu. Vui lòng thử lại.');
+      setSubmitError(err?.data?.message || t('pages.meds.saveError'));
     }
   };
 
@@ -77,13 +76,13 @@ export default function MedicationsPage() {
       case 'actions':
         return (
           <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-            <Tooltip title="Sửa">
+            <Tooltip title={t('common.edit')}>
               <IconButton size="small" onClick={() => openEdit(row)}
                 sx={{ bgcolor: '#FBF7EE', color: '#C4852A', '&:hover': { bgcolor: '#FEF3C7' } }}>
                 <Edit fontSize="small" />
               </IconButton>
             </Tooltip>
-            <Tooltip title="Xóa">
+            <Tooltip title={t('common.delete')}>
               <IconButton size="small" onClick={() => setDeleteId(row.id)}
                 sx={{ bgcolor: '#FBF1F1', color: '#D65C5C', '&:hover': { bgcolor: '#FEE2E2' } }}>
                 <Delete fontSize="small" />
@@ -97,38 +96,38 @@ export default function MedicationsPage() {
   };
 
   return (
-    <PageHeader title="Danh mục thuốc" subtitle={`${total} loại thuốc trong hệ thống`} action={{ label: 'Thêm thuốc', onClick: openCreate }}>
+    <PageHeader title={t('pages.meds.title')} subtitle={t('pages.meds.subtitle', { count: total })} action={{ label: t('pages.meds.add'), onClick: openCreate }}>
       {isError ? (
-        <ErrorState title="Không tải được danh sách" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
+        <ErrorState title={t('common.error')} description={t('common.errorDescription')} onRetry={refetch} minHeight={260} />
       ) : (
         <DataTable
           columns={COLUMNS} rows={medications} total={total} page={page}
           onPageChange={setPage} isLoading={isLoading}
           search={search} onSearchChange={(v) => { setSearch(v); setPage(0); }}
-          searchPlaceholder="Tìm theo tên thuốc..."
+          searchPlaceholder={t('pages.meds.search')}
           renderCell={renderCell}
         />
       )}
 
       <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} formId="med-form"
-        title={editing ? 'Cập nhật thuốc' : 'Thêm thuốc mới'}
-        submitLabel={editing ? 'Cập nhật' : 'Thêm'} isSubmitting={isSubmitting || isCreating || isUpdating}>
+        title={editing ? t('pages.meds.edit') : t('pages.meds.add')}
+        submitLabel={editing ? t('common.save') : t('common.add')} isSubmitting={isSubmitting || isCreating || isUpdating}>
         <form id="med-form" onSubmit={handleSubmit(onSubmit)}>
           {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
           <Grid container spacing={2}>
-            <Grid item xs={12}><TextField fullWidth label="Tên thuốc *" {...register('name')} /></Grid>
-            <Grid item xs={6}><TextField fullWidth label="Tên generic" {...register('genericName')} /></Grid>
-            <Grid item xs={6}><TextField fullWidth label="Phân loại" {...register('category')} /></Grid>
-            <Grid item xs={6}><TextField fullWidth label="Đơn vị" {...register('unit')} /></Grid>
+            <Grid item xs={12}><TextField fullWidth label={`${t('pages.meds.col.name')} *`} {...register('name')} /></Grid>
+            <Grid item xs={6}><TextField fullWidth label={t('pages.meds.col.generic')} {...register('genericName')} /></Grid>
+            <Grid item xs={6}><TextField fullWidth label={t('pages.meds.col.category')} {...register('category')} /></Grid>
+            <Grid item xs={6}><TextField fullWidth label={t('pages.meds.col.unit')} {...register('unit')} /></Grid>
             <Grid item xs={6}>
               <Controller name="isActive" control={control} defaultValue={true} render={({ field }) => (
-                <TextField select fullWidth label="Trạng thái" value={field.value} onChange={field.onChange}>
-                  <MenuItem value={true as any}>Hoạt động</MenuItem>
-                  <MenuItem value={false as any}>Ngừng</MenuItem>
+                <TextField select fullWidth label={t('common.status')} value={field.value} onChange={field.onChange}>
+                  <MenuItem value={true as any}>{t('status.ACTIVE')}</MenuItem>
+                  <MenuItem value={false as any}>{t('status.INACTIVE')}</MenuItem>
                 </TextField>
               )} />
             </Grid>
-            <Grid item xs={12}><TextField fullWidth label="Mô tả" multiline rows={2} {...register('description')} /></Grid>
+            <Grid item xs={12}><TextField fullWidth label={t('common.description')} multiline rows={2} {...register('description')} /></Grid>
           </Grid>
         </form>
       </FormDialog>

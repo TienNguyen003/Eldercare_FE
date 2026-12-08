@@ -3,11 +3,13 @@ import { Notifications as NotifIcon, Delete, DoneAll, Circle, NotificationsNone 
 import { format } from 'date-fns';
 import { useGetNotificationsQuery, useMarkNotificationReadMutation, useDeleteNotificationMutation } from '../../store/api/apiSlice';
 import { useAppSelector } from '../../hooks/redux';
+import { useI18n } from '../../i18n';
 import PageHeader from '../../components/common/PageHeader';
 import EmptyState from '../../components/common/EmptyState';
 import ErrorState from '../../components/common/ErrorState';
 
 export default function NotificationsPage() {
+  const { t } = useI18n();
   const user = useAppSelector((s) => s.auth.user);
   const { data, isLoading, isError, refetch } = useGetNotificationsQuery(user?.id ?? 0, { skip: !user?.id });
   const [markRead] = useMarkNotificationReadMutation();
@@ -17,15 +19,14 @@ export default function NotificationsPage() {
   const unread = notifications.filter((n) => !n.isRead).length;
 
   return (
-    <PageHeader title="Thông báo" subtitle={unread > 0 ? `${unread} thông báo chưa đọc` : 'Tất cả đã được đọc'}>
+    <PageHeader title={t('nav.notifications')} subtitle={unread > 0 ? t('common.unread', { count: unread }) : t('pages.notifications.allRead')}>
       <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', overflow: 'hidden' }}>
-        {/* Header */}
         <Box sx={{ px: 3, py: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #F4F7F5', bgcolor: '#FAFBFC' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#EEF4F8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <NotifIcon sx={{ fontSize: 18, color: '#557C68' }} />
             </Box>
-            <Typography fontWeight={700} fontSize={15}>Tất cả thông báo</Typography>
+            <Typography fontWeight={700} fontSize={15}>{t('nav.notifications')}</Typography>
             {unread > 0 && (
               <Chip label={unread} size="small" sx={{ bgcolor: '#D65C5C', color: '#fff', fontWeight: 700, height: 20, fontSize: 11 }} />
             )}
@@ -37,12 +38,12 @@ export default function NotificationsPage() {
             <CircularProgress />
           </Box>
         ) : isError ? (
-          <ErrorState title="Không tải được thông báo" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
+          <ErrorState title={t('common.error')} description={t('common.errorDescription')} onRetry={refetch} minHeight={260} />
         ) : notifications.length === 0 ? (
           <EmptyState
             icon={<NotificationsNone />}
-            title="Không có thông báo nào"
-            description="Các thông báo mới về lịch chăm sóc, thuốc và chỉ số sức khỏe sẽ xuất hiện tại đây"
+            title={t('pages.notifications.emptyTitle')}
+            description={t('pages.notifications.emptyDesc')}
             minHeight={260}
           />
         ) : (

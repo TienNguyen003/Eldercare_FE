@@ -1,30 +1,34 @@
 import { useState } from 'react';
-import type { FormEvent } from 'react';
-import { Alert, Button, CircularProgress, TextField, Typography } from '@mui/material';
-import { Link } from 'react-router-dom';
+import { Alert, Box, Button, TextField, Typography } from '@mui/material';
+import { useNavigate, Link } from 'react-router-dom';
 import AuthShell from '../../components/auth/AuthShell';
 import { forgotPassword } from '../../api/auth';
 import { errorMessage } from '../../api/client';
+import { useI18n } from '../../i18n';
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ForgotPasswordPage() {
+  const { t } = useI18n();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const onSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setMessage('');
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-      setError('Vui lòng nhập địa chỉ email hợp lệ.');
+  const onSubmit = async () => {
+    const normalizedEmail = email.trim();
+    if (!emailRegex.test(normalizedEmail)) {
+      setError(t('auth.invalidEmail'));
       return;
     }
+    setError('');
+    setSuccess('');
     setLoading(true);
     try {
-      await forgotPassword({ email: email.trim() });
-      // Backend luôn trả 200 để chống dò email → hiển thị thông báo trung tính.
-      setMessage('Nếu email tồn tại, mã đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra hộp thư.');
+      await forgotPassword({ email: normalizedEmail });
+      setSuccess(t('auth.resetCodeSent'));
+      setTimeout(() => navigate(`/reset-password?email=${encodeURIComponent(normalizedEmail)}`), 1200);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -34,47 +38,50 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      title="Quên mật khẩu"
-      subtitle="Nhập email đã đăng ký. Chúng tôi sẽ gửi mã OTP để đặt lại mật khẩu."
+      title={t('auth.forgotTitle')}
+      subtitle={t('auth.forgotSubtitle')}
     >
-      {message && (
-        <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }}>
-          {message}
-        </Alert>
-      )}
       {error && (
-        <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>
-          {error}
+        <Alert
+          severity="error"
+          sx={{ mb: 2, borderRadius: '12px', '& .MuiAlert-message': { width: '100%' } }}
+        >
+          <Typography fontSize={13} fontWeight={600}>{error}</Typography>
         </Alert>
       )}
+      {success && <Alert severity="success" sx={{ mb: 2, borderRadius: '12px' }}>{success}</Alert>}
 
-      <form onSubmit={onSubmit}>
-        <TextField
-          fullWidth
-          label="Email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoFocus
-          sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }}
-        />
-        <Button
-          fullWidth
-          type="submit"
-          variant="contained"
-          disabled={loading}
-          sx={{ mt: 2.5, py: 1.5, borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', fontWeight: 700 }}
-        >
-          {loading ? <CircularProgress size={20} color="inherit" /> : 'Gửi mã đặt lại'}
-        </Button>
-      </form>
+      <TextField
+        fullWidth
+        label={t('common.email')}
+        margin="normal"
+        value={email}
+        onChange={(e) => {
+          setEmail(e.target.value);
+          if (error) setError('');
+        }}
+        error={Boolean(error) && !success}
+        autoComplete="email"
+        sx={{ '& .MuiOutlinedInput-root': { borderRadius: '12px' } }}
+      />
+      <Button
+        fullWidth
+        variant="contained"
+        onClick={onSubmit}
+        disabled={loading}
+        sx={{ mt: 2, py: 1.5, borderRadius: '12px', fontWeight: 700 }}
+      >
+        {loading ? t('common.loading') : t('auth.sendResetCode')}
+      </Button>
 
-      <Typography fontSize={13} color="text.secondary" mt={2.5} textAlign="center">
-        Đã có mã OTP?{' '}
-        <Link to="/reset-password" style={{ color: '#557C68', fontWeight: 700, textDecoration: 'none' }}>
-          Đặt lại mật khẩu
-        </Link>
-      </Typography>
+      <Box sx={{ mt: 2.5, textAlign: 'center' }}>
+        <Typography fontSize={13} color="text.secondary">
+          {t('auth.haveOtp')}{' '}
+          <Link to="/reset-password" style={{ color: '#4F7A67', fontWeight: 700, textDecoration: 'none' }}>
+            {t('auth.resetTitle')}
+          </Link>
+        </Typography>
+      </Box>
     </AuthShell>
   );
 }

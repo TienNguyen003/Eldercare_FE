@@ -10,27 +10,34 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useRegisterMutation } from '../../store/api/apiSlice';
 import SmartImage from '../../components/public/SmartImage';
+import { useI18n } from '../../i18n';
 
-const schema = yup.object({
-  username: yup.string().min(3, 'Ít nhất 3 ký tự').required('Bắt buộc'),
-  email: yup.string().email('Email không hợp lệ').required('Bắt buộc'),
+type Translate = (key: string) => string;
+
+const makeSchema = (t: Translate) => yup.object({
+  username: yup.string().min(3, t('auth.usernameMin3')).required(t('auth.required')),
+  email: yup.string().email(t('common.invalidEmail')).required(t('auth.required')),
   phone: yup.string(),
-  password: yup.string().min(6, 'Ít nhất 6 ký tự').required('Bắt buộc'),
-  confirmPassword: yup.string().oneOf([yup.ref('password')], 'Mật khẩu không khớp').required('Bắt buộc'),
+  password: yup.string().min(6, t('auth.passwordMin6')).required(t('auth.required')),
+  confirmPassword: yup.string().oneOf([yup.ref('password')], t('common.passwordMismatch')).required(t('auth.required')),
 });
 
-const perks = [
-  { icon: <MonitorHeart />, text: 'Theo dõi sức khỏe 24/7' },
-  { icon: <LocalPharmacy />, text: 'Nhắc thuốc thông minh' },
-  { icon: <Shield />, text: 'Bảo mật dữ liệu cá nhân' },
-];
+function getPerks(t: Translate) {
+  return [
+    { icon: <MonitorHeart />, text: t('auth.feature.health') },
+    { icon: <LocalPharmacy />, text: t('auth.feature.reminder') },
+    { icon: <Shield />, text: t('auth.feature.privacy') },
+  ];
+}
 
 export default function RegisterPage() {
+  const { t } = useI18n();
+  const perks = getPerks(t);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
   const [registerUser, { isLoading }] = useRegisterMutation();
-  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: yupResolver(schema) });
+  const { register, handleSubmit, formState: { errors } } = useForm({ resolver: yupResolver(makeSchema(t)) });
 
   const onSubmit = async (values: any) => {
     setError('');
@@ -39,7 +46,7 @@ export default function RegisterPage() {
       setSuccess(true);
       setTimeout(() => navigate('/login'), 2000);
     } catch {
-      setError('Đăng ký thất bại. Vui lòng thử lại.');
+      setError(t('auth.registerFailed'));
     }
   };
 
@@ -70,11 +77,11 @@ export default function RegisterPage() {
             <Typography fontWeight={800} fontSize={20}>ElderCare</Typography>
           </Stack>
           <Typography variant="h4" fontWeight={800} mb={1.5} sx={{ lineHeight: 1.25 }}>
-            Trở thành một phần
-            <Box component="span" sx={{ display: 'block', color: '#B7F0E7' }}>của gia đình ElderCare</Box>
+            {t('auth.register.hero.line1')}
+            <Box component="span" sx={{ display: 'block', color: '#B7F0E7' }}>{t('auth.register.hero.line2')}</Box>
           </Typography>
           <Typography sx={{ color: 'rgba(255,255,255,0.8)', fontSize:  13.5, lineHeight:  1.7, mb:  3, maxWidth:  320 }}>
-            Tạo tài khoản để bắt đầu hành trình chăm sóc người thân yêu với sự an tâm tuyệt đối.
+            {t('auth.registerDescription')}
           </Typography>
 
           <Stack spacing={1.5} mb={4}>
@@ -90,7 +97,7 @@ export default function RegisterPage() {
           <Box sx={{ borderRadius: '10px', overflow: 'hidden', border: '1px solid rgba(255,255,255,0.2)', boxShadow: '0 20px 44px rgba(0,0,0,0.35)' }}>
             <SmartImage
               src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=700&q=75"
-              alt="Nhân viên ElderCare chăm sóc người cao tuổi"
+              alt={t('pages.home.alt.caregiver')}
               sx={{ height: 150 }}
             />
           </Box>
@@ -103,52 +110,52 @@ export default function RegisterPage() {
             </Box>
             <Typography sx={{ fontWeight: 800, fontSize: 16, background: 'linear-gradient(135deg,#557C68,#739886)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>ElderCare</Typography>
           </Box>
-          <Typography variant="h5" fontWeight={800} mb={0.5}>Tạo tài khoản mới</Typography>
-          <Typography color="text.secondary" fontSize={13.5} mb={3}>Điền thông tin để bắt đầu sử dụng dịch vụ</Typography>
+          <Typography variant="h5" fontWeight={800} mb={0.5}>{t('auth.createAccount')}</Typography>
+          <Typography color="text.secondary" fontSize={13.5} mb={3}>{t('auth.createAccountDesc')}</Typography>
 
-          {success && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }}>Đăng ký thành công! Đang chuyển hướng...</Alert>}
+          {success && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }}>{t('auth.registerSuccess')}</Alert>}
           {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>{error}</Alert>}
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <Grid container spacing={1.5}>
               <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Tên đăng nhập *" size="small" {...register('username')} error={!!errors.username} helperText={errors.username?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
+                <TextField fullWidth label={`${t('auth.usernameLabel')} *`} size="small" {...register('username')} error={!!errors.username} helperText={errors.username?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Số điện thoại" size="small" {...register('phone')} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
+                <TextField fullWidth label={t('auth.phoneLabel')} size="small" {...register('phone')} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
               </Grid>
               <Grid item xs={12}>
-                <TextField fullWidth label="Email *" size="small" {...register('email')} error={!!errors.email} helperText={errors.email?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
+                <TextField fullWidth label={`${t('auth.emailLabel')} *`} size="small" {...register('email')} error={!!errors.email} helperText={errors.email?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Mật khẩu *" type="password" size="small" {...register('password')} error={!!errors.password} helperText={errors.password?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
+                <TextField fullWidth label={`${t('auth.passwordLabel')} *`} type="password" size="small" {...register('password')} error={!!errors.password} helperText={errors.password?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Xác nhận mật khẩu *" type="password" size="small" {...register('confirmPassword')} error={!!errors.confirmPassword} helperText={errors.confirmPassword?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
+                <TextField fullWidth label={t('auth.confirmPassword')} type="password" size="small" {...register('confirmPassword')} error={!!errors.confirmPassword} helperText={errors.confirmPassword?.message} sx={{ '& .MuiOutlinedInput-root': { borderRadius: '10px' } }} />
               </Grid>
               <Grid item xs={12}>
                 <Button fullWidth variant="contained" type="submit" size="large" disabled={isLoading}
                   sx={{ py:  1.6, fontWeight: 700, fontSize: 15, borderRadius: '13px', background: 'linear-gradient(135deg,#557C68,#739886)', boxShadow: '0 8px 24px rgba(79,122,103,0.35)', '&:hover': { transform: 'translateY(-1px)', background: 'linear-gradient(135deg,#3F6250,#378568)' } }}>
-                  {isLoading ? <CircularProgress size={22} color="inherit" /> : 'Tạo tài khoản'}
+                  {isLoading ? <CircularProgress size={22} color="inherit" /> : t('auth.createAccount')}
                 </Button>
               </Grid>
             </Grid>
           </form>
 
           <Divider sx={{ my: 2 }}>
-            <Typography fontSize={12} color="text.secondary">hoặc</Typography>
+            <Typography fontSize={12} color="text.secondary">{t('common.or')}</Typography>
           </Divider>
 
           <Box sx={{ textAlign: 'center' }}>
             <Typography variant="body2" color="text.secondary">
-              Đã có tài khoản?{' '}
-              <Link to="/login" style={{ color: '#557C68', fontWeight: 700, textDecoration: 'none' }}>Đăng nhập</Link>
+              {t('auth.haveAccount')}{' '}
+              <Link to="/login" style={{ color: '#557C68', fontWeight: 700, textDecoration: 'none' }}>{t('common.login')}</Link>
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'center', mt:  1.5 }}>
             <Button startIcon={<ArrowBack fontSize="small" />} onClick={() => navigate('/home')}
               sx={{ color: '#7B8A84', fontSize: 13, '&:hover': { color: '#68776F' } }}>
-              Về trang chủ
+              {t('auth.backHome')}
             </Button>
           </Box>
         </Box>

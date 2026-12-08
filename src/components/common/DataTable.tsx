@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import { Search, InboxOutlined, Close } from '@mui/icons-material';
 import type { ReactNode } from 'react';
+import { useI18n } from '../../i18n';
 
 interface Column { key: string; label: string; align?: 'left' | 'center' | 'right'; width?: number }
 
@@ -25,9 +26,10 @@ interface Props {
 
 export default function DataTable({
   columns, rows, total, page, onPageChange, isLoading,
-  search, onSearchChange, searchPlaceholder = 'Tìm kiếm...',
+  search, onSearchChange, searchPlaceholder,
   renderCell, extraToolbar, rowsPerPage = 10,
 }: Props) {
+  const { t } = useI18n();
   const showToolbar = Boolean(onSearchChange || extraToolbar);
 
   return (
@@ -37,14 +39,14 @@ export default function DataTable({
           {onSearchChange && (
             <TextField
               size="small"
-              placeholder={searchPlaceholder}
+              placeholder={searchPlaceholder ?? t('common.search')}
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               InputProps={{
                 startAdornment: <InputAdornment position="start"><Search sx={{ fontSize: 18, color: '#7B8A84' }} /></InputAdornment>,
                 endAdornment: search ? (
                   <InputAdornment position="end">
-                    <Tooltip title="Xóa tìm kiếm">
+                    <Tooltip title={t('common.clearSearch')}>
                       <IconButton size="small" onClick={() => onSearchChange('')} sx={{ width: 26, height: 26, color: '#7B8A84' }}>
                         <Close sx={{ fontSize: 15 }} />
                       </IconButton>
@@ -88,8 +90,8 @@ export default function DataTable({
                   <Box sx={{ width: 72, height: 72, borderRadius: '10px', bgcolor: '#F4F7F5', border: '1px solid #E4EAE5', display: 'flex', alignItems: 'center', justifyContent: 'center', mx: 'auto' }}>
                     <InboxOutlined sx={{ fontSize: 34, color: '#8A9A93' }} />
                   </Box>
-                  <Typography fontWeight={700} fontSize={15} mt={2} color="text.primary">Chưa có dữ liệu</Typography>
-                  <Typography color="text.secondary" fontSize={13} mt={0.5}>Thử thay đổi từ khóa tìm kiếm hoặc bộ lọc.</Typography>
+                  <Typography fontWeight={700} fontSize={15} mt={2} color="text.primary">{t('common.noData')}</Typography>
+                  <Typography color="text.secondary" fontSize={13} mt={0.5}>{t('common.noDataHint')}</Typography>
                 </TableCell>
               </TableRow>
             ) : rows.map((row, i) => (
@@ -113,7 +115,7 @@ export default function DataTable({
           rowsPerPage={rowsPerPage}
           rowsPerPageOptions={[rowsPerPage]}
           onPageChange={(_, p) => onPageChange(p)}
-          labelDisplayedRows={({ from, to, count }) => `${from}-${to} trong ${count}`}
+          labelDisplayedRows={({ from, to, count }) => t('common.pagination', { from, to, count })}
           sx={{ '& .MuiTablePagination-toolbar': { minHeight: 52, fontSize: 13 }, '& .MuiTablePagination-displayedRows': { fontSize: 13, fontWeight: 500, color: '#68776F' } }}
         />
       </Box>

@@ -1,258 +1,175 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
-  Box, Container, Typography, Chip, Card, CardContent, Avatar,
-  Grid, IconButton, Button, CircularProgress,
+  Box, Container, Typography, Grid, Card, CardContent, Chip,
+  IconButton, Avatar, Stack, Button,
 } from '@mui/material';
-import {
-  ChevronLeft, ChevronRight, Today, CalendarMonth,
-  AccessTime, FiberManualRecord,
-} from '@mui/icons-material';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, isToday, addMonths, subMonths, isSameMonth } from 'date-fns';
-import { vi } from 'date-fns/locale';
+import { ChevronLeft, ChevronRight, AccessTime, Person, CalendarMonth } from '@mui/icons-material';
+import { format, startOfWeek, addDays, isSameDay, addWeeks, subWeeks } from 'date-fns';
+import { vi, enUS } from 'date-fns/locale';
 import { useGetCareSchedulesQuery, useGetCaregiversQuery } from '../../store/api/apiSlice';
+import type { CareSchedule } from '../../types';
+import { useI18n } from '../../i18n';
+import PageHero from '../../components/public/PageHero';
 import EmptyState from '../../components/common/EmptyState';
 
-const DAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
-
-const CAREGIVER_COLORS = [
-  { bg: '#EEF4F8', border: '#BFDBFE', text: '#3F6250', dot: '#557C68' },
-  { bg: '#F3F5F7', border: '#DDD6FE', text: '#378568', dot: '#739886' },
-  { bg: '#EEF7F2', border: '#A7F3D0', text: '#065F46', dot: '#378568' },
-  { bg: '#FBF7EE', border: '#FDE68A', text: '#92400E', dot: '#C4852A' },
-  { bg: '#FBF1F1', border: '#FECACA', text: '#991B1B', dot: '#D65C5C' },
-  { bg: '#F0FDFA', border: '#DCEADE', text: '#134E4A', dot: '#557C68' },
-];
+const DAY_LABELS_VI = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const DAY_LABELS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const CAREGIVER_PALETTE = ['#557C68', '#378568', '#C4852A', '#D65C5C', '#5485B8', '#739886', '#D99736'];
+const colorOf = (id: number) => CAREGIVER_PALETTE[id % CAREGIVER_PALETTE.length];
+const today = () => new Date();
 
 export default function CaregiverSchedulePage() {
-  const [currentMonth, setCurrentMonth] = useState(new Date());
-  const [selectedDay, setSelectedDay] = useState<Date>(new Date());
+  const { t, language } = useI18n();
+  const [weekStart, setWeekStart] = useState(() => startOfWeek(today(), { weekStartsOn: 1 }));
+  const [selectedDay, setSelectedDay] = useState<Date>(today());
 
-  const { data: schedulesData, isLoading } = useGetCareSchedulesQuery({ page: 0, size: 200 });
-  const { data: caregiversData } = useGetCaregiversQuery({ page: 0, size: 100 });
+  const { data: schedData, isLoading } = useGetCareSchedulesQuery({ page: 0, size: 200 });
+  const { data: cgData } = useGetCaregiversQuery({ page: 0, size: 100 });
 
-  const schedules = schedulesData?.data?.content ?? [];
-  const caregivers = caregiversData?.data?.content ?? [];
+  const schedules: CareSchedule[] = schedData?.data?.content ?? [];
+  const caregivers = cgData?.data?.content ?? [];
 
-  // Map caregiver id → color index
-  const colorMap: Record<number, number> = {};
-  caregivers.forEach((c, i) => { colorMap[c.id] = i % CAREGIVER_COLORS.length; });
+  const caregiverMap = useMemo(() => {
+    const m = new Map<number, string>();
+    caregivers.forEach((c) => m.set(c.id, c.fullName));
+    return m;
+  }, [caregivers]);
 
-  const days = eachDayOfInterval({ start: startOfMonth(currentMonth), end: endOfMonth(currentMonth) });
-  const startPad = getDay(startOfMonth(currentMonth)); // 0=Sun
+  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart]);
 
-  // Lấy schedules theo ngày
-  const getSchedulesForDay = (day: Date) =>
-    schedules.filter((s) => {
-      if (!s.scheduledDate) return false;
-      return isSameDay(new Date(s.scheduledDate), day);
-    });
+  const schedulesOnDay = (day: Date) =>
+    schedules.filter((s) => s.scheduledDate && isSameDay(new Date(s.scheduledDate + 'T00:00:00'), day));
 
-  const selectedSchedules = getSchedulesForDay(selectedDay);
+  const selectedSchedules = schedulesOnDay(selectedDay);
 
-  // Lấy caregiver name
-  const getCaregiverName = (id?: number) =>
-    caregivers.find((c) => c.id === id)?.fullName ?? `Nhân viên #${id}`;
+  const getCaregiverName = (id?: number | null) => {
+    if (!id) return t('status.UNASSIGNED');
+    return caregiverMap.get(id) ?? t('pages.caregiverSchedule.fallbackStaff', { id });
+  };
+
+  const locale = language === 'en' ? enUS : vi;
+  const dayLabels = language === 'en' ? DAY_LABELS_EN : DAY_LABELS_VI;
 
   return (
     <Box>
-      {/* Hero */}
-      <Box sx={{ background: 'linear-gradient(135deg, #24352E, #123E3C)', py: 8, textAlign: 'center' }}>
-        <Container maxWidth="md">
-          <Chip label="Lịch chăm sóc" sx={{ bgcolor: 'rgba(79,122,103,0.2)', color: '#DCEADE', fontWeight: 600, mb: 2 }} />
-          <Typography variant="h3" fontWeight={800} color="#fff" mb={1.5}>Lịch nhân viên chăm sóc</Typography>
-          <Typography color="#7B8A84" fontSize={16}>Xem lịch phân công chăm sóc — ai đang chăm sóc ai, ca nào còn trống</Typography>
-        </Container>
-      </Box>
+      <PageHero
+        chip={t('pages.caregiverSchedule.chip')}
+        title={t('pages.caregiverSchedule.title')}
+        subtitle={t('pages.caregiverSchedule.subtitle')}
+        image="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1600&q=75"
+        fade="linear-gradient(to bottom, rgba(15,23,42,0.55) 0%, rgba(15,23,42,0.72) 100%)"
+      />
 
-      <Box sx={{ bgcolor: '#F7F9F7', py: 5 }}>
-        <Container maxWidth="lg">
-          <Grid container spacing={3}>
-            {/* Calendar */}
-            <Grid item xs={12} md={8}>
-              <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)' }}>
-                <CardContent sx={{ p: 3 }}>
-                  {/* Month nav */}
-                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-                    <IconButton onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-                      sx={{ bgcolor: '#F7F9F7', border: '1px solid #E4EAE5', borderRadius: '10px' }}>
-                      <ChevronLeft />
-                    </IconButton>
-                    <Box sx={{ textAlign: 'center' }}>
-                      <Typography fontWeight={800} fontSize={18} color="#24352E">
-                        {format(currentMonth, 'MMMM yyyy', { locale: vi })}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ display: 'flex', gap: 1 }}>
-                      <Button size="small" startIcon={<Today />} onClick={() => { setCurrentMonth(new Date()); setSelectedDay(new Date()); }}
-                        sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', color: '#68776F', fontSize: 12 }}>
-                        Hôm nay
-                      </Button>
-                      <IconButton onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-                        sx={{ bgcolor: '#F7F9F7', border: '1px solid #E4EAE5', borderRadius: '10px' }}>
-                        <ChevronRight />
-                      </IconButton>
-                    </Box>
-                  </Box>
+      <Container maxWidth="lg" sx={{ py: 6 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3, flexWrap: 'wrap', gap: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <IconButton onClick={() => setWeekStart((w) => subWeeks(w, 1))}><ChevronLeft /></IconButton>
+            <Typography fontWeight={700} fontSize={16} sx={{ minWidth: 180, textAlign: 'center', textTransform: 'capitalize' }}>
+              {format(weekStart, language === 'en' ? 'MMM d' : 'd MMM', { locale })} – {format(addDays(weekStart, 6), language === 'en' ? 'MMM d, yyyy' : 'd MMM yyyy', { locale })}
+            </Typography>
+            <IconButton onClick={() => setWeekStart((w) => addWeeks(w, 1))}><ChevronRight /></IconButton>
+          </Box>
+          <Button size="small" variant="outlined" onClick={() => { const t0 = today(); setWeekStart(startOfWeek(t0, { weekStartsOn: 1 })); setSelectedDay(t0); }}>
+            {t('pages.caregiverSchedule.today')}
+          </Button>
+        </Box>
 
-                  {/* Day headers */}
-                  <Grid container sx={{ mb: 1 }}>
-                    {DAY_LABELS.map((d) => (
-                      <Grid item key={d} xs={12 / 7}>
-                        <Typography textAlign="center" fontSize={12} fontWeight={700} color="#7B8A84"
-                          sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', py: 0.5 }}>
-                          {d}
-                        </Typography>
-                      </Grid>
-                    ))}
-                  </Grid>
-
-                  {/* Calendar grid */}
-                  {isLoading ? (
-                    <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}><CircularProgress /></Box>
-                  ) : (
-                    <Grid container>
-                      {/* Padding cells */}
-                      {Array.from({ length: startPad }).map((_, i) => (
-                        <Grid item key={`pad-${i}`} xs={12 / 7}>
-                          <Box sx={{ aspectRatio: '1', p: 0.5 }} />
-                        </Grid>
-                      ))}
-                      {days.map((day) => {
-                        const daySchedules = getSchedulesForDay(day);
-                        const isSelected = isSameDay(day, selectedDay);
-                        const isCurrentDay = isToday(day);
-                        const isCurrentMonth = isSameMonth(day, currentMonth);
-                        // Lấy tối đa 3 màu dots
-                        const dotColors = [...new Set(daySchedules.map((s) => colorMap[s.caregiverId ?? 0] ?? 0))].slice(0, 3);
-
-                        return (
-                          <Grid item key={day.toISOString()} xs={12 / 7}>
-                            <Box onClick={() => setSelectedDay(day)} sx={{
-                              aspectRatio: '1', p: 0.5, cursor: 'pointer',
-                              display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                              borderRadius: '10px', position: 'relative',
-                              bgcolor: isSelected ? '#557C68' : isCurrentDay ? '#EEF4F8' : 'transparent',
-                              border: isCurrentDay && !isSelected ? '2px solid #557C68' : '2px solid transparent',
-                              '&:hover': { bgcolor: isSelected ? '#557C68' : '#F4F7F5' },
-                              transition: 'all 0.15s',
-                              opacity: isCurrentMonth ? 1 : 0.3,
-                            }}>
-                              <Typography fontSize={13} fontWeight={isCurrentDay || isSelected ? 700 : 400}
-                                sx={{ color: isSelected ? '#fff' : isCurrentDay ? '#557C68' : '#374151', lineHeight: 1 }}>
-                                {format(day, 'd')}
-                              </Typography>
-                              {/* Dots */}
-                              {dotColors.length > 0 && (
-                                <Box sx={{ display: 'flex', gap: 0.3, mt: 0.3 }}>
-                                  {dotColors.map((ci, i) => (
-                                    <Box key={i} sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: isSelected ? 'rgba(255,255,255,0.8)' : CAREGIVER_COLORS[ci].dot }} />
-                                  ))}
-                                </Box>
-                              )}
-                            </Box>
-                          </Grid>
-                        );
-                      })}
-                    </Grid>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Legend */}
-              {caregivers.length > 0 && (
-                <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', mt: 2 }}>
-                  <CardContent sx={{ p: 2.5 }}>
-                    <Typography fontWeight={700} fontSize={13} color="#68776F" mb={1.5}
-                      sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: 11 }}>
-                      Nhân viên
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                      {caregivers.slice(0, 8).map((c) => {
-                        const ci = colorMap[c.id];
-                        const col = CAREGIVER_COLORS[ci];
-                        return (
-                          <Box key={c.id} sx={{ display: 'flex', alignItems: 'center', gap: 0.8, px: 1.5, py: 0.6, borderRadius: '8px', bgcolor: col.bg, border: `1px solid ${col.border}` }}>
-                            <FiberManualRecord sx={{ fontSize: 8, color: col.dot }} />
-                            <Typography fontSize={12} fontWeight={600} sx={{ color: col.text }}>{c.fullName}</Typography>
-                          </Box>
-                        );
-                      })}
-                    </Box>
-                  </CardContent>
-                </Card>
-              )}
-            </Grid>
-
-            {/* Day detail panel */}
-            <Grid item xs={12} md={4}>
-              <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', boxShadow: '0 2px 4px rgba(15,23,42,0.04), 0 12px 28px rgba(15,23,42,0.06)', position: 'sticky', top: 20 }}>
-                <CardContent sx={{ p: 3 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
-                    <Box sx={{ width: 40, height: 40, borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <CalendarMonth sx={{ color: '#fff', fontSize: 20 }} />
-                    </Box>
-                    <Box>
-                      <Typography fontWeight={800} fontSize={16} color="#24352E">
-                        {format(selectedDay, 'EEEE', { locale: vi })}
-                      </Typography>
-                      <Typography fontSize={13} color="#68776F">
-                        {format(selectedDay, 'dd/MM/yyyy')}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  {selectedSchedules.length === 0 ? (
-                    <EmptyState
-                      icon={<CalendarMonth />}
-                      title="Không có lịch chăm sóc"
-                      description="Ngày này chưa có ca phân công nào"
-                      minHeight={180}
-                    />
-                  ) : (
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                      <Typography fontSize={12} color="#68776F" fontWeight={600} sx={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                        {selectedSchedules.length} ca chăm sóc
-                      </Typography>
-                      {selectedSchedules.map((s) => {
-                        const ci = colorMap[s.caregiverId ?? 0] ?? 0;
-                        const col = CAREGIVER_COLORS[ci];
-                        return (
-                          <Box key={s.id} sx={{ p: 2, borderRadius: '10px', bgcolor: col.bg, border: `1px solid ${col.border}` }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-                              <Avatar sx={{ width: 30, height: 30, bgcolor: col.dot, fontSize: 12, fontWeight: 700 }}>
-                                {getCaregiverName(s.caregiverId)?.[0]}
-                              </Avatar>
-                              <Box sx={{ flex: 1, minWidth: 0 }}>
-                                <Typography fontWeight={700} fontSize={13} sx={{ color: col.text }} noWrap>
-                                  {getCaregiverName(s.caregiverId)}
-                                </Typography>
-                                <Typography fontSize={11} sx={{ color: col.text, opacity: 0.75 }}>
-                                  {s.elderlyName ?? `Người cao tuổi #${s.elderlyId}`}
-                                </Typography>
-                              </Box>
-                            </Box>
-                            {(s.startTime || s.endTime) && (
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                <AccessTime sx={{ fontSize: 12, color: col.dot }} />
-                                <Typography fontSize={11} fontWeight={600} sx={{ color: col.text }}>
-                                  {s.startTime ?? '?'} – {s.endTime ?? '?'}
-                                </Typography>
-                              </Box>
-                            )}
-                            {s.notes && (
-                              <Typography fontSize={11} sx={{ color: col.text, opacity: 0.7, mt: 0.5 }} noWrap>{s.notes}</Typography>
-                            )}
-                          </Box>
-                        );
-                      })}
+        <Grid container spacing={1.5} mb={4}>
+          {days.map((day, i) => {
+            const count = schedulesOnDay(day).length;
+            const isSelected = isSameDay(day, selectedDay);
+            const isToday = isSameDay(day, today());
+            return (
+              <Grid item xs key={day.toISOString()}>
+                <Box
+                  onClick={() => setSelectedDay(day)}
+                  sx={{
+                    textAlign: 'center', py: 1.5, borderRadius: 2, cursor: 'pointer',
+                    border: '2px solid',
+                    borderColor: isSelected ? '#557C68' : isToday ? '#A9C7B8' : 'divider',
+                    bgcolor: isSelected ? '#557C68' : isToday ? '#EDF3EF' : 'background.paper',
+                    color: isSelected ? '#fff' : 'text.primary',
+                    transition: 'all 0.15s',
+                    '&:hover': { borderColor: '#557C68' },
+                  }}
+                >
+                  <Typography fontSize={11} fontWeight={600} sx={{ opacity: 0.75 }}>{dayLabels[i]}</Typography>
+                  <Typography fontSize={20} fontWeight={800}>{format(day, 'd')}</Typography>
+                  {count > 0 && (
+                    <Box sx={{
+                      width: 20, height: 20, borderRadius: '50%', mx: 'auto', mt: 0.5,
+                      bgcolor: isSelected ? 'rgba(255,255,255,0.3)' : '#D65C5C',
+                      color: '#fff', fontSize: 10, fontWeight: 700,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    }}>
+                      {count}
                     </Box>
                   )}
-                </CardContent>
-              </Card>
-            </Grid>
+                </Box>
+              </Grid>
+            );
+          })}
+        </Grid>
+
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2.5 }}>
+          <CalendarMonth sx={{ color: '#557C68' }} />
+          <Typography fontWeight={700} fontSize={17}>
+            {format(selectedDay, language === 'en' ? 'EEEE, MMMM d, yyyy' : "EEEE, 'ngày' d MMMM yyyy", { locale })}
+          </Typography>
+          <Chip label={t('pages.caregiverSchedule.shifts', { count: selectedSchedules.length })} size="small" sx={{ ml: 1, bgcolor: '#EDF3EF', color: '#557C68', fontWeight: 700 }} />
+        </Box>
+
+        {isLoading ? (
+          <Typography color="text.secondary">{t('common.loading')}</Typography>
+        ) : selectedSchedules.length === 0 ? (
+          <EmptyState
+            title={t('pages.caregiverSchedule.emptyTitle')}
+            description={t('pages.caregiverSchedule.emptyDesc')}
+          />
+        ) : (
+          <Grid container spacing={2.5}>
+            {selectedSchedules.map((s) => {
+              const cgName = getCaregiverName(s.caregiverId);
+              const color = colorOf(s.caregiverId ?? 0);
+              return (
+                <Grid item xs={12} sm={6} md={4} key={s.id}>
+                  <Card sx={{ borderRadius: 2.5, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                    <CardContent>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
+                        <Avatar sx={{ bgcolor: color, width: 40, height: 40, fontSize: 15, fontWeight: 700 }}>
+                          {cgName[0]?.toUpperCase()}
+                        </Avatar>
+                        <Box>
+                          <Typography fontWeight={700} fontSize={14}>{cgName}</Typography>
+                          <Typography fontSize={11.5} color="text.secondary">{t('pages.caregiverSchedule.staff')}</Typography>
+                        </Box>
+                      </Box>
+
+                      <Stack spacing={1}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Person sx={{ fontSize: 16, color: 'text.secondary' }} />
+                          <Typography fontSize={13}>{s.elderlyName ?? t('pages.caregiverSchedule.fallbackElderly', { id: s.elderlyId })}</Typography>
+                        </Box>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <AccessTime sx={{ fontSize: 16, color: 'text.secondary' }} />
+                          <Typography fontSize={13} fontWeight={600} color="primary.main">
+                            {s.startTime ?? '?'} – {s.endTime ?? '?'}
+                          </Typography>
+                        </Box>
+                        {s.notes && (
+                          <Typography fontSize={12} color="text.secondary" sx={{ fontStyle: 'italic', mt: 0.5 }}>
+                            "{s.notes}"
+                          </Typography>
+                        )}
+                      </Stack>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              );
+            })}
           </Grid>
-        </Container>
-      </Box>
+        )}
+      </Container>
     </Box>
   );
 }

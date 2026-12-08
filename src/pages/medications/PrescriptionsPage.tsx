@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import {
-  Card, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  CircularProgress, TextField, MenuItem, Grid, Alert
-} from '@mui/material';
+import { Card, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, CircularProgress, TextField, MenuItem, Grid, Alert } from '@mui/material';
 import { useForm, Controller } from 'react-hook-form';
 import { format } from 'date-fns';
 import { useGetElderliesQuery, useGetPrescriptionsByElderlyQuery, useCreatePrescriptionMutation, useUpdatePrescriptionMutation, useDeletePrescriptionMutation } from '../../store/api/apiSlice';
 import type { Prescription } from '../../types';
+import { useI18n } from '../../i18n';
 import PageHeader from '../../components/common/PageHeader';
 import StatusChip from '../../components/common/StatusChip';
 import FormDialog from '../../components/common/FormDialog';
@@ -16,6 +14,7 @@ import ErrorState from '../../components/common/ErrorState';
 import ActionCell from '../../components/common/ActionCell';
 
 export default function PrescriptionsPage() {
+  const { t } = useI18n();
   const [selectedElderly, setSelectedElderly] = useState<number>(0);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Prescription | null>(null);
@@ -42,15 +41,15 @@ export default function PrescriptionsPage() {
       else await create(values).unwrap();
       setDialogOpen(false);
     } catch (err: any) {
-      setSubmitError(err?.data?.message || 'Không thể lưu dữ liệu. Vui lòng thử lại.');
+      setSubmitError(err?.data?.message || t('common.errorDescription'));
     }
   };
 
   return (
-    <PageHeader title="Đơn thuốc" action={{ label: 'Tạo đơn thuốc', onClick: openCreate }}>
+    <PageHeader title={t('pages.prescriptions.title')} action={{ label: t('pages.prescriptions.add'), onClick: openCreate }}>
       <Card sx={{ mb: 2.5, p: 2, borderRadius: '10px', bgcolor: '#FBFDFE', borderLeft: '4px solid #557C68' }}>
-        <TextField select label="Chọn người cao tuổi" value={selectedElderly} onChange={(e) => setSelectedElderly(Number(e.target.value))} size="small" sx={{ minWidth: 250 }}>
-          <MenuItem value={0}>— Chọn người cao tuổi —</MenuItem>
+        <TextField select label={t('pages.medSched.select')} value={selectedElderly} onChange={(e) => setSelectedElderly(Number(e.target.value))} size="small" sx={{ minWidth: 250 }}>
+          <MenuItem value={0}>{t('pages.prescriptions.selectPlaceholder')}</MenuItem>
           {elderlies.map((e) => <MenuItem key={e.id} value={e.id}>{e.fullName}</MenuItem>)}
         </TextField>
       </Card>
@@ -60,21 +59,21 @@ export default function PrescriptionsPage() {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell>Bác sĩ kê</TableCell>
-                <TableCell>Ngày kê</TableCell>
-                <TableCell>Chẩn đoán</TableCell>
-                <TableCell>Trạng thái</TableCell>
-                <TableCell>Ghi chú</TableCell>
-                <TableCell align="center">Thao tác</TableCell>
+                <TableCell>{t('pages.prescriptions.col.doctor')}</TableCell>
+                <TableCell>{t('pages.prescriptions.col.date')}</TableCell>
+                <TableCell>{t('pages.prescriptions.col.diagnosis')}</TableCell>
+                <TableCell>{t('common.status')}</TableCell>
+                <TableCell>{t('common.note')}</TableCell>
+                <TableCell align="center">{t('common.actions')}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {!selectedElderly ? (
-                <EmptyHint colSpan={6} title="Chưa chọn người cao tuổi" description="Chọn người cao tuổi ở bộ lọc phía trên để xem danh sách đơn thuốc" />
+                <EmptyHint colSpan={6} title={t('pages.prescriptions.emptyTitle')} description={t('pages.prescriptions.emptyDesc')} />
               ) : isLoading ? (
                 <TableRow><TableCell colSpan={6} align="center" sx={{ py: 7 }}><CircularProgress size={30} sx={{ color: '#557C68' }} /></TableCell></TableRow>
               ) : isError ? (
-                <TableRow><TableCell colSpan={6} align="center" sx={{ py: 7 }}><ErrorState title="Không tải được đơn thuốc" description="Vui lòng thử lại." onRetry={refetch} minHeight={160} /></TableCell></TableRow>
+                <TableRow><TableCell colSpan={6} align="center" sx={{ py: 7 }}><ErrorState title={t('common.error')} description={t('common.errorDescription')} onRetry={refetch} minHeight={160} /></TableCell></TableRow>
               ) : prescriptions.map((p) => (
                 <TableRow key={p.id} sx={{ '& td': { borderBottom: '1px solid #E4EAE5', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(79,122,103,0.045)' } }}>
                   <TableCell>{p.prescribedBy}</TableCell>
@@ -82,9 +81,7 @@ export default function PrescriptionsPage() {
                   <TableCell>{p.diagnosis || '-'}</TableCell>
                   <TableCell><StatusChip status={p.status} /></TableCell>
                   <TableCell>{p.notes || '-'}</TableCell>
-                  <TableCell align="center">
-                    <ActionCell onEdit={() => openEdit(p)} onDelete={() => setDeleteId(p.id)} />
-                  </TableCell>
+                  <TableCell align="center"><ActionCell onEdit={() => openEdit(p)} onDelete={() => setDeleteId(p.id)} /></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -92,39 +89,29 @@ export default function PrescriptionsPage() {
         </TableContainer>
       </Card>
 
-      <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)}
-        title={editing ? 'Cập nhật đơn thuốc' : 'Tạo đơn thuốc'}
-        formId="presc-form" submitLabel={editing ? 'Cập nhật' : 'Tạo'} isSubmitting={isSubmitting || isCreating || isUpdating}>
+      <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} title={editing ? t('pages.prescriptions.edit') : t('pages.prescriptions.create')} formId="presc-form" submitLabel={editing ? t('common.save') : t('common.create')} isSubmitting={isSubmitting || isCreating || isUpdating}>
         <form id="presc-form" onSubmit={handleSubmit(onSubmit)}>
           {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
             <Grid container spacing={2}>
-              <Grid item xs={12}>
-                <Controller name="elderlyId" control={control} render={({ field }) => (
-                  <TextField select fullWidth label="Người cao tuổi *" {...field}>
-                    {elderlies.map((e) => <MenuItem key={e.id} value={e.id}>{e.fullName}</MenuItem>)}
-                  </TextField>
-                )} />
-              </Grid>
-              <Grid item xs={6}><TextField fullWidth label="Bác sĩ kê" {...register('prescribedBy')} /></Grid>
-              <Grid item xs={6}><TextField fullWidth label="Ngày kê" type="date" InputLabelProps={{ shrink: true }} {...register('prescribedDate')} /></Grid>
-              <Grid item xs={12}><TextField fullWidth label="Chẩn đoán" {...register('diagnosis')} /></Grid>
+              <Grid item xs={12}><Controller name="elderlyId" control={control} render={({ field }) => (<TextField select fullWidth label={`${t('nav.elderly')} *`} {...field}>{elderlies.map((e) => <MenuItem key={e.id} value={e.id}>{e.fullName}</MenuItem>)}</TextField>)} /></Grid>
+              <Grid item xs={6}><TextField fullWidth label={t('pages.prescriptions.doctor')} {...register('prescribedBy')} /></Grid>
+              <Grid item xs={6}><TextField fullWidth label={t('pages.prescriptions.date')} type="date" InputLabelProps={{ shrink: true }} {...register('prescribedDate')} /></Grid>
+              <Grid item xs={12}><TextField fullWidth label={t('pages.prescriptions.diagnosis')} {...register('diagnosis')} /></Grid>
               <Grid item xs={6}>
                 <Controller name="status" control={control} defaultValue="ACTIVE" render={({ field }) => (
-                  <TextField select fullWidth label="Trạng thái" {...field}>
-                    <MenuItem value="ACTIVE">Đang dùng</MenuItem>
-                    <MenuItem value="COMPLETED">Hoàn thành</MenuItem>
-                    <MenuItem value="CANCELLED">Hủy</MenuItem>
+                  <TextField select fullWidth label={t('common.status')} {...field}>
+                    <MenuItem value="ACTIVE">{t('status.ACTIVE')}</MenuItem>
+                    <MenuItem value="COMPLETED">{t('status.COMPLETED')}</MenuItem>
+                    <MenuItem value="CANCELLED">{t('status.CANCELLED')}</MenuItem>
                   </TextField>
                 )} />
               </Grid>
-              <Grid item xs={12}><TextField fullWidth label="Ghi chú" multiline rows={2} {...register('notes')} /></Grid>
+              <Grid item xs={12}><TextField fullWidth label={t('common.note')} multiline rows={2} {...register('notes')} /></Grid>
             </Grid>
           </form>
       </FormDialog>
 
-      <ConfirmDialog open={!!deleteId} onClose={() => setDeleteId(null)}
-        onConfirm={async () => { await remove(deleteId!); setDeleteId(null); }}
-        message="Xóa đơn thuốc này? Hành động này không thể hoàn tác." />
+      <ConfirmDialog open={!!deleteId} onClose={() => setDeleteId(null)} onConfirm={async () => { await remove(deleteId!); setDeleteId(null); }} message={t('pages.prescriptions.deleteMsg')} />
     </PageHeader>
   );
 }

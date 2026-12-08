@@ -1,207 +1,154 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Box, Container, Typography, Grid, Card, CardContent, Avatar, Chip, Button, List, ListItem, ListItemIcon, ListItemText, Skeleton, Alert, Rating } from '@mui/material';
-import { MonitorHeart, LocalPharmacy, Assignment, Groups, CalendarMonth, WarningAmber, CheckCircle, ArrowForward, Star } from '@mui/icons-material';
-import { useGetServicePackagesQuery, useGetFeedbacksQuery } from '../../store/api/apiSlice';
-import type { ServicePackage, Feedback } from '../../types';
+import {
+  Box, Container, Typography, Grid, Card, CardContent, Button, Chip,
+  Stack, Divider, Alert, Rating, Avatar,
+} from '@mui/material';
+import {
+  MonitorHeart, LocalPharmacy, Assignment, CalendarMonth, Groups, Report,
+  CheckCircle, ArrowForward,
+} from '@mui/icons-material';
+import { format } from 'date-fns';
+import { useI18n } from '../../i18n';
+import PageHero from '../../components/public/PageHero';
 import BookingDialog from '../../components/public/BookingDialog';
 import FeedbackDialog from '../../components/public/FeedbackDialog';
-import { format, parseISO } from 'date-fns';
-import PageHero from '../../components/public/PageHero';
+import { useGetServicePackagesQuery, useGetFeedbacksQuery } from '../../store/api/apiSlice';
 
-const serviceDetails = [
-  { icon: <MonitorHeart />, title: 'Theo dõi chỉ số sức khỏe', color: '#557C68', items: ['Đo huyết áp, nhịp tim, nhiệt độ', 'Cảnh báo bất thường tức thì', 'Lưu trữ lịch sử sức khỏe', 'Biểu đồ xu hướng sức khỏe'] },
-  { icon: <LocalPharmacy />, title: 'Quản lý thuốc', color: '#739886', items: ['Quản lý đơn thuốc chi tiết', 'Nhắc nhở uống thuốc đúng giờ', 'Cảnh báo tương tác thuốc', 'Theo dõi tồn kho thuốc'] },
-  { icon: <Assignment />, title: 'Kế hoạch chăm sóc', color: '#378568', items: ['Lập kế hoạch cá nhân hóa', 'Phân công nhân viên phù hợp', 'Theo dõi tiến độ thực hiện', 'Báo cáo định kỳ cho gia đình'] },
-  { icon: <CalendarMonth />, title: 'Lịch chăm sóc', color: '#D65C5C', items: ['Lên lịch chăm sóc linh hoạt', 'Nhắc lịch tự động', 'Điều phối nhân viên thông minh', 'Quản lý ca làm việc'] },
-  { icon: <Groups />, title: 'Đội ngũ chuyên nghiệp', color: '#C4852A', items: ['Nhân viên được chứng nhận', 'Đào tạo định kỳ', 'Đánh giá năng lực thường xuyên', 'Hỗ trợ tâm lý cho người cao tuổi'] },
-  { icon: <WarningAmber />, title: 'Quản lý sự cố', color: '#5485B8', items: ['Ghi nhận sự cố tức thì', 'Phân loại mức độ ưu tiên', 'Thông báo cho gia đình', 'Báo cáo và phân tích'] },
-];
+function getFeatures(t: (k: string) => string) {
+  return [
+    { icon: <MonitorHeart sx={{ fontSize: 36 }} />, color: '#5485B8', title: t('pages.services.feat1.title'), items: [t('pages.services.feat1.i1'), t('pages.services.feat1.i2'), t('pages.services.feat1.i3'), t('pages.services.feat1.i4')] },
+    { icon: <LocalPharmacy sx={{ fontSize: 36 }} />, color: '#739886', title: t('pages.services.feat2.title'), items: [t('pages.services.feat2.i1'), t('pages.services.feat2.i2'), t('pages.services.feat2.i3'), t('pages.services.feat2.i4')] },
+    { icon: <Assignment sx={{ fontSize: 36 }} />, color: '#D99736', title: t('pages.services.feat3.title'), items: [t('pages.services.feat3.i1'), t('pages.services.feat3.i2'), t('pages.services.feat3.i3'), t('pages.services.feat3.i4')] },
+    { icon: <CalendarMonth sx={{ fontSize: 36 }} />, color: '#C4852A', title: t('pages.services.feat4.title'), items: [t('pages.services.feat4.i1'), t('pages.services.feat4.i2'), t('pages.services.feat4.i3'), t('pages.services.feat4.i4')] },
+    { icon: <Groups sx={{ fontSize: 36 }} />, color: '#557C68', title: t('pages.services.feat5.title'), items: [t('pages.services.feat5.i1'), t('pages.services.feat5.i2'), t('pages.services.feat5.i3'), t('pages.services.feat5.i4')] },
+    { icon: <Report sx={{ fontSize: 36 }} />, color: '#D65C5C', title: t('pages.services.feat6.title'), items: [t('pages.services.feat6.i1'), t('pages.services.feat6.i2'), t('pages.services.feat6.i3'), t('pages.services.feat6.i4')] },
+  ];
+}
 
 export default function ServicesPage() {
-  const navigate = useNavigate();
-  const { data, isLoading, error } = useGetServicePackagesQuery({ page: 0, size: 50 });
-  const packages: ServicePackage[] = data?.data?.content ?? [];
+  const { t, language } = useI18n();
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [selectedPkg, setSelectedPkg] = useState<number | undefined>(undefined);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [selectedPackageId, setSelectedPackageId] = useState<number | undefined>();
+  const { data: pkgData, isError: isPkgError } = useGetServicePackagesQuery({ page: 0, size: 10 });
   const { data: feedbackData } = useGetFeedbacksQuery({ page: 0, size: 6 });
-  const feedbacks: Feedback[] = feedbackData?.data?.content ?? [];
-
-  const openBooking = (pkgId?: number) => {
-    setSelectedPkg(pkgId);
-    setBookingOpen(true);
-  };
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('vi-VN').format(price);
-  };
-
-  const getPackageColor = (index: number) => {
-    const colors = ['#557C68', '#739886', '#378568', '#0891B2', '#C4852A'];
-    return colors[index % colors.length];
-  };
+  const packages = pkgData?.data?.content ?? [];
+  const feedbacks = feedbackData?.data?.content ?? [];
+  const features = getFeatures(t);
+  const moneyLocale = language === 'en' ? 'en-US' : 'vi-VN';
 
   return (
     <Box>
-      {/* Hero */}
       <PageHero
-        chip="Dịch vụ"
-        title="Dịch vụ chăm sóc toàn diện"
-        subtitle="Các gói dịch vụ chất lượng cao, được cá nhân hóa cho từng người cao tuổi — từ theo dõi sức khỏe đến chăm sóc hằng ngày"
+        chip={t('pages.services.chip')}
+        title={t('pages.services.title')}
+        subtitle={t('pages.services.subtitle')}
         image="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1600&q=75"
+        fade="linear-gradient(to bottom, rgba(15,23,42,0.55) 0%, rgba(15,23,42,0.72) 100%)"
       />
 
-      {/* Services grid */}
-      <Box sx={{ py: 10, bgcolor: '#F7F9F7' }}>
-        <Container maxWidth="lg">
-          <Grid container spacing={3}>
-            {serviceDetails.map((s) => (
-              <Grid item xs={12} md={4} key={s.title}>
-                <Card sx={{ height: '100%', borderRadius: '10px', border: '1px solid #E4EAE5', '&:hover': { transform: 'translateY(-4px)', boxShadow: '0 16px 40px rgba(0,0,0,0.1)' }, transition: 'all 0.3s' }}>
-                  <CardContent sx={{ p: 3 }}>
-                    <Avatar sx={{ bgcolor: `${s.color}15`, width: 52, height: 52, mb: 2 }}>
-                      <Box sx={{ color: s.color }}>{s.icon}</Box>
-                    </Avatar>
-                    <Typography fontWeight={700} fontSize={17} mb={2}>{s.title}</Typography>
-                    <List dense disablePadding>
-                      {s.items.map((item) => (
-                        <ListItem key={item} disableGutters sx={{ py: 0.3 }}>
-                          <ListItemIcon sx={{ minWidth: 24 }}><CheckCircle sx={{ color: s.color, fontSize: 16 }} /></ListItemIcon>
-                          <ListItemText primary={item} primaryTypographyProps={{ fontSize: 13, color: '#68776F' }} />
-                        </ListItem>
-                      ))}
-                    </List>
+      <Container maxWidth="lg" sx={{ py: 6 }}>
+        <Grid container spacing={3} mb={8}>
+          {features.map((f) => (
+            <Grid item xs={12} sm={6} md={4} key={f.title}>
+              <Card sx={{ height: '100%', borderRadius: '10px', border: '1px solid', borderColor: 'divider', transition: 'all 0.2s', '&:hover': { transform: 'translateY(-3px)', boxShadow: 3 } }}>
+                <CardContent sx={{ p: 3 }}>
+                  <Box sx={{ color: f.color, mb: 2 }}>{f.icon}</Box>
+                  <Typography fontWeight={700} fontSize={17} mb={2}>{f.title}</Typography>
+                  <Stack spacing={1}>
+                    {f.items.map((item) => (
+                      <Box key={item} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                        <CheckCircle sx={{ fontSize: 16, color: f.color, mt: 0.2, flexShrink: 0 }} />
+                        <Typography fontSize={13.5} color="text.secondary">{item}</Typography>
+                      </Box>
+                    ))}
+                  </Stack>
+                </CardContent>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+
+        <Box textAlign="center" mb={5}>
+          <Typography variant="h4" fontWeight={800} mb={1}>{t('pages.services.pricing')}</Typography>
+          <Typography color="text.secondary">{t('pages.services.pricingDesc')}</Typography>
+        </Box>
+
+        {isPkgError ? (
+          <Alert severity="warning" sx={{ mb: 3 }}>
+            {t('pages.services.loadError')}
+          </Alert>
+        ) : null}
+
+        <Grid container spacing={3} justifyContent="center">
+          {packages.map((pkg, i) => {
+            const isPopular = i === 1;
+            return (
+              <Grid item xs={12} sm={6} md={4} key={pkg.id}>
+                <Card sx={{ borderRadius: '10px', height: '100%', border: '2px solid', borderColor: isPopular ? 'primary.main' : 'divider', position: 'relative', transition: 'all 0.2s', '&:hover': { transform: 'translateY(-4px)', boxShadow: 4 } }}>
+                  {isPopular && (
+                    <Chip label={t('pages.services.popular')} color="primary" size="small"
+                      sx={{ position: 'absolute', top: -12, left: '50%', transform: 'translateX(-50%)', fontWeight: 700 }} />
+                  )}
+                  <CardContent sx={{ p: 3.5, textAlign: 'center' }}>
+                    <Typography fontWeight={700} fontSize={20} mb={1}>{pkg.name}</Typography>
+                    <Box sx={{ mb: 2 }}>
+                      <Typography fontWeight={800} fontSize={28} color="primary.main" component="span">
+                        {new Intl.NumberFormat(moneyLocale).format(pkg.price)}đ
+                      </Typography>
+                      <Typography fontSize={13} color="text.secondary" component="span">
+                        {pkg.duration ? t('pages.services.perDays', { days: pkg.duration }) : t('pages.services.perMonth')}
+                      </Typography>
+                    </Box>
+                    <Divider sx={{ my: 2 }} />
+                    <Typography fontSize={13.5} color="text.secondary" lineHeight={1.8} mb={3} sx={{ minHeight: 48 }}>
+                      {pkg.description || t('pages.services.fullFeatures')}
+                    </Typography>
+                    <Button fullWidth variant={isPopular ? 'contained' : 'outlined'} endIcon={<ArrowForward />}
+                      onClick={() => { setSelectedPackageId(pkg.id); setBookingOpen(true); }}
+                      sx={isPopular ? { background: 'linear-gradient(135deg,#557C68,#739886)', fontWeight: 700 } : { fontWeight: 700 }}>
+                      {t('pages.services.bookNow')}
+                    </Button>
                   </CardContent>
                 </Card>
               </Grid>
-            ))}
-          </Grid>
-        </Container>
-      </Box>
+            );
+          })}
+        </Grid>
 
-      {/* Pricing */}
-      <Box sx={{ py: 10, bgcolor: '#fff' }}>
-        <Container maxWidth="lg">
-          <Box textAlign="center" mb={6}>
-            <Typography variant="h3" fontWeight={800} mb={1.5}>Bảng giá dịch vụ</Typography>
-            <Typography color="text.secondary" fontSize={16}>Chọn gói phù hợp với nhu cầu của gia đình bạn</Typography>
+        {packages.length === 0 && (
+          <Box textAlign="center" py={4}>
+            <Typography color="text.secondary">{t('pages.services.empty')}</Typography>
           </Box>
+        )}
 
-          {error && (
-            <Alert severity="warning" sx={{ mb: 3, borderRadius: '10px' }}>
-              Không thể tải dữ liệu gói dịch vụ. Vui lòng thử lại sau.
-            </Alert>
-          )}
-
-          {isLoading ? (
-            <Grid container spacing={3} justifyContent="center">
-              {[1, 2, 3].map((i) => (
-                <Grid item xs={12} md={4} key={i}>
-                  <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5' }}>
-                    <CardContent sx={{ p: 3.5 }}>
-                      <Skeleton variant="text" width="40%" height={32} />
-                      <Skeleton variant="text" width="60%" height={48} sx={{ my: 2 }} />
-                      <Skeleton variant="text" width="80%" />
-                      <Skeleton variant="text" width="80%" />
-                      <Skeleton variant="text" width="80%" />
-                      <Skeleton variant="rectangular" height={48} sx={{ mt: 2, borderRadius: '10px' }} />
-                    </CardContent>
-                  </Card>
-                </Grid>
-              ))}
-            </Grid>
-          ) : packages.length > 0 ? (
-            <Grid container spacing={3} justifyContent="center">
-              {packages.map((pkg, index) => {
-                const color = getPackageColor(index);
-                const features = pkg.features ? pkg.features.split(',').map(f => f.trim()) : [];
-                return (
-                  <Grid item xs={12} md={4} key={pkg.id}>
-                    <Card sx={{
-                      height: '100%', borderRadius: '10px', position: 'relative', overflow: 'visible',
-                      border: index === 1 ? `2px solid ${color}` : '1px solid #E4EAE5',
-                      boxShadow: index === 1 ? `0 20px 60px ${color}25` : 'none',
-                    }}>
-                      {index === 1 && (
-                        <Chip label="Phổ biến nhất" size="small" sx={{ position: 'absolute', top: -14, left: '50%', transform: 'translateX(-50%)', bgcolor: color, color: '#fff', fontWeight: 700 }} />
-                      )}
-                      <CardContent sx={{ p: 3.5 }}>
-                        <Typography variant="h5" fontWeight={700} mb={0.5}>{pkg.name}</Typography>
-                        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, mb: 3 }}>
-                          <Typography variant="h3" fontWeight={800} sx={{ color }}>{formatPrice(pkg.price)}</Typography>
-                          <Typography color="text.secondary" fontSize={14}>đ{pkg.duration ? `/${pkg.duration} ngày` : '/tháng'}</Typography>
-                        </Box>
-                        {pkg.description && (
-                          <Typography color="text.secondary" fontSize={13} mb={2} sx={{ fontStyle: 'italic' }}>
-                            {pkg.description}
-                          </Typography>
-                        )}
-                        <List dense disablePadding sx={{ mb: 3 }}>
-                          {features.length > 0 ? features.map((f, i) => (
-                            <ListItem key={i} disableGutters sx={{ py: 0.5 }}>
-                              <ListItemIcon sx={{ minWidth: 28 }}><CheckCircle sx={{ color, fontSize: 18 }} /></ListItemIcon>
-                              <ListItemText primary={f} primaryTypographyProps={{ fontSize: 14 }} />
-                            </ListItem>
-                          )) : (
-                            <ListItem disableGutters sx={{ py: 0.5 }}>
-                              <ListItemIcon sx={{ minWidth: 28 }}><CheckCircle sx={{ color, fontSize: 18 }} /></ListItemIcon>
-                              <ListItemText primary="Gói dịch vụ đầy đủ tính năng" primaryTypographyProps={{ fontSize: 14 }} />
-                            </ListItem>
-                          )}
-                        </List>
-                        <Button fullWidth variant={index === 1 ? 'contained' : 'outlined'} endIcon={<ArrowForward />}
-                          onClick={() => openBooking(pkg.id)}
-                          sx={{
-                            py: 1.5, fontWeight: 700, borderRadius: '10px',
-                            ...(index === 1 ? { background: `linear-gradient(135deg, ${color}, #739886)` } : { borderColor: color, color }),
-                          }}>
-                          Đăng ký ngay
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  </Grid>
-                );
-              })}
-            </Grid>
-          ) : (
-            <Box textAlign="center" py={4}>
-              <Typography color="text.secondary">Chưa có gói dịch vụ nào.</Typography>
-            </Box>
-          )}
-        </Container>
-      </Box>
-
-      {/* Đánh giá khách hàng */}
-      <Box sx={{ py: 10, bgcolor: '#F7F9F7' }}>
-        <Container maxWidth="lg">
-          <Box textAlign="center" mb={6}>
-            <Typography variant="h3" fontWeight={800} mb={1.5}>Khách hàng nói về chúng tôi</Typography>
-            <Typography color="text.secondary" fontSize={16}>Sự hài lòng của gia đình là thước đo thành công của chúng tôi</Typography>
+        <Box sx={{ mt: 10 }}>
+          <Box textAlign="center" mb={5}>
+            <Typography variant="h4" fontWeight={800} mb={1}>{t('pages.services.reviewsTitle')}</Typography>
+            <Typography color="text.secondary">{t('pages.services.reviewsDesc')}</Typography>
           </Box>
-
           {feedbacks.length === 0 ? (
-            <Box textAlign="center" py={4}>
-              <Typography color="text.secondary">Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ trải nghiệm!</Typography>
-            </Box>
+            <Alert severity="info" sx={{ maxWidth: 600, mx: 'auto' }}>
+              {t('pages.services.noReviews')}
+            </Alert>
           ) : (
-            <Grid container spacing={3} mb={4}>
-              {feedbacks.map((f) => (
-                <Grid item xs={12} md={4} key={f.id}>
-                  <Card sx={{ height: '100%', borderRadius: '10px', border: '1px solid #E4EAE5' }}>
+            <Grid container spacing={3}>
+              {feedbacks.map((fb) => (
+                <Grid item xs={12} sm={6} md={4} key={fb.id}>
+                  <Card sx={{ height: '100%', borderRadius: '10px', border: '1px solid', borderColor: 'divider' }}>
                     <CardContent sx={{ p: 3 }}>
-                      <Rating value={f.rating} readOnly size="small" sx={{ color: '#D99736', mb: 1 }} />
-                      <Typography fontSize={14} color="#4D5E57" sx={{ fontStyle: 'italic', mb: 2, minHeight: 42 }}>
-                        “{f.comment || 'Dịch vụ chăm sóc tận tâm và chuyên nghiệp.'}”
+                      <Rating value={fb.rating} readOnly size="small" sx={{ mb: 1.5 }} />
+                      <Typography fontSize={14} color="text.secondary" lineHeight={1.8} mb={2} fontStyle="italic">
+                        "{fb.comment || t('pages.services.defaultReview')}"
                       </Typography>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <Avatar sx={{ width: 36, height: 36, bgcolor: 'rgba(79,122,103,0.12)', color: '#557C68', fontSize: 14, fontWeight: 700 }}>
-                          {f.authorName?.[0]?.toUpperCase()}
+                        <Avatar sx={{ bgcolor: '#557C68', width: 34, height: 34, fontSize: 13 }}>
+                          {(fb.authorName ?? 'K')[0].toUpperCase()}
                         </Avatar>
                         <Box>
-                          <Typography fontSize={13.5} fontWeight={700}>{f.authorName}</Typography>
+                          <Typography fontWeight={600} fontSize={13.5}>{fb.authorName ?? (language === 'en' ? 'Customer' : 'Khách hàng')}</Typography>
                           <Typography fontSize={11.5} color="text.secondary">
-                            {f.caregiverName ? `Về ${f.caregiverName}` : ''} {f.createdAt ? `· ${format(parseISO(f.createdAt), 'dd/MM/yyyy')}` : ''}
+                            {fb.caregiverName ? t('pages.services.aboutCaregiver', { name: fb.caregiverName }) : ''}{fb.createdAt ? ` · ${format(new Date(fb.createdAt), 'dd/MM/yyyy')}` : ''}
                           </Typography>
                         </Box>
                       </Box>
@@ -211,16 +158,15 @@ export default function ServicesPage() {
               ))}
             </Grid>
           )}
-
-          <Box textAlign="center">
-            <Button variant="outlined" startIcon={<Star />} onClick={() => setFeedbackOpen(true)}
-              sx={{ borderColor: '#557C68', color: '#557C68', borderRadius: '10px', fontWeight: 700, px: 3, py: 1.4 }}>
-              Gửi đánh giá của bạn
+          <Box textAlign="center" mt={4}>
+            <Button variant="outlined" onClick={() => setFeedbackOpen(true)} sx={{ fontWeight: 700 }}>
+              {t('pages.services.sendReview')}
             </Button>
           </Box>
-        </Container>
-      </Box>
-      <BookingDialog open={bookingOpen} onClose={() => setBookingOpen(false)} preselectedPackageId={selectedPkg} />
+        </Box>
+      </Container>
+
+      <BookingDialog open={bookingOpen} onClose={() => setBookingOpen(false)} preselectedPackageId={selectedPackageId} />
       <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </Box>
   );

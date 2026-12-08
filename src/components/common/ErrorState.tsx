@@ -1,5 +1,6 @@
 import { Box, Typography, Button, alpha } from '@mui/material';
 import { ErrorOutline } from '@mui/icons-material';
+import { useI18n } from '../../i18n';
 
 interface Props {
   title?: string;
@@ -9,11 +10,12 @@ interface Props {
 }
 
 export default function ErrorState({
-  title = 'Đã xảy ra lỗi',
-  description = 'Không thể tải dữ liệu. Vui lòng thử lại.',
+  title,
+  description,
   onRetry,
   minHeight = 220,
 }: Props) {
+  const { t } = useI18n();
   return (
     <Box
       sx={{
@@ -45,16 +47,16 @@ export default function ErrorState({
         <ErrorOutline />
       </Box>
       <Typography fontWeight={700} fontSize={15} color="#24352E" mt={2}>
-        {title}
+        {title ?? t('common.error')}
       </Typography>
-      {description && (
+      {description !== undefined && (
         <Typography fontSize={13.5} color="text.secondary" mt={0.8} maxWidth={420} lineHeight={1.7}>
           {description}
         </Typography>
       )}
       {onRetry && (
         <Button variant="outlined" onClick={onRetry} sx={{ mt: 2.5 }}>
-          Thử lại
+          {t('common.retry')}
         </Button>
       )}
     </Box>

@@ -15,22 +15,15 @@ import {
   useGetMedicationSchedulesByElderlyQuery, useMarkMedicationTakenMutation, useMarkMedicationMissedMutation,
 } from '../../store/api/apiSlice';
 import type { CareSchedule, CareTask, MedicationSchedule } from '../../types';
+import { useI18n } from '../../i18n';
 import StatusChip from '../../components/common/StatusChip';
 import PageHeader from '../../components/common/PageHeader';
 import EmptyState from '../../components/common/EmptyState';
-import { scheduleTypeLabel } from '../../utils/labels';
-
-const TASK_LABELS: Record<string, string> = {
-  FEEDING: 'Cho ăn',
-  BATHING: 'Tắm rửa',
-  MEDICATION: 'Uống thuốc',
-  CHECK_BP: 'Đo huyết áp',
-  EXERCISE: 'Tập luyện',
-  CLEANING: 'Vệ sinh',
-  COMPANIONSHIP: 'Trò chuyện',
-};
+import { useLabels } from '../../utils/labels';
 
 export default function MyDayPage() {
+  const { t, language } = useI18n();
+  const labels = useLabels();
   const user = useAppSelector((s) => s.auth.user);
   const [filter, setFilter] = useState('ALL');
   const [updateTask] = useUpdateCareTaskMutation();
@@ -56,8 +49,8 @@ export default function MyDayPage() {
     .sort((a, b) => (a.startTime ?? '').localeCompare(b.startTime ?? ''));
 
   const tasksBySchedule: Record<number, CareTask[]> = {};
-  (tasksData?.data?.content ?? []).forEach((t) => {
-    (tasksBySchedule[t.scheduleId] ??= []).push(t);
+  (tasksData?.data?.content ?? []).forEach((task) => {
+    (tasksBySchedule[task.scheduleId] ??= []).push(task);
   });
 
   const elderlyIds = [...new Set(schedules.map((s) => s.elderlyId))];
@@ -84,32 +77,28 @@ export default function MyDayPage() {
 
   const filteredSchedules = filter === 'ALL'
     ? schedules
-    : schedules.filter((s) => (tasksBySchedule[s.id] ?? []).some((t) => t.status === filter));
+    : schedules.filter((s) => (tasksBySchedule[s.id] ?? []).some((task) => task.status === filter));
 
   const totalTasks = Object.values(tasksBySchedule).flat().length;
-  const doneTasks = Object.values(tasksBySchedule).flat().filter((t) => t.status === 'DONE').length;
+  const doneTasks = Object.values(tasksBySchedule).flat().filter((task) => task.status === 'DONE').length;
 
   return (
     <PageHeader
-      title="Ngày làm việc của tôi"
-      subtitle={`${format(today, 'EEEE, dd/MM/yyyy')} — ${caregiver?.fullName ?? user?.username}`}
-      badge={schedules.length > 0 ? `${schedules.length} ca hôm nay` : undefined}
+      title={t('pages.myday.title')}
+      subtitle={`${format(today, 'dd/MM/yyyy')} — ${caregiver?.fullName ?? user?.username ?? ''}`}
+      badge={schedules.length > 0 ? t('pages.myday.badge', { count: schedules.length }) : undefined}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 3 }}>
-        {['ALL', 'DONE', 'PENDING'].map((f) => (
+        {(['ALL', 'DONE', 'PENDING'] as const).map((f) => (
           <Chip
             key={f}
-            label={f === 'ALL' ? 'Tất cả' : f === 'DONE' ? 'Hoàn thành' : 'Chờ thực hiện'}
+            label={f === 'ALL' ? t('pages.myday.all') : f === 'DONE' ? t('pages.myday.done') : t('pages.myday.pending')}
             onClick={() => setFilter(f)}
-            sx={{
-              bgcolor: filter === f ? 'rgba(79,122,103,0.12)' : '#F4F7F5',
-              color: filter === f ? '#557C68' : '#68776F',
-              fontWeight: 600, height: 28, borderRadius: '9px',
-            }}
+            sx={{ bgcolor: filter === f ? 'rgba(79,122,103,0.12)' : '#F4F7F5', color: filter === f ? '#557C68' : '#68776F', fontWeight: 600, height: 28, borderRadius: '9px' }}
           />
         ))}
         <Box sx={{ flex: 1 }} />
-        <Typography fontSize={13} color="text.secondary">{doneTasks}/{Math.max(totalTasks, 0)} công việc hoàn thành</Typography>
+        <Typography fontSize={13} color="text.secondary">{t('pages.myday.tasksDone', { done: doneTasks, total: Math.max(totalTasks, 0) })}</Typography>
       </Box>
 
       {isLoadingSchedules ? (
@@ -117,17 +106,13 @@ export default function MyDayPage() {
           <CircularProgress size={30} sx={{ color: '#557C68' }} />
         </Box>
       ) : filteredSchedules.length === 0 ? (
-        <EmptyState
-          icon={<Today />}
-          title="Không có ca hôm nay"
-          description="Chưa có ca chăm sóc nào được phân công cho hôm nay"
-          minHeight={260}
-        />
+        <EmptyState icon={<Today />} title={t('pages.myday.emptyTitle')} description={t('pages.myday.emptyDesc')} minHeight={260} />
       ) : (
         <Grid container spacing={3}>
           {filteredSchedules.map((s) => (
             <ScheduleCard
-              key={s.id} schedule={s}
+              key={s.id}
+              schedule={s}
               tasks={tasksBySchedule[s.id] ?? []}
               meds={medsByElderly[s.elderlyId] ?? []}
               onSetStatus={setStatus}
@@ -135,6 +120,8 @@ export default function MyDayPage() {
               onCheckOut={() => checkOut(s.id)}
               onMedTaken={(id) => markTaken(id)}
               onMedMissed={(id) => markMissed(id)}
+              t={t}
+              scheduleTypeLabel={labels.scheduleType}
             />
           ))}
         </Grid>
@@ -145,19 +132,21 @@ export default function MyDayPage() {
 
 const COLORS = ['#557C68', '#739886', '#378568', '#C4852A', '#5485B8'];
 
-function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOut, onMedTaken, onMedMissed }: {
+function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOut, onMedTaken, onMedMissed, t, scheduleTypeLabel }: {
   schedule: CareSchedule;
   tasks: CareTask[];
   meds: MedicationSchedule[];
-  onSetStatus: (t: CareTask, s: string) => void;
+  onSetStatus: (task: CareTask, s: string) => void;
   onCheckIn: () => void;
   onCheckOut: () => void;
   onMedTaken: (id: number) => void;
   onMedMissed: (id: number) => void;
+  t: (k: string, v?: any) => string;
+  scheduleTypeLabel: (v?: string | null) => string;
 }) {
-  const done = tasks.filter((t) => t.status === 'DONE').length;
+  const done = tasks.filter((task) => task.status === 'DONE').length;
   const color = COLORS[(schedule.caregiverId ?? 0) % COLORS.length];
-  const name = schedule.elderlyName ?? `Người cao tuổi #${schedule.elderlyId}`;
+  const name = schedule.elderlyName ?? t('pages.myday.fallbackElderly', { id: schedule.elderlyId });
   const checkedIn = Boolean(schedule.checkInTime) || schedule.status === 'IN_PROGRESS';
   const checkedOut = Boolean(schedule.checkOutTime) || schedule.status === 'DONE';
 
@@ -166,9 +155,7 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
       <Card sx={{ borderRadius: '10px', border: '1px solid #E4EAE5', display: 'flex', flexDirection: 'column', height: '100%' }}>
         <CardContent sx={{ p: 2.5 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            <Avatar sx={{ width: 40, height: 40, bgcolor: `${color}22`, fontSize: 14, fontWeight: 700 }}>
-              {name[0]?.toUpperCase()}
-            </Avatar>
+            <Avatar sx={{ width: 40, height: 40, bgcolor: `${color}22`, fontSize: 14, fontWeight: 700 }}>{name[0]?.toUpperCase()}</Avatar>
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography fontWeight={700} fontSize={14.5} noWrap>{name}</Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -185,7 +172,6 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
             </Box>
           )}
 
-          {/* Progress */}
           <Box sx={{ mt: 1.8, mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
             <Box sx={{ flex: 1, height: 8, borderRadius: '5px', bgcolor: alpha('#E4EAE5', 0.7) }}>
               <Box sx={{ width: tasks.length ? `${(done / tasks.length) * 100}%` : '0%', height: 8, borderRadius: '5px', background: done === tasks.length && tasks.length ? '#739886' : '#557C68' }} />
@@ -195,30 +181,27 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
 
           <Divider sx={{ my: 1 }} />
 
-          {/* Tasks */}
           {tasks.length === 0 ? (
-            <Typography fontSize={12.5} color="text.disabled" sx={{ textAlign: 'center', py: 1.5 }}>
-              Chưa có công việc chi tiết
-            </Typography>
+            <Typography fontSize={12.5} color="text.disabled" sx={{ textAlign: 'center', py: 1.5 }}>{t('pages.myday.noTasks')}</Typography>
           ) : (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.1 }}>
-              {tasks.map((t) => (
-                <Box key={t.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: '10px', bgcolor: t.status === 'DONE' ? 'rgba(16,185,129,0.08)' : 'transparent' }}>
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: t.status === 'DONE' ? '#739886' : '#D99736', flexShrink: 0 }} />
-                  <Typography fontSize={13} sx={{ flex: 1, fontWeight: 500, textDecoration: t.status === 'DONE' ? 'line-through' : 'none', color: t.status === 'DONE' ? '#7B8A84' : '#4D5E57' }}>
-                    {TASK_LABELS[t.taskType] ?? t.taskType}
+              {tasks.map((task) => (
+                <Box key={task.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, p: 1, borderRadius: '10px', bgcolor: task.status === 'DONE' ? 'rgba(16,185,129,0.08)' : 'transparent' }}>
+                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: task.status === 'DONE' ? '#739886' : '#D99736', flexShrink: 0 }} />
+                  <Typography fontSize={13} sx={{ flex: 1, fontWeight: 500, textDecoration: task.status === 'DONE' ? 'line-through' : 'none', color: task.status === 'DONE' ? '#7B8A84' : '#4D5E57' }}>
+                    {task.taskType}
                   </Typography>
-                  {t.status === 'DONE' ? (
+                  {task.status === 'DONE' ? (
                     <CheckCircle sx={{ color: '#739886', fontSize: 17 }} />
                   ) : (
                     <Box sx={{ display: 'flex', gap: 0.4 }}>
-                      <Tooltip title="Hoàn thành">
-                        <IconButton size="small" onClick={() => onSetStatus(t, 'DONE')} sx={{ width: 26, height: 26, bgcolor: '#EEF7F2', color: '#378568' }}>
+                      <Tooltip title={t('pages.myday.done')}>
+                        <IconButton size="small" onClick={() => onSetStatus(task, 'DONE')} sx={{ width: 26, height: 26, bgcolor: '#EEF7F2', color: '#378568' }}>
                           <DoneAll sx={{ fontSize: 13 }} />
                         </IconButton>
                       </Tooltip>
-                      <Tooltip title="Bỏ qua">
-                        <IconButton size="small" onClick={() => onSetStatus(t, 'SKIPPED')} sx={{ width: 26, height: 26, bgcolor: '#FBF7EE', color: '#C4852A' }}>
+                      <Tooltip title={t('common.skip')}>
+                        <IconButton size="small" onClick={() => onSetStatus(task, 'SKIPPED')} sx={{ width: 26, height: 26, bgcolor: '#FBF7EE', color: '#C4852A' }}>
                           <ArrowForward sx={{ fontSize: 13 }} />
                         </IconButton>
                       </Tooltip>
@@ -229,12 +212,11 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
             </Box>
           )}
 
-          {/* Thuoc trong ca */}
           {meds.length > 0 && (
             <>
               <Divider sx={{ my: 1 }} />
               <Typography fontSize={12} fontWeight={700} color="#68776F" sx={{ mb: 0.5 }}>
-                Thuốc trong ca ({meds.filter((m) => m.status === 'TAKEN').length}/{meds.length})
+                {t('pages.myday.medsInShift', { done: meds.filter((m) => m.status === 'TAKEN').length, total: meds.length })}
               </Typography>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.8 }}>
                 {meds.map((m) => (
@@ -244,12 +226,12 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
                     </Typography>
                     {m.status !== 'TAKEN' && m.status !== 'MISSED' ? (
                       <Box sx={{ display: 'flex', gap: 0.4 }}>
-                        <Tooltip title="Đã uống">
+                        <Tooltip title={t('pages.myday.taken')}>
                           <IconButton size="small" onClick={() => onMedTaken(m.id)} sx={{ width: 26, height: 26, bgcolor: '#EEF7F2', color: '#378568' }}>
                             <DoneAll sx={{ fontSize: 13 }} />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title="Bỏ lỡ">
+                        <Tooltip title={t('pages.myday.missed')}>
                           <IconButton size="small" onClick={() => onMedMissed(m.id)} sx={{ width: 26, height: 26, bgcolor: '#FBF1F1', color: '#D65C5C' }}>
                             <ArrowForward sx={{ fontSize: 13 }} />
                           </IconButton>
@@ -264,25 +246,21 @@ function ScheduleCard({ schedule, tasks, meds, onSetStatus, onCheckIn, onCheckOu
             </>
           )}
 
-          {/* Check-in / Check-out */}
           <Divider sx={{ my: 1 }} />
           <Box sx={{ display: 'flex', gap: 1, pt: 0.5 }}>
             {!checkedIn && !checkedOut && (
-              <Button fullWidth size="small" variant="contained" startIcon={<LoginIcon />}
-                onClick={onCheckIn}
-                sx={{ background: 'linear-gradient(135deg,#557C68,#739886)', borderRadius: '10px', fontWeight: 700 }}>
-                Bắt đầu ca
+              <Button fullWidth size="small" variant="contained" startIcon={<LoginIcon />} onClick={onCheckIn} sx={{ background: 'linear-gradient(135deg,#557C68,#739886)', borderRadius: '10px', fontWeight: 700 }}>
+                {t('pages.myday.checkIn')}
               </Button>
             )}
             {checkedIn && !checkedOut && (
-              <Button fullWidth size="small" variant="outlined" startIcon={<LogoutIcon />} color="error"
-                onClick={onCheckOut} sx={{ borderRadius: '10px', fontWeight: 700 }}>
-                Kết thúc ca
+              <Button fullWidth size="small" variant="outlined" startIcon={<LogoutIcon />} color="error" onClick={onCheckOut} sx={{ borderRadius: '10px', fontWeight: 700 }}>
+                {t('pages.myday.checkOut')}
               </Button>
             )}
             {checkedOut && (
               <Typography fontSize={12.5} fontWeight={700} color="#378568" sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mx: 'auto' }}>
-                <CheckCircle sx={{ fontSize: 16 }} /> Ca đã hoàn thành
+                <CheckCircle sx={{ fontSize: 16 }} /> {t('pages.myday.shiftDone')}
               </Typography>
             )}
           </Box>

@@ -1,11 +1,13 @@
 import { Box, CircularProgress, Typography } from '@mui/material';
+import { useI18n } from '../../i18n';
 
 interface Props {
   message?: string;
   minHeight?: number;
 }
 
-export default function LoadingState({ message = 'Đang tải dữ liệu...', minHeight = 220 }: Props) {
+export default function LoadingState({ message, minHeight = 220 }: Props) {
+  const { t } = useI18n();
   return (
     <Box
       sx={{
@@ -22,7 +24,7 @@ export default function LoadingState({ message = 'Đang tải dữ liệu...', m
     >
       <CircularProgress size={32} thickness={4} sx={{ color: 'primary.main' }} />
       <Typography fontSize={14} color="text.secondary" fontWeight={500}>
-        {message}
+        {message ?? t('common.loading')}
       </Typography>
     </Box>
   );

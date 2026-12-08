@@ -2,6 +2,8 @@ import { Box, Card, Typography, Stack } from '@mui/material';
 import { Favorite } from '@mui/icons-material';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { useI18n } from '../../i18n';
+import LanguageSwitcher from '../common/LanguageSwitcher';
 
 export default function AuthShell({
   title,
@@ -12,6 +14,7 @@ export default function AuthShell({
   subtitle?: string;
   children: ReactNode;
 }) {
+  const { t } = useI18n();
   return (
     <Box
       sx={{
@@ -47,9 +50,11 @@ export default function AuthShell({
           </Box>
           <Box>
             <Typography sx={{ fontWeight: 800, fontSize: 18, lineHeight: 1.1, color: '#24352E' }}>ElderCare</Typography>
-            <Typography sx={{ color: '#68776F', fontSize: 10.5, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, mt: 0.2 }}>Chăm sóc tận tâm</Typography>
+            <Typography sx={{ color: '#68776F', fontSize: 10.5, letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 700, mt: 0.2 }}>{t('common.tagline')}</Typography>
           </Box>
         </Stack>
+
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}><LanguageSwitcher variant="full" color="primary" /></Box>
 
         <Typography variant="h5" fontWeight={800} mb={0.6} color="#24352E">{title}</Typography>
         {subtitle && <Typography color="text.secondary" fontSize={14} mb={3} lineHeight={1.7}>{subtitle}</Typography>}
@@ -58,7 +63,7 @@ export default function AuthShell({
 
         <Box sx={{ textAlign: 'center', mt: 3 }}>
           <Link to="/login" style={{ color: '#557C68', fontWeight: 700, textDecoration: 'none', fontSize: 13 }}>
-            ← Quay lại đăng nhập
+            ← {t('common.backToLogin')}
           </Link>
         </Box>
       </Card>

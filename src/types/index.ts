@@ -63,6 +63,7 @@ export interface Elderly {
   familyUserId?: number;
   familyUserName?: string;
   createdAt?: string;
+  avatarUrl?: string;
 }
 
 export interface ElderlyProfile {
@@ -100,6 +101,8 @@ export interface ElderlyDisease {
   diagnosedDate?: string;
   status?: string;
   notes?: string;
+  severity?: string;
+  isChronic?: boolean;
 }
 
 export interface Document {

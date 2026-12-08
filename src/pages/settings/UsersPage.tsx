@@ -4,23 +4,17 @@ import { Edit, Delete, AdminPanelSettings } from '@mui/icons-material';
 import { useForm, Controller } from 'react-hook-form';
 import { useGetUsersQuery, useGetRolesQuery, useCreateUserMutation, useUpdateUserMutation, useDeleteUserMutation } from '../../store/api/apiSlice';
 import type { User, Role } from '../../types';
+import { useI18n } from '../../i18n';
 import PageHeader from '../../components/common/PageHeader';
 import DataTable from '../../components/common/DataTable';
 import FormDialog from '../../components/common/FormDialog';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import ErrorState from '../../components/common/ErrorState';
 
-const COLUMNS = [
-  { key: 'username', label: 'Người dùng' },
-  { key: 'email', label: 'Email', width: 200 },
-  { key: 'phone', label: 'Điện thoại', width: 130 },
-  { key: 'roles', label: 'Vai trò', width: 160 },
-  { key: 'actions', label: 'Thao tác', align: 'center' as const, width: 100 },
-];
-
 const COLORS = ['#557C68', '#739886', '#378568', '#D65C5C', '#C4852A'];
 
 export default function UsersPage() {
+  const { t } = useI18n();
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -43,16 +37,25 @@ export default function UsersPage() {
     u.username?.toLowerCase().includes(search.toLowerCase()) || u.email?.includes(search)
   );
 
-  const openCreate = () => { setEditing(null); reset({}); setSubmitError(null); setDialogOpen(true); };
-  const openEdit = (u: User) => { setEditing(u); reset(u); setSubmitError(null); setDialogOpen(true); };
+  const COLUMNS = [
+    { key: 'username', label: t('pages.users.col.user') },
+    { key: 'email', label: t('common.email'), width: 200 },
+    { key: 'phone', label: t('pages.users.col.phone'), width: 130 },
+    { key: 'roles', label: t('pages.users.col.roles'), width: 160 },
+    { key: 'actions', label: t('common.actions'), align: 'center' as const, width: 100 },
+  ];
+
+  const openCreate = () => { setEditing(null); setSelectedRoles([]); reset({}); setSubmitError(null); setDialogOpen(true); };
+  const openEdit = (u: User) => { setEditing(u); setSelectedRoles(u.roles ?? []); reset(u); setSubmitError(null); setDialogOpen(true); };
   const onSubmit = async (values: any) => {
     setSubmitError(null);
     try {
-      if (editing) await update({ id: editing.id, body: values }).unwrap();
-      else await create(values).unwrap();
+      const body = { ...values, roleIds: selectedRoles.map((r) => r.id) };
+      if (editing) await update({ id: editing.id, body }).unwrap();
+      else await create(body).unwrap();
       setDialogOpen(false);
     } catch (err: any) {
-      setSubmitError(err?.data?.message || 'Không thể lưu dữ liệu. Vui lòng thử lại.');
+      setSubmitError(err?.data?.message || t('pages.users.saveError'));
     }
   };
 
@@ -79,52 +82,50 @@ export default function UsersPage() {
       case 'actions':
         return (
           <Box sx={{ display: 'flex', justifyContent: 'center', gap: 0.5 }}>
-            <Tooltip title="Sửa">
+            <Tooltip title={t('common.edit')}>
               <IconButton size="small" onClick={() => openEdit(row)} sx={{ bgcolor: '#FBF7EE', color: '#C4852A', '&:hover': { bgcolor: '#FEF3C7' } }}>
                 <Edit fontSize="small" />
               </IconButton>
             </Tooltip>
-            <Tooltip title="Xóa">
+            <Tooltip title={t('common.delete')}>
               <IconButton size="small" onClick={() => setDeleteId(row.id)} sx={{ bgcolor: '#FBF1F1', color: '#D65C5C', '&:hover': { bgcolor: '#FEE2E2' } }}>
                 <Delete fontSize="small" />
               </IconButton>
             </Tooltip>
           </Box>
         );
-      default: return (row as any)[key] || '—';
+      default:
+        return (row as any)[key] ?? '—';
     }
   };
 
   return (
-    <PageHeader title="Quản lý người dùng" subtitle={`${total} tài khoản trong hệ thống`} action={{ label: 'Thêm người dùng', onClick: openCreate }}>
+    <PageHeader title={t('pages.users.title')} subtitle={t('pages.users.subtitle', { count: total })} action={{ label: t('common.add'), onClick: openCreate }}>
       {isError ? (
-        <ErrorState title="Không tải được danh sách" description="Vui lòng thử lại." onRetry={refetch} minHeight={260} />
+        <ErrorState title={t('common.error')} description={t('common.errorDescription')} onRetry={refetch} minHeight={260} />
       ) : (
-        <DataTable columns={COLUMNS} rows={users} total={total} page={page} onPageChange={setPage}
+        <DataTable columns={COLUMNS} rows={filtered} total={total} page={page} onPageChange={setPage}
           isLoading={isLoading} search={search} onSearchChange={(v) => { setSearch(v); setPage(0); }}
-          searchPlaceholder="Tìm theo tên, email..." renderCell={renderCell} />
+          searchPlaceholder={t('pages.users.search')} renderCell={renderCell} />
       )}
 
       <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} formId="user-form"
-        title={editing ? 'Cập nhật người dùng' : 'Thêm người dùng'} submitLabel={editing ? 'Cập nhật' : 'Thêm'} isSubmitting={isSubmitting || isCreating || isUpdating}>
+        title={editing ? t('pages.users.edit') : t('pages.users.create')}
+        submitLabel={editing ? t('common.save') : t('common.create')} isSubmitting={isSubmitting || isCreating || isUpdating}>
         <form id="user-form" onSubmit={handleSubmit(onSubmit)}>
           {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
           <Grid container spacing={2}>
-            <Grid item xs={12}><TextField fullWidth label="Tên đăng nhập *" {...register('username')} /></Grid>
-            <Grid item xs={6}><TextField fullWidth label="Email" {...register('email')} /></Grid>
-            <Grid item xs={6}><TextField fullWidth label="Điện thoại" {...register('phone')} /></Grid>
-            {!editing && <Grid item xs={12}><TextField fullWidth label="Mật khẩu" type="password" {...register('password')} /></Grid>}
+            <Grid item xs={6}><TextField fullWidth label={t('auth.usernameLabel')} {...register('username')} /></Grid>
+            <Grid item xs={6}><TextField fullWidth label={t('common.email')} {...register('email')} /></Grid>
+            <Grid item xs={6}><TextField fullWidth label={t('common.phone')} {...register('phone')} /></Grid>
+            {!editing && <Grid item xs={6}><TextField fullWidth label={t('pages.users.password')} type="password" {...register('password')} /></Grid>}
             <Grid item xs={12}>
-              <Controller name="roles" control={control} render={() => (
-                <Autocomplete
-                  multiple
-                  options={roles}
-                  getOptionLabel={(o) => o.name}
-                  value={selectedRoles}
-                  onChange={(_, v) => setSelectedRoles(v)}
-                  renderInput={(params) => <TextField {...params} label="Vai trò" size="small" />}
-                />
-              )} />
+              <Autocomplete
+                multiple options={roles} value={selectedRoles}
+                getOptionLabel={(o) => o.name}
+                onChange={(_, v) => setSelectedRoles(v)}
+                renderInput={(params) => <TextField {...params} label={t('pages.users.col.roles')} />}
+              />
             </Grid>
           </Grid>
         </form>

@@ -1,124 +1,133 @@
 import { useState } from 'react';
-import { Box, Container, Typography, Grid, Card, CardContent, TextField, Button, Alert, Avatar, CircularProgress } from '@mui/material';
-import { Phone, Email, LocationOn, AccessTime, Send } from '@mui/icons-material';
+import { Box, Container, Typography, Grid, TextField, Button, Card, CardContent, Alert } from '@mui/material';
+import { Phone, Email, LocationOn, AccessTime } from '@mui/icons-material';
 import { useSubmitContactMessageMutation } from '../../store/api/apiSlice';
+import { useI18n } from '../../i18n';
 import PageHero from '../../components/public/PageHero';
 
-const contactInfo = [
-  { icon: <Phone />, title: 'Điện thoại', value: '1800 1234', sub: 'Miễn phí, 24/7', color: '#557C68' },
-  { icon: <Email />, title: 'Email', value: 'support@eldercare.vn', sub: 'Phản hồi trong 2 giờ', color: '#739886' },
-  { icon: <LocationOn />, title: 'Địa chỉ', value: '123 Nguyễn Huệ, Q.1', sub: 'TP. Hồ Chí Minh', color: '#378568' },
-  { icon: <AccessTime />, title: 'Giờ làm việc', value: 'Thứ 2 - Thứ 7', sub: '8:00 - 17:30', color: '#D65C5C' },
-];
+function getContactInfo(t: (k: string) => string) {
+  return [
+    { icon: <Phone />, label: t('pages.contact.info.phone'), value: t('pages.contact.info.phoneValue'), sub: t('pages.contact.info.phoneHint'), href: 'tel:18001234' },
+    { icon: <Email />, label: t('pages.contact.info.email'), value: t('pages.contact.info.emailValue'), sub: t('pages.contact.info.emailHint'), href: 'mailto:support@eldercare.vn' },
+    { icon: <LocationOn />, label: t('pages.contact.info.address'), value: t('pages.contact.info.addressValue'), sub: t('pages.contact.info.addressHint'), href: undefined as string | undefined },
+    { icon: <AccessTime />, label: t('pages.contact.info.hours'), value: t('pages.contact.info.hoursValue'), sub: t('pages.contact.info.hoursHint'), href: undefined as string | undefined },
+  ];
+}
 
 export default function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
+  const { t } = useI18n();
+  const contactInfo = getContactInfo(t);
+  const [form, setForm] = useState({ fullName: '', phone: '', email: '', content: '' });
+  const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
-  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
-  const [submitMessage, { isLoading }] = useSubmitContactMessageMutation();
+  const [submit, { isLoading }] = useSubmitContactMessageMutation();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     try {
-      await submitMessage(form).unwrap();
-      setSubmitted(true);
+      await submit({
+        name: form.fullName,
+        phone: form.phone,
+        email: form.email,
+        message: form.content,
+      }).unwrap();
+      setSent(true);
+      setForm({ fullName: '', phone: '', email: '', content: '' });
     } catch {
-      setError('Lỗi gửi yêu cầu. Vui lòng thử lại.');
+      setError(t('pages.contact.error'));
     }
   };
 
   return (
     <Box>
-      {/* Hero */}
       <PageHero
-        chip="Liên hệ"
-        title="Chúng tôi luôn sẵn sàng hỗ trợ"
-        subtitle="Liên hệ ngay để được tư vấn miễn phí về dịch vụ chăm sóc người cao tuổi"
-        image="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1600&q=75"
+        chip={t('pages.contact.chip')}
+        title={t('pages.contact.title')}
+        subtitle={t('pages.contact.subtitle')}
+        image="https://images.unsplash.com/photo-1516733968668-dbdce39c4651?auto=format&fit=crop&w=1600&q=75"
+        fallback="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1600&q=75"
+        fade="linear-gradient(to bottom, rgba(15,23,42,0.55) 0%, rgba(15,23,42,0.72) 100%)"
       />
 
-      <Box sx={{ py: 10, bgcolor: '#F7F9F7' }}>
-        <Container maxWidth="lg">
-          <Grid container spacing={4}>
-            {/* Contact info */}
-            <Grid item xs={12} md={5}>
-              <Typography variant="h4" fontWeight={800} mb={1.5}>Thông tin liên hệ</Typography>
-              <Typography color="text.secondary" fontSize={15} mb={4} lineHeight={1.8}>
-                Hãy để lại thông tin và chúng tôi sẽ liên hệ lại trong thời gian sớm nhất để tư vấn giải pháp phù hợp cho gia đình bạn.
-              </Typography>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 4 }}>
-                {contactInfo.map((info) => (
-                  <Box key={info.title} sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Avatar sx={{ bgcolor: `${info.color}15`, width: 48, height: 48 }}>
-                      <Box sx={{ color: info.color }}>{info.icon}</Box>
-                    </Avatar>
-                    <Box>
-                      <Typography fontSize={13} color="text.secondary">{info.title}</Typography>
-                      <Typography fontWeight={700} fontSize={15}>{info.value}</Typography>
-                      <Typography fontSize={12} color="text.secondary">{info.sub}</Typography>
-                    </Box>
-                  </Box>
-                ))}
-              </Box>
-
-              {/* Bản đồ thật (Google Maps embed) */}
-              <Box sx={{ height: 220, borderRadius: '10px', overflow: 'hidden', border: '1px solid #E4EAE5', boxShadow: '0 10px 30px rgba(11,18,32,0.08)' }}>
-                <Box
-                  component="iframe"
-                  title="Bản đồ văn phòng ElderCare"
-                  src="https://maps.google.com/maps?q=123%20Nguy%E1%BB%85n%20Hu%E1%BB%87%2C%20Qu%E1%BA%ADn%201%2C%20TP.%20HCM&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                  sx={{ width: '100%', height: '100%', border: 0, display: 'block' }}
-                  loading="lazy"
-                />
-              </Box>
+      <Container maxWidth="lg" sx={{ py: 6 }}>
+        <Grid container spacing={4}>
+          <Grid item xs={12} md={5}>
+            <Typography fontWeight={700} fontSize={18} mb={2.5}>{t('pages.contact.infoTitle')}</Typography>
+            <Typography color="text.secondary" fontSize={14} lineHeight={1.8} mb={3}>
+              {t('pages.contact.infoDesc')}
+            </Typography>
+            <Grid container spacing={2} mb={3}>
+              {contactInfo.map((info) => (
+                <Grid item xs={12} sm={6} key={info.label}>
+                  <Card sx={{ borderRadius: '10px', border: '1px solid', borderColor: 'divider', height: '100%' }}>
+                    <CardContent sx={{ p: 2.5 }}>
+                      <Box sx={{ color: 'primary.main', mb: 1 }}>{info.icon}</Box>
+                      <Typography fontWeight={700} fontSize={13.5} mb={0.3}>{info.label}</Typography>
+                      {info.href ? (
+                        <Typography component="a" href={info.href} fontWeight={600} fontSize={14} color="primary.main" sx={{ textDecoration: 'none', display: 'block' }}>{info.value}</Typography>
+                      ) : (
+                        <Typography fontWeight={600} fontSize={14} color="text.primary">{info.value}</Typography>
+                      )}
+                      <Typography fontSize={11.5} color="text.secondary">{info.sub}</Typography>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
             </Grid>
 
-            {/* Form */}
-            <Grid item xs={12} md={7}>
-              <Card sx={{ borderRadius: '24px', border: '1px solid #E4EAE5', boxShadow: '0 4px 24px rgba(0,0,0,0.06)' }}>
-                <CardContent sx={{ p: 4 }}>
-                  <Typography variant="h5" fontWeight={700} mb={0.5}>Gửi tin nhắn cho chúng tôi</Typography>
-                  <Typography color="text.secondary" fontSize={14} mb={3}>Điền thông tin bên dưới, chúng tôi sẽ liên hệ trong 2 giờ</Typography>
-
-                  {error && <Alert severity="error" sx={{ mb: 2, borderRadius: '10px' }}>{error}</Alert>}
-
-                  {submitted ? (
-                    <Alert severity="success" sx={{ borderRadius: '10px' }}>
-                      Cảm ơn bạn! Chúng tôi đã nhận được thông tin và sẽ liên hệ lại sớm.
-                    </Alert>
-                  ) : (
-                    <form onSubmit={handleSubmit}>
-                      <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6}>
-                          <TextField fullWidth label="Họ và tên *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-                        </Grid>
-                        <Grid item xs={12} sm={6}>
-                          <TextField fullWidth label="Số điện thoại *" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} required />
-                        </Grid>
-                        <Grid item xs={12}>
-                          <TextField fullWidth label="Email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-                        </Grid>
-                        <Grid item xs={12}>
-                          <TextField fullWidth label="Nội dung tư vấn *" multiline rows={5}
-                            placeholder="Mô tả nhu cầu chăm sóc của gia đình bạn..."
-                            value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required />
-                        </Grid>
-                        <Grid item xs={12}>
-                          <Button fullWidth variant="contained" type="submit" size="large" endIcon={<Send />} disabled={isLoading}
-                            sx={{ py: 1.8, fontWeight: 700, fontSize: 15, background: 'linear-gradient(135deg, #557C68, #739886)', borderRadius: '10px' }}>
-                            {isLoading ? <CircularProgress size={20} color="inherit" /> : 'Gửi yêu cầu tư vấn'}
-                          </Button>
-                        </Grid>
-                      </Grid>
-                    </form>
-                  )}
-                </CardContent>
-              </Card>
-            </Grid>
+            <Box sx={{ borderRadius: 2.5, overflow: 'hidden', border: '1px solid', borderColor: 'divider', height: 220 }}>
+              <iframe
+                title={t('pages.contact.mapTitle')}
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.4326278622!2d106.69930731533443!3d10.776565992319!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f4a987d0e6b%3A0x9c5a5f5e5e5e5e5e!2zTmf1eeG7hW4gSHXhu4csIFF14bqtbiAxLCBUUC5IQ00!5e0!3m2!1svi!2s!4v1234567890"
+                width="100%" height="100%" style={{ border: 0 }} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
+              />
+            </Box>
           </Grid>
-        </Container>
-      </Box>
+
+          <Grid item xs={12} md={7}>
+            <Card sx={{ borderRadius: '10px', border: '1px solid', borderColor: 'divider' }}>
+              <CardContent sx={{ p: 3.5 }}>
+                <Typography fontWeight={700} fontSize={20} mb={0.5}>{t('pages.contact.formTitle')}</Typography>
+                <Typography color="text.secondary" fontSize={13.5} mb={3}>{t('pages.contact.formDesc')}</Typography>
+
+                {sent && <Alert severity="success" sx={{ mb: 2.5 }} onClose={() => setSent(false)}>
+                  {t('pages.contact.success')}
+                </Alert>}
+                {error && <Alert severity="error" sx={{ mb: 2.5 }}>{error}</Alert>}
+
+                <form onSubmit={handleSubmit}>
+                  <Grid container spacing={2}>
+                    <Grid item xs={12} sm={6}>
+                      <TextField fullWidth label={t('pages.contact.fullName')} value={form.fullName}
+                        onChange={(e) => setForm({ ...form, fullName: e.target.value })} required />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                      <TextField fullWidth label={t('pages.contact.phone')} value={form.phone}
+                        onChange={(e) => setForm({ ...form, phone: e.target.value })} required />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <TextField fullWidth label={t('pages.contact.email')} type="email" value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })} />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <TextField fullWidth label={t('pages.contact.content')} multiline rows={4}
+                        value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })}
+                        placeholder={t('pages.contact.contentPlaceholder')} required />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <Button type="submit" variant="contained" size="large" disabled={isLoading}
+                        sx={{ background: 'linear-gradient(135deg,#557C68,#739886)', px: 4, py: 1.4, fontWeight: 700 }}>
+                        {isLoading ? t('common.loading') : t('pages.contact.submit')}
+                      </Button>
+                    </Grid>
+                  </Grid>
+                </form>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
+      </Container>
     </Box>
   );
 }

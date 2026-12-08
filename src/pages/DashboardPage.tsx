@@ -7,16 +7,9 @@ import EmptyState from '../components/common/EmptyState';
 import LoadingState from '../components/common/LoadingState';
 import ErrorState from '../components/common/ErrorState';
 import StatusChip from '../components/common/StatusChip';
+import { useI18n } from '../i18n';
 
 const vnd = (v: number) => new Intl.NumberFormat('vi-VN').format(v);
-
-function greetingByHour() {
-  const h = new Date().getHours();
-  if (h < 11) return 'Chào buổi sáng';
-  if (h < 14) return 'Chào buổi trưa';
-  if (h < 18) return 'Chào buổi chiều';
-  return 'Chào buổi tối';
-}
 
 interface StatCardProps {
   title: string;
@@ -48,6 +41,7 @@ const StatCard = ({ title, value, icon, color, note }: StatCardProps) => (
 );
 
 export default function DashboardPage() {
+  const { t, language } = useI18n();
   const navigate = useNavigate();
   const user = useAppSelector((s) => s.auth.user);
   const roleNames = user?.roles?.map((r) => r.name) ?? [];
@@ -62,46 +56,47 @@ export default function DashboardPage() {
   const alerts = alertsData?.data ?? [];
   const tasks = tasksData?.data?.content ?? [];
 
-  if (statsLoading || alertsLoading) return <LoadingState message="Đang tải tổng quan..." minHeight={320} />;
-  if (statsError) return <ErrorState title="Không tải được tổng quan" description="Đã có lỗi khi tải dữ liệu. Vui lòng thử lại." onRetry={refetch} minHeight={320} />;
+  if (statsLoading || alertsLoading) return <LoadingState message={t('pages.dashboard.loading')} minHeight={320} />;
+  if (statsError) return <ErrorState title={t('pages.dashboard.errorTitle')} description={t('pages.dashboard.errorDesc')} onRetry={refetch} minHeight={320} />;
 
   const today = new Date();
-  const dateStr = today.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
-  const greeting = greetingByHour();
+  const dateStr = today.toLocaleDateString(language === 'en' ? 'en-US' : 'vi-VN', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  const h = today.getHours();
+  const greeting = h < 11 ? t('pages.dashboard.greeting.morning') : h < 14 ? t('pages.dashboard.greeting.noon') : h < 18 ? t('pages.dashboard.greeting.afternoon') : t('pages.dashboard.greeting.evening');
 
   const statCards: StatCardProps[] = [];
   if (!isFamily) {
-    statCards.push({ title: 'Người cao tuổi', value: stats?.totalElderly ?? 0, icon: <People fontSize="small" />, color: '#557C68', note: 'Đang được theo dõi' });
-    statCards.push({ title: 'Nhân viên chăm sóc', value: stats?.totalCaregivers ?? 0, icon: <PersonOutlined fontSize="small" />, color: '#5485B8', note: 'Trong hệ thống' });
-    statCards.push({ title: 'Lịch chăm sóc hôm nay', value: stats?.todaySchedules ?? 0, icon: <CalendarMonth fontSize="small" />, color: '#739886', note: 'Cần theo dõi' });
-    statCards.push({ title: 'Công việc đang chờ', value: stats?.pendingTasks ?? 0, icon: <Assignment fontSize="small" />, color: '#D99736', note: 'Chưa hoàn thành' });
+    statCards.push({ title: t('pages.dashboard.stat.elderly'), value: stats?.totalElderly ?? 0, icon: <People fontSize="small" />, color: '#557C68', note: t('pages.dashboard.stat.elderlyNote') });
+    statCards.push({ title: t('pages.dashboard.stat.caregivers'), value: stats?.totalCaregivers ?? 0, icon: <PersonOutlined fontSize="small" />, color: '#5485B8', note: t('pages.dashboard.stat.caregiversNote') });
+    statCards.push({ title: t('pages.dashboard.stat.todaySchedules'), value: stats?.todaySchedules ?? 0, icon: <CalendarMonth fontSize="small" />, color: '#739886', note: t('pages.dashboard.stat.todaySchedulesNote') });
+    statCards.push({ title: t('pages.dashboard.stat.pendingTasks'), value: stats?.pendingTasks ?? 0, icon: <Assignment fontSize="small" />, color: '#D99736', note: t('pages.dashboard.stat.pendingTasksNote') });
   } else {
-    statCards.push({ title: 'Thông báo chưa đọc', value: stats?.unreadNotifications ?? 0, icon: <NotificationsActive fontSize="small" />, color: '#D99736', note: 'Cần xem' });
+    statCards.push({ title: t('pages.dashboard.stat.unreadNotifications'), value: stats?.unreadNotifications ?? 0, icon: <NotificationsActive fontSize="small" />, color: '#D99736', note: t('pages.dashboard.stat.unreadNotificationsNote') });
   }
   if (isAdmin) {
-    statCards.push({ title: 'Kế hoạch đang thực hiện', value: stats?.activeCarePlans ?? 0, icon: <CheckCircleOutline fontSize="small" />, color: '#378568', note: 'Kế hoạch hoạt động' });
-    statCards.push({ title: 'Thông báo chưa đọc', value: stats?.unreadNotifications ?? 0, icon: <NotificationsActive fontSize="small" />, color: '#C4852A', note: 'Trong hệ thống' });
-    statCards.push({ title: 'Doanh thu tháng này', value: `${vnd(stats?.monthlyRevenue ?? 0)}đ`, icon: <Payment fontSize="small" />, color: '#557C68', note: 'Tổng thu trong tháng' });
+    statCards.push({ title: t('pages.dashboard.stat.activePlans'), value: stats?.activeCarePlans ?? 0, icon: <CheckCircleOutline fontSize="small" />, color: '#378568', note: t('pages.dashboard.stat.activePlansNote') });
+    statCards.push({ title: t('pages.dashboard.stat.unreadNotifications'), value: stats?.unreadNotifications ?? 0, icon: <NotificationsActive fontSize="small" />, color: '#C4852A', note: t('pages.dashboard.stat.notificationsNote') });
+    statCards.push({ title: t('pages.dashboard.stat.monthlyRevenue'), value: `${vnd(stats?.monthlyRevenue ?? 0)}đ`, icon: <Payment fontSize="small" />, color: '#557C68', note: t('pages.dashboard.stat.monthlyRevenueNote') });
   }
 
   const quickActions = isFamily
     ? [
-        { label: 'Xem người thân', path: '/my-family', icon: <Favorite fontSize="small" /> },
-        { label: 'Thông báo', path: '/notifications', icon: <NotificationsActive fontSize="small" /> },
-        { label: 'Yêu cầu hỗ trợ', path: '/family/requests', icon: <Assignment fontSize="small" /> },
+        { label: t('pages.dashboard.quick.viewRelatives'), path: '/my-family', icon: <Favorite fontSize="small" /> },
+        { label: t('pages.dashboard.action.notifications'), path: '/notifications', icon: <NotificationsActive fontSize="small" /> },
+        { label: t('pages.dashboard.quick.requests'), path: '/family/requests', icon: <Assignment fontSize="small" /> },
       ]
     : isCareStaff
       ? [
-          { label: 'Ngày làm việc của tôi', path: '/my-day', icon: <Assignment fontSize="small" /> },
-          { label: 'Lịch chăm sóc', path: '/care-schedules', icon: <CalendarMonth fontSize="small" /> },
-          { label: 'Chỉ số sức khỏe', path: '/vital-signs/monitor', icon: <AccessTime fontSize="small" /> },
-          { label: 'Cảnh báo', path: '/alerts', icon: <WarningAmber fontSize="small" /> },
+          { label: t('pages.dashboard.quick.myDay'), path: '/my-day', icon: <Assignment fontSize="small" /> },
+          { label: t('pages.dashboard.quick.careSchedules'), path: '/care-schedules', icon: <CalendarMonth fontSize="small" /> },
+          { label: t('pages.dashboard.quick.vitals'), path: '/vital-signs/monitor', icon: <AccessTime fontSize="small" /> },
+          { label: t('pages.dashboard.quick.alerts'), path: '/alerts', icon: <WarningAmber fontSize="small" /> },
         ]
       : [
-          { label: 'Người cao tuổi', path: '/elderly', icon: <People fontSize="small" /> },
-          { label: 'Lịch chăm sóc', path: '/care-schedules', icon: <CalendarMonth fontSize="small" /> },
-          { label: 'Báo cáo & thống kê', path: '/reports', icon: <AssessmentIcon /> },
-          { label: 'Trung tâm cảnh báo', path: '/alerts', icon: <WarningAmber fontSize="small" /> },
+          { label: t('pages.dashboard.quick.elderly'), path: '/elderly', icon: <People fontSize="small" /> },
+          { label: t('pages.dashboard.quick.careSchedules'), path: '/care-schedules', icon: <CalendarMonth fontSize="small" /> },
+          { label: t('pages.dashboard.quick.reportsStats'), path: '/reports', icon: <CheckCircleOutline fontSize="small" /> },
+          { label: t('pages.dashboard.quick.alertCenter'), path: '/alerts', icon: <WarningAmber fontSize="small" /> },
         ];
 
   return (
@@ -127,32 +122,28 @@ export default function DashboardPage() {
               {dateStr}
             </Typography>
             <Typography sx={{ fontSize: { xs: 26, md: 32 }, fontWeight: 800, lineHeight: 1.2, letterSpacing: '-0.01em', mb: 0.75 }}>
-              {greeting}, {user?.username ?? 'bạn'}
+              {greeting}, {user?.username ?? (language === 'en' ? 'there' : 'bạn')}
             </Typography>
             <Typography sx={{ color: 'rgba(255,255,255,0.82)', fontSize: 14.5, lineHeight: 1.75, maxWidth: 640 }}>
-              {isFamily
-                ? 'Theo dõi tình hình sức khỏe và hoạt động chăm sóc của người thân một cách rõ ràng, an tâm.'
-                : isCareStaff
-                  ? 'Xem nhanh công việc trong ngày, lịch chăm sóc và các cảnh báo cần ưu tiên xử lý.'
-                  : 'Nắm bắt tình hình vận hành, sức khỏe và công việc chăm sóc trong ngày tại một nơi.'}
+              {isFamily ? t('pages.dashboard.hero.family') : isCareStaff ? t('pages.dashboard.hero.staff') : t('pages.dashboard.hero.admin')}
             </Typography>
           </Box>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.2}>
             {isFamily ? (
               <Button variant="contained" onClick={() => navigate('/my-family')} startIcon={<Favorite fontSize="small" />} sx={{ bgcolor: '#fff', color: '#2E4A40', '&:hover': { bgcolor: '#F4F7F5' } }}>
-                Người thân của tôi
+                {t('pages.dashboard.action.myFamily')}
               </Button>
             ) : isCareStaff ? (
               <Button variant="contained" onClick={() => navigate('/my-day')} startIcon={<Assignment fontSize="small" />} sx={{ bgcolor: '#fff', color: '#2E4A40', '&:hover': { bgcolor: '#F4F7F5' } }}>
-                Xem ngày làm việc
+                {t('pages.dashboard.action.myDay')}
               </Button>
             ) : (
               <Button variant="contained" onClick={() => navigate('/reports')} startIcon={<ArrowForward fontSize="small" />} sx={{ bgcolor: '#fff', color: '#2E4A40', '&:hover': { bgcolor: '#F4F7F5' } }}>
-                Xem báo cáo
+                {t('pages.dashboard.action.reports')}
               </Button>
             )}
-            <Button variant="outlined" onClick={() => navigate('/notifications')} sx={{ color: '#fff', borderColor: 'rgba(255,255,255,0.35)', '&:hover': { borderColor: '#fff', bgcolor: 'rgba(255,255,255,0.06)' } }}>
-              Thông báo
+            <Button variant="outlined" onClick={() => navigate('/notifications')} sx={{ color: '#2E4A40', borderColor: 'rgba(255,255,255,0.35)', '&:hover': { borderColor: '#fff', bgcolor: 'rgba(255,255,255,0.06)', color: '#fff' } }}>
+              {t('pages.dashboard.action.notifications')}
             </Button>
           </Stack>
         </Box>
@@ -176,25 +167,25 @@ export default function DashboardPage() {
                     <WarningAmber sx={{ color: '#D65C5C', fontSize: 20 }} />
                   </Box>
                   <Box>
-                    <Typography fontWeight={700} fontSize={16} color="text.primary">Cảnh báo sức khỏe</Typography>
-                    <Typography color="text.secondary" fontSize={12.5}>Những dấu hiệu cần chú ý gần đây</Typography>
+                    <Typography fontWeight={700} fontSize={16} color="text.primary">{t('pages.dashboard.alerts.title')}</Typography>
+                    <Typography color="text.secondary" fontSize={12.5}>{t('pages.dashboard.alerts.subtitle')}</Typography>
                   </Box>
                 </Box>
                 <Button size="small" endIcon={<ArrowForward fontSize="small" />} onClick={() => navigate('/alerts')} sx={{ fontWeight: 600 }}>
-                  Xem trung tâm cảnh báo
+                  {t('pages.dashboard.alerts.viewCenter')}
                 </Button>
               </Box>
 
               {alerts.length === 0 ? (
-                <EmptyState icon={<WarningAmber />} title="Không có cảnh báo" description="Hiện chưa có cảnh báo sức khỏe nào cần xử lý." minHeight={180} />
+                <EmptyState icon={<WarningAmber />} title={t('pages.dashboard.alerts.emptyTitle')} description={t('pages.dashboard.alerts.emptyDesc')} minHeight={180} />
               ) : (
                 <Stack spacing={1.25}>
                   {alerts.slice(0, 6).map((a, i) => {
                     const tone = a.severity === 'HIGH'
-                      ? { bg: '#FBF1F1', border: '#F0DADA', dot: '#D65C5C', label: 'Cao' }
+                      ? { bg: '#FBF1F1', border: '#F0DADA', dot: '#D65C5C', label: t('pages.dashboard.severity.high') }
                       : a.severity === 'MEDIUM'
-                        ? { bg: '#FBF7EE', border: '#EFE6CC', dot: '#D99736', label: 'Trung bình' }
-                        : { bg: '#F2F8F5', border: '#DCEAE3', dot: '#5F9A7C', label: 'Thấp' };
+                        ? { bg: '#FBF7EE', border: '#EFE6CC', dot: '#D99736', label: t('pages.dashboard.severity.medium') }
+                        : { bg: '#F2F8F5', border: '#DCEAE3', dot: '#5F9A7C', label: t('pages.dashboard.severity.low') };
                     return (
                       <Box key={i} sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.25, p: 1.5, borderRadius: '10px', bgcolor: tone.bg, border: `1px solid ${tone.border}` }}>
                         <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: tone.dot, mt: 0.75, flexShrink: 0 }} />
@@ -204,7 +195,7 @@ export default function DashboardPage() {
                             <Chip size="small" label={tone.label} sx={{ height: 22, fontSize: 11, bgcolor: 'rgba(255,255,255,0.7)', color: tone.dot, border: `1px solid ${alpha(tone.dot, 0.2)}` }} />
                           </Stack>
                           <Typography fontSize={13.5} lineHeight={1.65} color="#4D5E57">{a.message}</Typography>
-                          <Typography fontSize={12} color="text.secondary" mt={0.5}>{new Date(a.recordedAt).toLocaleString('vi-VN')}</Typography>
+                          <Typography fontSize={12} color="text.secondary" mt={0.5}>{new Date(a.recordedAt).toLocaleString(language === 'en' ? 'en-US' : 'vi-VN')}</Typography>
                         </Box>
                       </Box>
                     );
@@ -222,24 +213,24 @@ export default function DashboardPage() {
                 <CardContent sx={{ p: { xs: 2.25, md: 3 } }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, mb: 2 }}>
                     <Box>
-                      <Typography fontWeight={700} fontSize={16} color="text.primary">Công việc gần đây</Typography>
-                      <Typography color="text.secondary" fontSize={12.5}>Theo dõi tiến độ các công việc chăm sóc</Typography>
+                      <Typography fontWeight={700} fontSize={16} color="text.primary">{t('pages.dashboard.tasks.title')}</Typography>
+                      <Typography color="text.secondary" fontSize={12.5}>{t('pages.dashboard.tasks.subtitle')}</Typography>
                     </Box>
-                    <Button size="small" endIcon={<ArrowForward fontSize="small" />} onClick={() => navigate('/care-tasks')}>Xem tất cả</Button>
+                    <Button size="small" endIcon={<ArrowForward fontSize="small" />} onClick={() => navigate('/care-tasks')}>{t('pages.dashboard.tasks.viewAll')}</Button>
                   </Box>
                   {tasks.length === 0 ? (
-                    <Typography fontSize={13.5} color="text.secondary" sx={{ py: 2 }}>Chưa có công việc nào để hiển thị.</Typography>
+                    <Typography fontSize={13.5} color="text.secondary" sx={{ py: 2 }}>{t('pages.dashboard.tasks.empty')}</Typography>
                   ) : (
                     <Stack spacing={1.1}>
-                      {tasks.slice(0, 5).map((t: any) => (
-                        <Box key={t.id} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, p: 1.25, borderRadius: '10px', bgcolor: '#FAFBFA', border: '1px solid #EDF1EE' }}>
+                      {tasks.slice(0, 5).map((task: any) => (
+                        <Box key={task.id} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, p: 1.25, borderRadius: '10px', bgcolor: '#FAFBFA', border: '1px solid #EDF1EE' }}>
                           <Box sx={{ minWidth: 0 }}>
-                            <Typography fontSize={13.5} fontWeight={600} color="text.primary" noWrap>{t.title || t.taskName || `Công việc #${t.id}`}</Typography>
+                            <Typography fontSize={13.5} fontWeight={600} color="text.primary" noWrap>{task.title || task.taskName || t('pages.dashboard.tasks.fallback', { id: task.id })}</Typography>
                             <Typography fontSize={12} color="text.secondary" noWrap>
-                              {t.elderlyName || t.elderly?.fullName || 'Người cao tuổi'}{t.scheduledTime ? ` • ${t.scheduledTime}` : ''}
+                              {task.elderlyName || task.elderly?.fullName || t('pages.dashboard.stat.elderly')}{task.scheduledTime ? ` · ${task.scheduledTime}` : ''}
                             </Typography>
                           </Box>
-                          {t.status && <StatusChip status={t.status} />}
+                          {task.status && <StatusChip status={task.status} />}
                         </Box>
                       ))}
                     </Stack>
@@ -249,8 +240,8 @@ export default function DashboardPage() {
 
               <Card>
                 <CardContent sx={{ p: { xs: 2.25, md: 3 } }}>
-                  <Typography fontWeight={700} fontSize={16} color="text.primary" mb={0.5}>Truy cập nhanh</Typography>
-                  <Typography color="text.secondary" fontSize={12.5} mb={2}>Các chức năng thường dùng</Typography>
+                  <Typography fontWeight={700} fontSize={16} color="text.primary" mb={0.5}>{t('pages.dashboard.quickAccess.title')}</Typography>
+                  <Typography color="text.secondary" fontSize={12.5} mb={2}>{t('pages.dashboard.quickAccess.subtitle')}</Typography>
                   <Grid container spacing={1.25}>
                     {quickActions.map((item) => (
                       <Grid item xs={12} sm={6} key={item.path + item.label}>
@@ -276,8 +267,8 @@ export default function DashboardPage() {
           <Grid item xs={12}>
             <Card>
               <CardContent sx={{ p: { xs: 2.25, md: 3 } }}>
-                <Typography fontWeight={700} fontSize={16} color="text.primary" mb={0.5}>Bạn có thể làm gì?</Typography>
-                <Typography color="text.secondary" fontSize={13} mb={2}>Truy cập nhanh các thông tin quan trọng cho người thân.</Typography>
+                <Typography fontWeight={700} fontSize={16} color="text.primary" mb={0.5}>{t('pages.dashboard.familyActions.title')}</Typography>
+                <Typography color="text.secondary" fontSize={13} mb={2}>{t('pages.dashboard.familyActions.subtitle')}</Typography>
                 <Grid container spacing={1.25}>
                   {quickActions.map((item) => (
                     <Grid item xs={12} sm={4} key={item.path + item.label}>
@@ -294,8 +285,4 @@ export default function DashboardPage() {
       </Grid>
     </Box>
   );
-}
-
-function AssessmentIcon() {
-  return <CheckCircleOutline fontSize="small" />;
 }

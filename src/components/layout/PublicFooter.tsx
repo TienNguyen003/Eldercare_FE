@@ -1,22 +1,23 @@
 import { Box, Container, Typography, IconButton, Divider } from '@mui/material';
 import { Favorite, Facebook, YouTube, Twitter, Phone, Email, LocationOn } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { useI18n } from '../../i18n';
 
-const quickLinks = [
-  { label: 'Trang chủ', path: '/home' },
-  { label: 'Dịch vụ', path: '/services' },
-  { label: 'Về chúng tôi', path: '/about' },
-  { label: 'Blog', path: '/blog' },
-  { label: 'FAQ', path: '/faq' },
-  { label: 'Liên hệ', path: '/contact' },
+const QUICK_LINKS = [
+  { key: 'public.nav.home', path: '/home' },
+  { key: 'public.nav.services', path: '/services' },
+  { key: 'public.nav.about', path: '/about' },
+  { key: 'public.nav.blog', path: '/blog' },
+  { key: 'public.nav.faq', path: '/faq' },
+  { key: 'public.nav.contact', path: '/contact' },
 ];
 
-const serviceLinks = [
-  'Theo dõi sức khỏe',
-  'Quản lý thuốc',
-  'Kế hoạch chăm sóc',
-  'Lịch chăm sóc',
-  'Đội ngũ chuyên nghiệp',
+const SERVICE_LINK_KEYS = [
+  'public.footer.service.health',
+  'public.footer.service.medication',
+  'public.footer.service.carePlan',
+  'public.footer.service.schedule',
+  'public.footer.service.team',
 ];
 
 function NavButton({ label, onClick }: { label: string; onClick: () => void }) {
@@ -30,6 +31,10 @@ function NavButton({ label, onClick }: { label: string; onClick: () => void }) {
 
 export default function PublicFooter() {
   const navigate = useNavigate();
+  const { t } = useI18n();
+  const quickLinks = QUICK_LINKS.map((link) => ({ ...link, label: t(link.key) }));
+  const serviceLinks = SERVICE_LINK_KEYS.map((key) => t(key));
+
   return (
     <Box component="footer" sx={{ bgcolor: '#1F332C', color: '#B8C7C1', position: 'relative', overflow: 'hidden' }}>
       <Box sx={{ position: 'absolute', top: -120, right: -80, width: 320, height: 320, borderRadius: '50%', background: 'radial-gradient(circle, rgba(127,181,154,0.18) 0%, transparent 70%)', pointerEvents: 'none' }} />
@@ -42,11 +47,11 @@ export default function PublicFooter() {
               </Box>
               <Box>
                 <Typography sx={{ color: '#F4F7F5', fontWeight: 800, fontSize: 20, lineHeight: 1.1 }}>ElderCare</Typography>
-                <Typography sx={{ color: '#93A59D', fontSize: 11, mt: 0.3 }}>Chăm sóc tận tâm</Typography>
+                <Typography sx={{ color: '#93A59D', fontSize: 11, mt: 0.3 }}>{t('public.brandTagline')}</Typography>
               </Box>
             </Box>
             <Typography fontSize={14} lineHeight={1.8} mb={2.5} sx={{ maxWidth: 320, color: '#AAB7B1' }}>
-              Hệ thống chăm sóc người cao tuổi toàn diện — theo dõi sức khỏe, quản lý thuốc và kết nối gia đình mọi lúc, mọi nơi.
+              {t('public.footer.description')}
             </Typography>
             <Box sx={{ display: 'flex', gap: 1 }}>
               {[{ Icon: Facebook, label: 'Facebook' }, { Icon: YouTube, label: 'YouTube' }, { Icon: Twitter, label: 'Twitter' }].map(({ Icon, label }) => (
@@ -58,24 +63,24 @@ export default function PublicFooter() {
           </Box>
 
           <Box>
-            <Typography sx={{ color: '#F4F7F5', fontWeight: 700, fontSize: 15, mb: 2 }}>Liên kết nhanh</Typography>
+            <Typography sx={{ color: '#F4F7F5', fontWeight: 700, fontSize: 15, mb: 2 }}>{t('public.footer.quickLinks')}</Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-              {quickLinks.map((l) => <NavButton key={l.path} label={l.label} onClick={() => navigate(l.path)} />)}
+              {quickLinks.map((link) => <NavButton key={link.path} label={link.label} onClick={() => navigate(link.path)} />)}
             </Box>
           </Box>
 
           <Box>
-            <Typography sx={{ color: '#F4F7F5', fontWeight: 700, fontSize: 15, mb: 2 }}>Dịch vụ</Typography>
+            <Typography sx={{ color: '#F4F7F5', fontWeight: 700, fontSize: 15, mb: 2 }}>{t('public.footer.services')}</Typography>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-              {serviceLinks.map((s) => <NavButton key={s} label={s} onClick={() => navigate('/services')} />)}
+              {serviceLinks.map((label) => <NavButton key={label} label={label} onClick={() => navigate('/services')} />)}
             </Box>
           </Box>
 
           <Box>
-            <Typography sx={{ color: '#F4F7F5', fontWeight: 700, fontSize: 15, mb: 2 }}>Liên hệ</Typography>
+            <Typography sx={{ color: '#F4F7F5', fontWeight: 700, fontSize: 15, mb: 2 }}>{t('public.footer.contact')}</Typography>
             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.2, mb: 1.5 }}>
               <LocationOn sx={{ fontSize: 18, color: '#8BB39D', mt: 0.3 }} />
-              <Typography fontSize={13.5} lineHeight={1.7} color="#AAB7B1">Số 123 Đường Lê Lợi, Quận 1, TP. HCM</Typography>
+              <Typography fontSize={13.5} lineHeight={1.7} color="#AAB7B1">{t('public.footer.address')}</Typography>
             </Box>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, mb: 1.5 }}>
               <Phone sx={{ fontSize: 17, color: '#8BB39D' }} />
@@ -90,8 +95,8 @@ export default function PublicFooter() {
 
         <Divider sx={{ borderColor: 'rgba(255,255,255,0.08)', mt: 5, mb: 2.5 }} />
         <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.5 }}>
-          <Typography fontSize={12.5} color="#8FA29A">© {new Date().getFullYear()} ElderCare. Tất cả quyền được bảo lưu.</Typography>
-          <Typography fontSize={12.5} color="#8FA29A">Made with care for the elderly</Typography>
+          <Typography fontSize={12.5} color="#8FA29A">{t('public.footer.copyright', { year: new Date().getFullYear() })}</Typography>
+          <Typography fontSize={12.5} color="#8FA29A">{t('public.footer.madeWith')}</Typography>
         </Box>
       </Container>
     </Box>

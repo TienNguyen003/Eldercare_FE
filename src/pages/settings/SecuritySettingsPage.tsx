@@ -4,6 +4,7 @@ import {
   Alert, Box, Button, CircularProgress, Divider, Grid, MenuItem, TextField, Typography,
 } from '@mui/material';
 import { LockOutlined, Security, VerifiedUser } from '@mui/icons-material';
+import { useI18n } from '../../i18n';
 import PageHeader from '../../components/common/PageHeader';
 import { FormError, SectionCard } from '../../components/v1/ui';
 import { disableTwoFactor, enableTwoFactor, verifyTwoFactor } from '../../api/auth';
@@ -12,6 +13,7 @@ import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { setCredentials } from '../../store/slices/authSlice';
 
 export default function SecuritySettingsPage() {
+  const { t } = useI18n();
   const user = useAppSelector((s) => s.auth.user);
   const dispatch = useAppDispatch();
 
@@ -60,7 +62,7 @@ export default function SecuritySettingsPage() {
       setSetup(null);
       setEnablePassword('');
       setVerifyOtp('');
-      setEnableSuccess('Đã bật xác thực 2 lớp thành công.');
+      setEnableSuccess(t('pages.security.enabled'));
     } catch (err) {
       setEnableError(err);
     } finally {
@@ -75,7 +77,7 @@ export default function SecuritySettingsPage() {
     setDisableLoading(true);
     try {
       await disableTwoFactor({ password: disablePassword, otp: disableOtp.trim() });
-      setDisableSuccess('Đã tắt xác thực 2 lớp.');
+      setDisableSuccess(t('pages.security.disabled'));
       setDisablePassword('');
       setDisableOtp('');
     } catch (err) {
@@ -86,16 +88,16 @@ export default function SecuritySettingsPage() {
   };
 
   return (
-    <PageHeader title="Bảo mật tài khoản" subtitle="Quản lý xác thực 2 lớp (2FA) cho tài khoản của bạn">
+    <PageHeader title={t('pages.security.title')} subtitle={t('pages.security.subtitle')}>
       <Grid container spacing={3}>
         <Grid item xs={12} lg={7}>
           <SectionCard
             icon={<Security sx={{ color: '#557C68' }} />}
-            title="Bật xác thực 2 lớp"
-            subtitle="Bảo vệ tài khoản bằng OTP qua email hoặc ứng dụng Authenticator"
+            title={t('pages.security.enableTitle')}
+            subtitle={t('pages.security.enableDesc')}
           >
             <Alert severity="info" sx={{ mb: 2, borderRadius: '10px' }}>
-              Tài khoản hiện tại: <strong>{user?.username}</strong>{user?.email ? ` — ${user.email}` : ''}
+              {t('pages.security.currentAccount')}: <strong>{user?.username}</strong>{user?.email ? ` — ${user.email}` : ''}
             </Alert>
 
             {enableSuccess && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }}>{enableSuccess}</Alert>}
@@ -105,15 +107,15 @@ export default function SecuritySettingsPage() {
               <form onSubmit={onEnable}>
                 <Grid container spacing={2}>
                   <Grid item xs={12} sm={5}>
-                    <TextField select fullWidth label="Phương thức" value={method} onChange={(e) => setMethod(e.target.value as TwoFactorMethod)}>
-                      <MenuItem value="EMAIL">OTP qua email</MenuItem>
-                      <MenuItem value="TOTP">Ứng dụng Authenticator (TOTP)</MenuItem>
+                    <TextField select fullWidth label={t('pages.security.method')} value={method} onChange={(e) => setMethod(e.target.value as TwoFactorMethod)}>
+                      <MenuItem value="EMAIL">{t('pages.security.method.email')}</MenuItem>
+                      <MenuItem value="TOTP">{t('pages.security.method.totp')}</MenuItem>
                     </TextField>
                   </Grid>
                   <Grid item xs={12} sm={7}>
                     <TextField
                       fullWidth
-                      label="Mật khẩu hiện tại"
+                      label={t('pages.security.password')}
                       type="password"
                       value={enablePassword}
                       onChange={(e) => setEnablePassword(e.target.value)}
@@ -123,7 +125,7 @@ export default function SecuritySettingsPage() {
                   <Grid item xs={12}>
                     <Button type="submit" variant="contained" disabled={enableLoading || !enablePassword}
                       sx={{ borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', fontWeight: 700 }}>
-                      {enableLoading ? <CircularProgress size={20} color="inherit" /> : 'Tiếp tục'}
+                      {enableLoading ? <CircularProgress size={20} color="inherit" /> : t('pages.security.continue')}
                     </Button>
                   </Grid>
                 </Grid>
@@ -136,12 +138,12 @@ export default function SecuritySettingsPage() {
                       {setup.qrCodeUrl ? (
                         <Box component="img" src={setup.qrCodeUrl} alt="QR 2FA" sx={{ width: '100%', maxWidth: 220, borderRadius: '10px', border: '1px solid #E4EAE5', bgcolor: '#fff', p: 1 }} />
                       ) : (
-                        <Alert severity="warning">Không có mã QR. Hãy nhập secret thủ công.</Alert>
+                        <Alert severity="warning">{t('pages.security.noQr')}</Alert>
                       )}
                     </Grid>
                     <Grid item xs={12} sm={7}>
                       <Typography fontSize={13} color="text.secondary" mb={1}>
-                        Quét mã QR bằng Google Authenticator / Microsoft Authenticator, sau đó nhập mã 6 số.
+                        {t('pages.security.scanHint')}
                       </Typography>
                       {setup.secret && (
                         <Box sx={{ p: 1.5, borderRadius: '10px', bgcolor: '#F7F9F7', border: '1px solid #E4EAE5', fontFamily: 'monospace', fontSize: 12.5, wordBreak: 'break-all', mb: 1.5 }}>
@@ -152,14 +154,14 @@ export default function SecuritySettingsPage() {
                   </Grid>
                 ) : (
                   <Alert severity="info" sx={{ mb: 2, borderRadius: '10px' }}>
-                    Mã xác nhận đã được gửi tới email <strong>{setup.otpSentTo || 'của bạn'}</strong>.
+                    {t('pages.security.otpSent', { email: setup.otpSentTo || t('pages.security.otpSentFallback') })}
                   </Alert>
                 )}
 
                 <form onSubmit={onVerify}>
                   <TextField
                     fullWidth
-                    label="Mã xác nhận 6 số"
+                    label={t('pages.security.otpLabel')}
                     value={verifyOtp}
                     onChange={(e) => setVerifyOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     inputProps={{ inputMode: 'numeric', maxLength: 6, style: { letterSpacing: 5, fontSize: 18 } }}
@@ -168,10 +170,10 @@ export default function SecuritySettingsPage() {
                   <Box sx={{ display: 'flex', gap: 1.2 }}>
                     <Button type="submit" variant="contained" disabled={verifyLoading || verifyOtp.length < 6}
                       sx={{ borderRadius: '10px', background: 'linear-gradient(135deg,#557C68,#739886)', fontWeight: 700 }}>
-                      {verifyLoading ? <CircularProgress size={20} color="inherit" /> : 'Xác nhận & bật 2FA'}
+                      {verifyLoading ? <CircularProgress size={20} color="inherit" /> : t('pages.security.confirmEnable')}
                     </Button>
                     <Button onClick={() => { setSetup(null); setEnableError(null); }} sx={{ borderRadius: '10px', color: '#68776F' }}>
-                      Hủy
+                      {t('common.cancel')}
                     </Button>
                   </Box>
                 </form>
@@ -183,15 +185,15 @@ export default function SecuritySettingsPage() {
         <Grid item xs={12} lg={5}>
           <SectionCard
             icon={<LockOutlined sx={{ color: '#C4852A' }} />}
-            title="Tắt xác thực 2 lớp"
-            subtitle="Cần mật khẩu và mã OTP hiện tại"
+            title={t('pages.security.disableTitle')}
+            subtitle={t('pages.security.disableDesc')}
           >
             {disableSuccess && <Alert severity="success" sx={{ mb: 2, borderRadius: '10px' }}>{disableSuccess}</Alert>}
             <FormError error={disableError} />
             <form onSubmit={onDisable}>
               <TextField
                 fullWidth
-                label="Mật khẩu"
+                label={t('pages.security.password')}
                 type="password"
                 value={disablePassword}
                 onChange={(e) => setDisablePassword(e.target.value)}
@@ -199,15 +201,15 @@ export default function SecuritySettingsPage() {
               />
               <TextField
                 fullWidth
-                label="Mã OTP hiện tại"
+                label={t('pages.security.disableOtpLabel')}
                 value={disableOtp}
                 onChange={(e) => setDisableOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                helperText="Với TOTP: mã từ ứng dụng Authenticator. Với EMAIL: OTP đăng nhập gần nhất."
+                helperText={t('pages.security.disableOtpHint')}
                 sx={{ mb: 2 }}
               />
               <Button type="submit" variant="outlined" color="warning" disabled={disableLoading || !disablePassword || disableOtp.length < 6}
                 sx={{ borderRadius: '10px', fontWeight: 700 }}>
-                {disableLoading ? <CircularProgress size={20} /> : 'Tắt 2FA'}
+                {disableLoading ? <CircularProgress size={20} /> : t('pages.security.disableAction')}
               </Button>
             </form>
 
@@ -215,7 +217,7 @@ export default function SecuritySettingsPage() {
             <Box sx={{ display: 'flex', gap: 1.2, alignItems: 'flex-start' }}>
               <VerifiedUser sx={{ color: '#557C68', fontSize: 20, mt: 0.2 }} />
               <Typography fontSize={12.5} color="text.secondary">
-                Khi bật 2FA, mỗi lần đăng nhập bạn cần thêm một mã xác nhận. Nếu mất thiết bị TOTP, hãy liên hệ quản trị viên.
+                {t('pages.security.note')}
               </Typography>
             </Box>
           </SectionCard>

@@ -1,15 +1,10 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-  Card, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  CircularProgress, TextField, MenuItem, Grid, LinearProgress, Box, Typography, Alert
-} from '@mui/material';
+import { Card, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, CircularProgress, TextField, MenuItem, Grid, LinearProgress, Box, Typography, Alert } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
-import {
-  useGetElderliesQuery, useGetFunctionalAssessmentsQuery, useCreateFunctionalAssessmentMutation,
-  useGetMentalHealthAssessmentsQuery, useCreateMentalHealthAssessmentMutation
-} from '../../store/api/apiSlice';
+import { useGetElderliesQuery, useGetFunctionalAssessmentsQuery, useCreateFunctionalAssessmentMutation, useGetMentalHealthAssessmentsQuery, useCreateMentalHealthAssessmentMutation } from '../../store/api/apiSlice';
+import { useI18n } from '../../i18n';
 import PageHeader from '../../components/common/PageHeader';
 import FormDialog from '../../components/common/FormDialog';
 import EmptyHint from '../../components/common/EmptyHint';
@@ -22,6 +17,7 @@ const ScoreBar = ({ score, max = 100 }: { score?: number; max?: number }) => (
 );
 
 export default function AssessmentsPage() {
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab: 'functional' | 'mental' = searchParams.get('type') === 'mental' ? 'mental' : 'functional';
   const [tab, setTab] = useState<'functional' | 'mental'>(initialTab);
@@ -34,8 +30,8 @@ export default function AssessmentsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const { data: elderliesData } = useGetElderliesQuery({ page: 0, size: 100 });
-  const { data: functionalData, isLoading: fl, isError: fe } = useGetFunctionalAssessmentsQuery(selectedElderly, { skip: !selectedElderly || tab !== 'functional' });
-  const { data: mentalData, isLoading: ml, isError: me } = useGetMentalHealthAssessmentsQuery(selectedElderly, { skip: !selectedElderly || tab !== 'mental' });
+  const { data: functionalData, isLoading: fl } = useGetFunctionalAssessmentsQuery(selectedElderly, { skip: !selectedElderly || tab !== 'functional' });
+  const { data: mentalData, isLoading: ml } = useGetMentalHealthAssessmentsQuery(selectedElderly, { skip: !selectedElderly || tab !== 'mental' });
   const [createFunctional, { isLoading: creatingFunctional }] = useCreateFunctionalAssessmentMutation();
   const [createMental, { isLoading: creatingMental }] = useCreateMentalHealthAssessmentMutation();
 
@@ -54,21 +50,21 @@ export default function AssessmentsPage() {
       setDialogOpen(false);
       reset();
     } catch (err: any) {
-      setSubmitError(err?.data?.message || 'Không thể lưu dữ liệu. Vui lòng thử lại.');
+      setSubmitError(err?.data?.message || t('common.errorDescription'));
     }
   };
 
   return (
-    <PageHeader title="Đánh giá sức khỏe" action={{ label: 'Tạo đánh giá', onClick: () => setDialogOpen(true) }}>
+    <PageHeader title={t('pages.assessments.title')} action={{ label: t('pages.assessments.create'), onClick: () => setDialogOpen(true) }}>
       <Card sx={{ mb: 2.5, p: 2, borderRadius: '10px', bgcolor: '#FBFDFE', borderLeft: '4px solid #557C68' }}>
         <Box sx={{ display: 'flex', gap: 2 }}>
-          <TextField select label="Chọn người cao tuổi" value={selectedElderly} onChange={(e) => setSelectedElderly(Number(e.target.value))} size="small" sx={{ minWidth: 250 }}>
-            <MenuItem value={0}>— Chọn người cao tuổi —</MenuItem>
+          <TextField select label={t('pages.assessments.selectElderly')} value={selectedElderly} onChange={(e) => setSelectedElderly(Number(e.target.value))} size="small" sx={{ minWidth: 250 }}>
+            <MenuItem value={0}>{t('pages.assessments.selectPlaceholder')}</MenuItem>
             {elderlies.map((e) => <MenuItem key={e.id} value={e.id}>{e.fullName}</MenuItem>)}
           </TextField>
-          <TextField select label="Loại đánh giá" value={tab} onChange={(e) => changeTab(e.target.value as 'functional' | 'mental')} size="small">
-            <MenuItem value="functional">Chức năng</MenuItem>
-            <MenuItem value="mental">Tâm lý</MenuItem>
+          <TextField select label={t('pages.assessments.type')} value={tab} onChange={(e) => changeTab(e.target.value as 'functional' | 'mental')} size="small">
+            <MenuItem value="functional">{t('pages.assessments.typeFunctional')}</MenuItem>
+            <MenuItem value="mental">{t('pages.assessments.typeMental')}</MenuItem>
           </TextField>
         </Box>
       </Card>
@@ -79,16 +75,16 @@ export default function AssessmentsPage() {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>Ngày đánh giá</TableCell>
-                  <TableCell>Vận động</TableCell>
-                  <TableCell>Sinh hoạt hàng ngày</TableCell>
-                  <TableCell>Nhận thức</TableCell>
-                  <TableCell>Tổng điểm</TableCell>
-                  <TableCell>Người đánh giá</TableCell>
+                  <TableCell>{t('pages.assessments.col.date')}</TableCell>
+                  <TableCell>{t('pages.assessments.col.mobility')}</TableCell>
+                  <TableCell>{t('pages.assessments.col.adl')}</TableCell>
+                  <TableCell>{t('pages.assessments.col.cognitive')}</TableCell>
+                  <TableCell>{t('pages.assessments.col.total')}</TableCell>
+                  <TableCell>{t('pages.assessments.col.assessedBy')}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {!selectedElderly ? <EmptyHint colSpan={6} title="Chưa chọn người cao tuổi" description="Chọn người cao tuổi ở bộ lọc phía trên để xem đánh giá chức năng" />
+                {!selectedElderly ? <EmptyHint colSpan={6} title={t('pages.assessments.emptyFunctionalTitle')} description={t('pages.assessments.emptyFunctionalDesc')} />
                   : fl ? <TableRow><TableCell colSpan={6} align="center" sx={{ py: 7 }}><CircularProgress size={30} sx={{ color: '#557C68' }} /></TableCell></TableRow>
                     : functionals.map((f) => (
                       <TableRow key={f.id} sx={{ '& td': { borderBottom: '1px solid #E4EAE5', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(79,122,103,0.045)' } }}>
@@ -112,16 +108,16 @@ export default function AssessmentsPage() {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>Ngày đánh giá</TableCell>
-                  <TableCell>Trầm cảm</TableCell>
-                  <TableCell>Lo âu</TableCell>
-                  <TableCell>Nhận thức</TableCell>
-                  <TableCell>Tình trạng tổng thể</TableCell>
-                  <TableCell>Người đánh giá</TableCell>
+                  <TableCell>{t('pages.assessments.col.date')}</TableCell>
+                  <TableCell>{t('pages.assessments.col.depression')}</TableCell>
+                  <TableCell>{t('pages.assessments.col.anxiety')}</TableCell>
+                  <TableCell>{t('pages.assessments.col.cognitive')}</TableCell>
+                  <TableCell>{t('pages.assessments.col.overall')}</TableCell>
+                  <TableCell>{t('pages.assessments.col.assessedBy')}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {!selectedElderly ? <EmptyHint colSpan={6} title="Chưa chọn người cao tuổi" description="Chọn người cao tuổi ở bộ lọc phía trên để xem đánh giá tâm lý" />
+                {!selectedElderly ? <EmptyHint colSpan={6} title={t('pages.assessments.emptyFunctionalTitle')} description={t('pages.assessments.emptyMentalDesc')} />
                   : ml ? <TableRow><TableCell colSpan={6} align="center" sx={{ py: 7 }}><CircularProgress size={30} sx={{ color: '#557C68' }} /></TableCell></TableRow>
                     : mentals.map((m) => (
                       <TableRow key={m.id} sx={{ '& td': { borderBottom: '1px solid #E4EAE5', py: 1.7, fontSize: 13.5 }, '&:hover td': { bgcolor: 'rgba(79,122,103,0.045)' } }}>
@@ -139,30 +135,28 @@ export default function AssessmentsPage() {
         </Card>
       )}
 
-      <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)}
-        title={`Tạo đánh giá ${tab === 'functional' ? 'chức năng' : 'tâm lý'}`}
-        formId="assessment-form" submitLabel="Tạo" isSubmitting={creatingFunctional || creatingMental}>
+      <FormDialog open={dialogOpen} onClose={() => setDialogOpen(false)} title={t('pages.assessments.newTitle', { type: tab === 'functional' ? t('pages.assessments.typeFunctional').toLowerCase() : t('pages.assessments.typeMental').toLowerCase() })} formId="assessment-form" submitLabel={t('common.create')} isSubmitting={creatingFunctional || creatingMental}>
         <form id="assessment-form" onSubmit={handleSubmit(onSubmit)}>
           {submitError && <Alert severity="error" sx={{ mb: 2 }}>{submitError}</Alert>}
             <Grid container spacing={2}>
-              <Grid item xs={12}><TextField fullWidth label="Ngày đánh giá" type="date" InputLabelProps={{ shrink: true }} {...register('assessmentDate')} /></Grid>
+              <Grid item xs={12}><TextField fullWidth label={t('pages.assessments.col.date')} type="date" InputLabelProps={{ shrink: true }} {...register('assessmentDate')} /></Grid>
               {tab === 'functional' ? (
                 <>
-                  <Grid item xs={4}><TextField fullWidth label="Điểm vận động" type="number" {...register('mobilityScore')} /></Grid>
-                  <Grid item xs={4}><TextField fullWidth label="Điểm ADL" type="number" {...register('adlScore')} /></Grid>
-                  <Grid item xs={4}><TextField fullWidth label="Điểm nhận thức" type="number" {...register('cognitiveScore')} /></Grid>
-                  <Grid item xs={6}><TextField fullWidth label="Tổng điểm" type="number" {...register('totalScore')} /></Grid>
+                  <Grid item xs={4}><TextField fullWidth label={t('pages.assessments.scoreMobility')} type="number" {...register('mobilityScore')} /></Grid>
+                  <Grid item xs={4}><TextField fullWidth label={t('pages.assessments.scoreAdl')} type="number" {...register('adlScore')} /></Grid>
+                  <Grid item xs={4}><TextField fullWidth label={t('pages.assessments.scoreCognitive')} type="number" {...register('cognitiveScore')} /></Grid>
+                  <Grid item xs={6}><TextField fullWidth label={t('pages.assessments.scoreTotal')} type="number" {...register('totalScore')} /></Grid>
                 </>
               ) : (
                 <>
-                  <Grid item xs={4}><TextField fullWidth label="Điểm trầm cảm" type="number" {...register('depressionScore')} /></Grid>
-                  <Grid item xs={4}><TextField fullWidth label="Điểm lo âu" type="number" {...register('anxietyScore')} /></Grid>
-                  <Grid item xs={4}><TextField fullWidth label="Điểm nhận thức" type="number" {...register('cognitiveScore')} /></Grid>
-                  <Grid item xs={6}><TextField fullWidth label="Tình trạng tổng thể" {...register('overallStatus')} /></Grid>
+                  <Grid item xs={4}><TextField fullWidth label={t('pages.assessments.scoreDepression')} type="number" {...register('depressionScore')} /></Grid>
+                  <Grid item xs={4}><TextField fullWidth label={t('pages.assessments.scoreAnxiety')} type="number" {...register('anxietyScore')} /></Grid>
+                  <Grid item xs={4}><TextField fullWidth label={t('pages.assessments.scoreCognitive')} type="number" {...register('cognitiveScore')} /></Grid>
+                  <Grid item xs={6}><TextField fullWidth label={t('pages.assessments.overallStatus')} {...register('overallStatus')} /></Grid>
                 </>
               )}
-              <Grid item xs={6}><TextField fullWidth label="Người đánh giá" {...register('assessedBy')} /></Grid>
-              <Grid item xs={12}><TextField fullWidth label="Ghi chú" multiline rows={2} {...register('notes')} /></Grid>
+              <Grid item xs={6}><TextField fullWidth label={t('pages.assessments.col.assessedBy')} {...register('assessedBy')} /></Grid>
+              <Grid item xs={12}><TextField fullWidth label={t('common.note')} multiline rows={2} {...register('notes')} /></Grid>
             </Grid>
           </form>
       </FormDialog>
