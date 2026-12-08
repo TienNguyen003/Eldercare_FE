@@ -210,12 +210,13 @@ export default function AlertBell() {
         autoHideDuration={5000}
         onClose={() => setToast(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        sx={{ bottom: { xs: 16, sm: -150 }, right: { xs: 16, sm: 24 }, maxWidth: { xs: 'calc(100vw - 32px)', sm: 420 } }}
       >
         <MuiAlert
           severity={toastSeverity}
           variant="filled"
           onClose={() => setToast(null)}
-          sx={{ borderRadius: "10px", boxShadow: "0 12px 32px rgba(15,23,42,0.25)", cursor: "pointer" }}
+          sx={{ borderRadius: "10px", boxShadow: "0 12px 32px rgba(15,23,42,0.25)", cursor: "pointer", width: '100%', alignItems: 'flex-start' }}
           onClick={() => {
             if (toast) handleClickAlert(toast);
           }}
@@ -223,7 +224,9 @@ export default function AlertBell() {
           <Typography fontWeight={700} fontSize={13}>
             {toast?.title}
           </Typography>
-          <Typography fontSize={12}>{toast?.message}</Typography>
+          <Typography fontSize={12} sx={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>
+            {toast?.message}
+          </Typography>
         </MuiAlert>
       </Snackbar>
     </>

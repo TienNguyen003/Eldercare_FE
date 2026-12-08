@@ -230,12 +230,12 @@ export default function HomePage() {
                   onClick={() => navigate("/contact")}
                   sx={{
                     borderColor: "rgba(255,255,255,0.25)",
-                    color: "#fff",
+                    color: "#3a614d",
                     px: 4,
                     py: 1.6,
                     fontSize: 15,
                     borderRadius: "10px",
-                    "&:hover": { borderColor: "#A9C7B8", color: "#A9C7B8", bgcolor: "transparent" },
+                    "&:hover": { borderColor: "#A9C7B8", color: "#fff", bgcolor: "transparent" },
                   }}
                 >
                   {t("public.hero.contact")}
@@ -841,7 +841,7 @@ export default function HomePage() {
               onClick={() => navigate("/contact")}
               sx={{
                 borderColor: "rgba(255,255,255,0.3)",
-                color: "#fff",
+                color: "#3a614d",
                 py: 1.8,
                 px: 5,
                 fontSize: 16,

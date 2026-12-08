@@ -3,6 +3,7 @@ import { useAppSelector } from './redux';
 import { getFamilyElderlies } from '../api/family';
 import { useGetElderliesQuery } from '../store/api/apiSlice';
 import type { ElderlySummary } from '../types/eldercare';
+import { getPrimaryRole, ROLES } from '../utils/roles';
 
 export interface ElderlyOption {
   id: number;
@@ -12,13 +13,13 @@ export interface ElderlyOption {
 
 /**
  * Danh sách người cao tuổi phù hợp với vai trò:
- * - ADMIN / CAREGIVER: dùng danh sách quản lý /api/elderly
- * - Gia đình: dùng /api/v1/family/elderlies
+ * - FAMILY / ELDERLY: dùng /api/v1/family/elderlies
+ * - Các vai trò quản trị/chăm sóc còn lại: dùng /api/elderly
  */
 export function useElderlyOptions() {
   const user = useAppSelector((s) => s.auth.user);
-  const roleNames = user?.roles?.map((r) => r.name) ?? [];
-  const isFamily = roleNames.length > 0 && !roleNames.includes('ADMIN') && !roleNames.includes('CAREGIVER');
+  const role = getPrimaryRole(user);
+  const isFamily = role === ROLES.FAMILY || role === ROLES.ELDERLY;
 
   const { data, isLoading } = useGetElderliesQuery({ page: 0, size: 50 }, { skip: isFamily });
   const [familyList, setFamilyList] = useState<ElderlySummary[]>([]);

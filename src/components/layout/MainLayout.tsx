@@ -23,6 +23,7 @@ import { useI18n } from '../../i18n';
 import GlobalSearch from './GlobalSearch';
 import AlertBell from '../alerts/AlertBell';
 import LanguageSwitcher from '../common/LanguageSwitcher';
+import { getPrimaryRole, ROLES, canAccessPath, type AppRole } from '../../utils/roles';
 
 const DRAWER_WIDTH = 272;
 const SIDEBAR_BG = '#1F332C';
@@ -141,12 +142,202 @@ function buildFamilyNavGroups(t: (key: string) => string): NavGroup[] {
   ];
 }
 
-function buildCaregiverExtraGroup(t: (key: string) => string): NavGroup {
-  return {
-    key: 'myTasks', group: t('nav.myTasks'), items: [
-      { key: 'myDay', label: t('nav.myDay'), icon: Assignment, path: '/my-day' },
-    ],
-  };
+function buildDoctorNavGroups(t: (key: string) => string): NavGroup[] {
+  const L = (key: string) => t(key);
+  return [
+    { key: 'overview', group: L('nav.overview'), items: [
+      { key: 'overview', label: L('nav.overview'), icon: Dashboard, path: '/' },
+      { key: 'myDay', label: L('nav.myDay'), icon: Assignment, path: '/my-day' },
+      { key: 'alerts', label: L('nav.alertCenter'), icon: WarningAmber, path: '/alerts' },
+    ]},
+    { key: 'care', group: L('nav.care'), items: [
+      { key: 'elderly', label: L('nav.elderly'), icon: People, children: [
+        { key: 'elderlyList', label: L('nav.elderlyList'), path: '/elderly', icon: GroupOutlined },
+        { key: 'medicalRecords', label: L('nav.medicalRecords'), path: '/elderly/diseases', icon: Description },
+      ]},
+      { key: 'carePlans', label: L('nav.carePlans'), icon: Assignment, children: [
+        { key: 'carePlanList', label: L('nav.carePlanList'), path: '/care-plans', icon: Assignment },
+        { key: 'carePlanProposals', label: L('nav.carePlanProposals'), path: '/care-plans/proposals', icon: AssignmentTurnedIn },
+      ]},
+      { key: 'careSchedules', label: L('nav.careSchedules'), icon: CalendarMonth, path: '/care-schedules' },
+      { key: 'careTasks', label: L('nav.careTasks'), icon: FactCheck, path: '/care-tasks' },
+    ]},
+    { key: 'health', group: L('nav.health'), items: [
+      { key: 'vitalSigns', label: L('nav.vitalSigns'), icon: MonitorHeart, children: [
+        { key: 'vitalSignsOverview', label: L('nav.vitalSignsOverview'), path: '/vital-signs', icon: MonitorHeart },
+        { key: 'vitalSignsMonitor', label: L('nav.vitalSignsMonitor'), path: '/vital-signs/monitor', icon: HealthAndSafety },
+        { key: 'thresholds', label: L('nav.thresholds'), path: '/vital-signs/thresholds', icon: Tune },
+      ]},
+      { key: 'medication', label: L('nav.medication'), icon: Medication, children: [
+        { key: 'medications', label: L('nav.medications'), path: '/medications', icon: LocalPharmacy },
+        { key: 'prescriptions', label: L('nav.prescriptions'), path: '/prescriptions', icon: Description },
+        { key: 'drugInteractions', label: L('nav.drugInteractions'), path: '/drug-interactions', icon: Science },
+      ]},
+      { key: 'medicationSchedules', label: L('nav.medicationSchedules'), icon: EventNote, path: '/medication-schedules' },
+      { key: 'adherence', label: L('nav.adherence'), icon: AssignmentTurnedIn, children: [
+        { key: 'adherenceTracking', label: L('nav.adherenceTracking'), path: '/medications/adherence', icon: AssignmentTurnedIn },
+        { key: 'adherenceReport', label: L('nav.adherenceReport'), path: '/medications/adherence/report', icon: Assessment },
+      ]},
+      { key: 'assessments', label: L('nav.assessments'), icon: HealthAndSafety, path: '/assessments' },
+      { key: 'incidents', label: L('nav.incidents'), icon: WarningAmber, path: '/incidents' },
+    ]},
+    { key: 'staff', group: L('nav.staff'), items: [
+      { key: 'caregivers', label: L('nav.caregivers'), icon: PersonOutlined, path: '/caregivers' },
+      { key: 'caregiverSchedules', label: L('nav.caregiverSchedules'), icon: CalendarMonth, path: '/calendar' },
+    ]},
+    { key: 'reports', group: L('nav.reports'), items: [
+      { key: 'analytics', label: L('nav.analytics'), icon: Assessment, path: '/reports' },
+    ]},
+    { key: 'system', group: L('nav.system'), items: [
+      { key: 'documents', label: L('nav.documents'), icon: Description, path: '/documents' },
+      { key: 'notifications', label: L('nav.notifications'), icon: Notifications, path: '/notifications' },
+      { key: 'feedbacks', label: L('nav.feedbacks'), icon: RateReview, path: '/feedbacks' },
+      { key: 'security', label: L('nav.security'), icon: Security, path: '/settings/security' },
+    ]},
+  ];
+}
+
+function buildCaregiverNavGroups(t: (key: string) => string): NavGroup[] {
+  const L = (key: string) => t(key);
+  return [
+    { key: 'overview', group: L('nav.overview'), items: [
+      { key: 'myDay', label: L('nav.myDay'), icon: Assignment, path: '/my-day' },
+      { key: 'overview', label: L('nav.overview'), icon: Dashboard, path: '/' },
+      { key: 'alerts', label: L('nav.alertCenter'), icon: WarningAmber, path: '/alerts' },
+    ]},
+    { key: 'care', group: L('nav.care'), items: [
+      { key: 'elderly', label: L('nav.elderly'), icon: People, children: [
+        { key: 'elderlyList', label: L('nav.elderlyList'), path: '/elderly', icon: GroupOutlined },
+        { key: 'medicalRecords', label: L('nav.medicalRecords'), path: '/elderly/diseases', icon: Description },
+      ]},
+      { key: 'carePlans', label: L('nav.carePlans'), icon: Assignment, children: [
+        { key: 'carePlanList', label: L('nav.carePlanList'), path: '/care-plans', icon: Assignment },
+        { key: 'carePlanProposals', label: L('nav.carePlanProposals'), path: '/care-plans/proposals', icon: AssignmentTurnedIn },
+      ]},
+      { key: 'careSchedules', label: L('nav.careSchedules'), icon: CalendarMonth, path: '/care-schedules' },
+      { key: 'careTasks', label: L('nav.careTasks'), icon: FactCheck, path: '/care-tasks' },
+    ]},
+    { key: 'health', group: L('nav.health'), items: [
+      { key: 'vitalSigns', label: L('nav.vitalSigns'), icon: MonitorHeart, children: [
+        { key: 'vitalSignsOverview', label: L('nav.vitalSignsOverview'), path: '/vital-signs', icon: MonitorHeart },
+        { key: 'vitalSignsMonitor', label: L('nav.vitalSignsMonitor'), path: '/vital-signs/monitor', icon: HealthAndSafety },
+        { key: 'thresholds', label: L('nav.thresholds'), path: '/vital-signs/thresholds', icon: Tune },
+      ]},
+      { key: 'medication', label: L('nav.medication'), icon: Medication, children: [
+        { key: 'medications', label: L('nav.medications'), path: '/medications', icon: LocalPharmacy },
+        { key: 'prescriptions', label: L('nav.prescriptions'), path: '/prescriptions', icon: Description },
+        { key: 'drugInteractions', label: L('nav.drugInteractions'), path: '/drug-interactions', icon: Science },
+      ]},
+      { key: 'medicationSchedules', label: L('nav.medicationSchedules'), icon: EventNote, path: '/medication-schedules' },
+      { key: 'adherence', label: L('nav.adherence'), icon: AssignmentTurnedIn, children: [
+        { key: 'adherenceTracking', label: L('nav.adherenceTracking'), path: '/medications/adherence', icon: AssignmentTurnedIn },
+        { key: 'adherenceReport', label: L('nav.adherenceReport'), path: '/medications/adherence/report', icon: Assessment },
+      ]},
+      { key: 'assessments', label: L('nav.assessments'), icon: HealthAndSafety, path: '/assessments' },
+      { key: 'incidents', label: L('nav.incidents'), icon: WarningAmber, path: '/incidents' },
+    ]},
+    { key: 'staff', group: L('nav.staff'), items: [
+      { key: 'caregiverSchedules', label: L('nav.caregiverSchedules'), icon: CalendarMonth, path: '/calendar' },
+    ]},
+    { key: 'family', group: L('nav.family'), items: [
+      { key: 'familyRequests', label: L('nav.familyRequests'), icon: RateReview, path: '/family/requests' },
+      { key: 'consents', label: L('nav.consents'), icon: Gavel, path: '/consents' },
+    ]},
+    { key: 'system', group: L('nav.system'), items: [
+      { key: 'documents', label: L('nav.documents'), icon: Description, path: '/documents' },
+      { key: 'notifications', label: L('nav.notifications'), icon: Notifications, path: '/notifications' },
+      { key: 'security', label: L('nav.security'), icon: Security, path: '/settings/security' },
+    ]},
+  ];
+}
+
+function buildStaffNavGroups(t: (key: string) => string): NavGroup[] {
+  const L = (key: string) => t(key);
+  return [
+    { key: 'overview', group: L('nav.overview'), items: [
+      { key: 'overview', label: L('nav.overview'), icon: Dashboard, path: '/' },
+      { key: 'alerts', label: L('nav.alertCenter'), icon: WarningAmber, path: '/alerts' },
+    ]},
+    { key: 'care', group: L('nav.care'), items: [
+      { key: 'elderly', label: L('nav.elderly'), icon: People, path: '/elderly' },
+      { key: 'careSchedules', label: L('nav.careSchedules'), icon: CalendarMonth, path: '/care-schedules' },
+    ]},
+    { key: 'staff', group: L('nav.staff'), items: [
+      { key: 'caregivers', label: L('nav.caregivers'), icon: PersonOutlined, path: '/caregivers' },
+      { key: 'caregiverSchedules', label: L('nav.caregiverSchedules'), icon: CalendarMonth, path: '/calendar' },
+    ]},
+    { key: 'family', group: L('nav.family'), items: [
+      { key: 'familyRequests', label: L('nav.familyRequests'), icon: RateReview, path: '/family/requests' },
+      { key: 'consents', label: L('nav.consents'), icon: Gavel, path: '/consents' },
+    ]},
+    { key: 'finance', group: L('nav.finance'), items: [
+      { key: 'servicePackages', label: L('nav.servicePackages'), icon: Inventory, path: '/service-packages' },
+      { key: 'bookings', label: L('nav.bookings'), icon: ReceiptLong, path: '/service-bookings' },
+      { key: 'paymentsAndInvoices', label: L('nav.paymentsAndInvoices'), icon: Payment, children: [
+        { key: 'payments', label: L('nav.payments'), path: '/billing/payments', icon: Payment },
+        { key: 'invoices', label: L('nav.invoices'), path: '/billing/invoices', icon: ReceiptLong },
+        { key: 'paymentHistory', label: L('nav.paymentHistory'), path: '/payments', icon: History },
+      ]},
+      { key: 'debts', label: L('nav.debts'), icon: AccountBalance, path: '/billing/debt' },
+    ]},
+    { key: 'system', group: L('nav.system'), items: [
+      { key: 'documents', label: L('nav.documents'), icon: Description, path: '/documents' },
+      { key: 'notifications', label: L('nav.notifications'), icon: Notifications, path: '/notifications' },
+      { key: 'feedbacks', label: L('nav.feedbacks'), icon: RateReview, path: '/feedbacks' },
+      { key: 'security', label: L('nav.security'), icon: Security, path: '/settings/security' },
+    ]},
+  ];
+}
+
+function buildElderlyNavGroups(t: (key: string) => string): NavGroup[] {
+  const L = (key: string) => t(key);
+  return [
+    { key: 'overview', group: L('nav.overview'), items: [
+      { key: 'alerts', label: L('nav.alertCenter'), icon: WarningAmber, path: '/alerts' },
+      { key: 'notifications', label: L('nav.notifications'), icon: Notifications, path: '/notifications' },
+    ]},
+    { key: 'health', group: L('nav.health'), items: [
+      { key: 'healthStatus', label: L('nav.healthStatus'), icon: MonitorHeart, path: '/vital-signs/monitor' },
+      { key: 'adherence', label: L('nav.adherence'), icon: AssignmentTurnedIn, children: [
+        { key: 'adherenceTracking', label: L('nav.adherenceTracking'), path: '/medications/adherence', icon: AssignmentTurnedIn },
+        { key: 'adherenceReport', label: L('nav.adherenceReport'), path: '/medications/adherence/report', icon: Assessment },
+      ]},
+      { key: 'medicationSchedules', label: L('nav.medicationSchedules'), icon: EventNote, path: '/medication-schedules' },
+      { key: 'prescriptions', label: L('nav.prescriptions'), icon: Description, path: '/prescriptions' },
+      { key: 'consents', label: L('nav.consents'), icon: Gavel, path: '/consents' },
+    ]},
+    { key: 'account', group: L('nav.account'), items: [
+      { key: 'security', label: L('nav.security'), icon: Security, path: '/settings/security' },
+      { key: 'profile', label: L('nav.profile'), icon: Person, path: '/profile' },
+    ]},
+  ];
+}
+
+function getNavGroupsForRole(role: AppRole | null, t: (key: string) => string): NavGroup[] {
+  switch (role) {
+    case ROLES.SUPER_ADMIN:
+    case ROLES.ADMIN:
+      return buildNavGroups(t);
+    case ROLES.DOCTOR:
+      return buildDoctorNavGroups(t);
+    case ROLES.CAREGIVER:
+      return buildCaregiverNavGroups(t);
+    case ROLES.STAFF:
+      return buildStaffNavGroups(t);
+    case ROLES.FAMILY:
+      return buildFamilyNavGroups(t);
+    case ROLES.ELDERLY:
+      return buildElderlyNavGroups(t);
+    default:
+      // Vai trò không xác định: chỉ hiển thị mục tài khoản tối thiểu.
+      return [{
+        key: 'account', group: t('nav.account'), items: [
+          { key: 'notifications', label: t('nav.notifications'), icon: Notifications, path: '/notifications' },
+          { key: 'security', label: t('nav.security'), icon: Security, path: '/settings/security' },
+          { key: 'profile', label: t('nav.profile'), icon: Person, path: '/profile' },
+        ],
+      }];
+  }
 }
 
 const ROUTE_TITLE_KEYS: Record<string, string> = {
@@ -218,16 +409,8 @@ export default function MainLayout() {
     .slice()
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 6);
-  const roleNames = user?.roles?.map((r) => r.name) ?? [];
-  const isAdmin = roleNames.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r));
-  const isCareStaff = roleNames.some((r) => ['CAREGIVER', 'DOCTOR', 'NURSE', 'STAFF'].includes(r));
-  const isFamily = !isAdmin && !isCareStaff;
-
-  const navGroups = buildNavGroups(t);
-  const familyNavGroups = buildFamilyNavGroups(t);
-  const caregiverExtraGroup = buildCaregiverExtraGroup(t);
-  let visibleGroups: NavGroup[] = isFamily ? familyNavGroups : navGroups;
-  if (!isFamily && isCareStaff) visibleGroups = [caregiverExtraGroup, ...visibleGroups];
+  const primaryRole = getPrimaryRole(user);
+  const visibleGroups: NavGroup[] = getNavGroupsForRole(primaryRole, t);
 
   const routeTitle = (path: string): string =>
     path.startsWith('/elderly/')
@@ -269,12 +452,16 @@ export default function MainLayout() {
   };
 
   const displayName = user?.username || t('common.users');
-  const firstRole = user?.roles?.[0]?.name;
-  const roleLabel = firstRole === 'SUPER_ADMIN' ? t('nav.role.superAdmin')
-    : firstRole === 'ADMIN' ? t('nav.role.admin')
-    : isCareStaff ? t('nav.role.careStaff')
-    : isFamily ? t('nav.role.family')
-    : t('nav.role.user');
+  const roleLabelMap: Record<string, string> = {
+    SUPER_ADMIN: t('nav.role.superAdmin'),
+    ADMIN: t('nav.role.admin'),
+    DOCTOR: t('nav.role.doctor'),
+    CAREGIVER: t('nav.role.caregiver'),
+    STAFF: t('nav.role.staff'),
+    FAMILY: t('nav.role.family'),
+    ELDERLY: t('nav.role.elderly'),
+  };
+  const roleLabel = (primaryRole && roleLabelMap[primaryRole]) || t('nav.role.user');
 
   const drawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: SIDEBAR_BG, color: '#D7E2DC' }}>

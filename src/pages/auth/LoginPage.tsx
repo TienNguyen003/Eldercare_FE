@@ -36,6 +36,7 @@ import type { AuthResponse } from "../../types/eldercare";
 import { setCredentials } from "../../store/slices/authSlice";
 import { useAppDispatch } from "../../hooks/redux";
 import { useI18n } from "../../i18n";
+import { getDefaultRouteForRole, getPrimaryRole } from "../../utils/roles";
 
 type Translate = (key: string) => string;
 
@@ -101,11 +102,9 @@ export default function LoginPage() {
         refreshToken: auth.refreshToken,
       }),
     );
-    // Điều hướng theo vai trò: ADMIN → Dashboard, CAREGIVER → Ngày làm việc, FAMILY → Cổng gia đình
-    const roles = auth.user.roles?.map((r) => r.name) ?? [];
-    if (roles.includes("ADMIN") || roles.includes("SUPER_ADMIN")) navigate("/");
-    else if (roles.includes("CAREGIVER") || roles.includes("DOCTOR") || roles.includes("STAFF")) navigate("/my-day");
-    else navigate("/my-family");
+    // Mỗi tài khoản có 1 vai trò cố định; điều hướng theo vai trò.
+    const role = getPrimaryRole(auth.user);
+    navigate(getDefaultRouteForRole(role), { replace: true });
   };
 
   const onSubmit = async (values: { username: string; password: string }) => {

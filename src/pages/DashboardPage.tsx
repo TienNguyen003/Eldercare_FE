@@ -1,4 +1,4 @@
-﻿import { Box, Grid, Card, CardContent, Typography, Stack, Button, alpha, Chip } from '@mui/material';
+import { Box, Grid, Card, CardContent, Typography, Stack, Button, alpha, Chip } from '@mui/material';
 import { People, PersonOutlined, WarningAmber, Payment, Assignment, NotificationsActive, Favorite, ArrowForward, CalendarMonth, CheckCircleOutline, AccessTime } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '../hooks/redux';
@@ -8,6 +8,7 @@ import LoadingState from '../components/common/LoadingState';
 import ErrorState from '../components/common/ErrorState';
 import StatusChip from '../components/common/StatusChip';
 import { useI18n } from '../i18n';
+import { getPrimaryRole, isAdminRole, ROLES } from '../utils/roles';
 
 const vnd = (v: number) => new Intl.NumberFormat('vi-VN').format(v);
 
@@ -44,10 +45,10 @@ export default function DashboardPage() {
   const { t, language } = useI18n();
   const navigate = useNavigate();
   const user = useAppSelector((s) => s.auth.user);
-  const roleNames = user?.roles?.map((r) => r.name) ?? [];
-  const isAdmin = roleNames.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r));
-  const isCareStaff = roleNames.some((r) => ['CAREGIVER', 'DOCTOR', 'NURSE', 'STAFF'].includes(r));
-  const isFamily = !isAdmin && !isCareStaff;
+  const role = getPrimaryRole(user);
+  const isAdmin = isAdminRole(role);
+  const isCareStaff = role === ROLES.CAREGIVER || role === ROLES.DOCTOR || role === ROLES.STAFF;
+  const isFamily = role === ROLES.FAMILY || role === ROLES.ELDERLY;
 
   const { data: statsData, isLoading: statsLoading, isError: statsError, refetch } = useGetStatsQuery();
   const { data: alertsData, isLoading: alertsLoading } = useGetHealthAlertsQuery();
@@ -76,7 +77,7 @@ export default function DashboardPage() {
   if (isAdmin) {
     statCards.push({ title: t('pages.dashboard.stat.activePlans'), value: stats?.activeCarePlans ?? 0, icon: <CheckCircleOutline fontSize="small" />, color: '#378568', note: t('pages.dashboard.stat.activePlansNote') });
     statCards.push({ title: t('pages.dashboard.stat.unreadNotifications'), value: stats?.unreadNotifications ?? 0, icon: <NotificationsActive fontSize="small" />, color: '#C4852A', note: t('pages.dashboard.stat.notificationsNote') });
-    statCards.push({ title: t('pages.dashboard.stat.monthlyRevenue'), value: `${vnd(stats?.monthlyRevenue ?? 0)}đ`, icon: <Payment fontSize="small" />, color: '#557C68', note: t('pages.dashboard.stat.monthlyRevenueNote') });
+    statCards.push({ title: t('pages.dashboard.stat.monthlyRevenue'), value: `${vnd(stats?.monthlyRevenue ?? 0)}`, icon: <Payment fontSize="small" />, color: '#557C68', note: t('pages.dashboard.stat.monthlyRevenueNote') });
   }
 
   const quickActions = isFamily
@@ -122,7 +123,7 @@ export default function DashboardPage() {
               {dateStr}
             </Typography>
             <Typography sx={{ fontSize: { xs: 26, md: 32 }, fontWeight: 800, lineHeight: 1.2, letterSpacing: '-0.01em', mb: 0.75 }}>
-              {greeting}, {user?.username ?? (language === 'en' ? 'there' : 'bạn')}
+              {greeting}, {user?.username ?? (language === 'en' ? 'there' : 'b?n')}
             </Typography>
             <Typography sx={{ color: 'rgba(255,255,255,0.82)', fontSize: 14.5, lineHeight: 1.75, maxWidth: 640 }}>
               {isFamily ? t('pages.dashboard.hero.family') : isCareStaff ? t('pages.dashboard.hero.staff') : t('pages.dashboard.hero.admin')}
@@ -227,7 +228,7 @@ export default function DashboardPage() {
                           <Box sx={{ minWidth: 0 }}>
                             <Typography fontSize={13.5} fontWeight={600} color="text.primary" noWrap>{task.title || task.taskName || t('pages.dashboard.tasks.fallback', { id: task.id })}</Typography>
                             <Typography fontSize={12} color="text.secondary" noWrap>
-                              {task.elderlyName || task.elderly?.fullName || t('pages.dashboard.stat.elderly')}{task.scheduledTime ? ` · ${task.scheduledTime}` : ''}
+                              {task.elderlyName || task.elderly?.fullName || t('pages.dashboard.stat.elderly')}{task.scheduledTime ? ` ${task.scheduledTime}` : ''}
                             </Typography>
                           </Box>
                           {task.status && <StatusChip status={task.status} />}
